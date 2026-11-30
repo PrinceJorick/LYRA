@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
-import { Button, Field, Screen, Txt } from '../components/ui';
+import { Button, Field, Notice, Screen, Stack } from '../components/ui';
 import { useApp } from '../state/AppState';
 import { newId } from '../utils/format';
 
@@ -30,14 +30,16 @@ export default function CaregiverForm() {
 
   return (
     <Screen
+      back="close"
+      title={existing ? 'Edit contact' : 'New contact'}
       keyboard
       footer={
         <>
-          <Button label={existing ? 'Save Changes' : 'Add Caregiver'} onPress={save} />
+          <Button label={existing ? 'Save changes' : 'Add contact'} onPress={save} />
           {existing ? (
             <Button
               kind="danger"
-              label={confirmRemove ? 'Tap again to confirm removal' : 'Remove contact'}
+              label={confirmRemove ? 'Tap again to remove' : 'Remove contact'}
               onPress={() => {
                 if (!confirmRemove) return setConfirmRemove(true);
                 removeCaregiver(existing.id);
@@ -48,10 +50,12 @@ export default function CaregiverForm() {
         </>
       }
     >
-      <Txt muted>This contact is stored on this device for the demo only. No messages or calls are made.</Txt>
-      <Field label="Name" value={name} onChangeText={setName} error={errors.name} autoCapitalize="words" textContentType="name" />
-      <Field label="Relationship (optional)" value={relationship} onChangeText={setRelationship} autoCapitalize="words" />
-      <Field label="Phone number" value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" textContentType="telephoneNumber" />
+      <Stack>
+        <Notice>Stored on this phone for the demo. No messages or calls are made.</Notice>
+        <Field label="Name" value={name} onChangeText={setName} error={errors.name} autoCapitalize="words" textContentType="name" />
+        <Field label="Relationship (optional)" value={relationship} onChangeText={setRelationship} autoCapitalize="words" />
+        <Field label="Phone number" value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" textContentType="telephoneNumber" />
+      </Stack>
     </Screen>
   );
 }

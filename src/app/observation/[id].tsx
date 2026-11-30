@@ -1,10 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Chip, Field, Notice, Screen, Txt } from '../../components/ui';
+import { Button, Chip, Field, Labelled, Notice, Screen, Stack, Txt } from '../../components/ui';
 import { MOVEMENT_OPTIONS, RESPONSIVENESS_OPTIONS } from '../../data/mockReports';
 import { useApp } from '../../state/AppState';
 import { space } from '../../theme/colors';
+import { GROUP_GAP } from '../../theme/metrics';
 import type { Reporter, Responsiveness } from '../../types';
 import { formatDateTime } from '../../utils/format';
 
@@ -23,7 +24,9 @@ export default function ObservationForm() {
 
   if (!event)
     return (
-      <Screen><Txt muted>This event could not be found.</Txt></Screen>
+      <Screen back="close" title="Observation">
+        <Txt muted>This event could not be found.</Txt>
+      </Screen>
     );
 
   const toggle = (m: string) => setMovements((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]));
@@ -36,40 +39,43 @@ export default function ObservationForm() {
   };
 
   return (
-    <Screen keyboard footer={<Button label="Save Observations" onPress={save} />}>
-      <Txt muted>{formatDateTime(event.timestamp, true)} · {event.id}</Txt>
-      <Notice>What you enter here is user- or witness-reported. LYRA does not verify it or diagnose from it.</Notice>
+    <Screen back="close" title="Observation" keyboard footer={<Button label="Save observations" onPress={save} />}>
+      <Stack>
+        <Txt v="caption" muted>{formatDateTime(event.timestamp, true)} · {event.id}</Txt>
+        <Notice>Reported by you or a witness. Not verified by LYRA.</Notice>
 
-      <View style={{ gap: space.sm }}>
-        <Txt v="small" style={{ fontWeight: '600' }}>Reported by</Txt>
-        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-          <Chip role="radio" label="Witness" selected={reporter === 'witness'} onPress={() => setReporter('witness')} />
-          <Chip role="radio" label="Myself" selected={reporter === 'self'} onPress={() => setReporter('self')} />
-        </View>
-      </View>
+        <Labelled label="Reported by">
+          <View accessibilityRole="radiogroup" style={styles.chips}>
+            <Chip role="radio" label="Witness" selected={reporter === 'witness'} onPress={() => setReporter('witness')} />
+            <Chip role="radio" label="Myself" selected={reporter === 'self'} onPress={() => setReporter('self')} />
+          </View>
+        </Labelled>
 
-      <Field label="Approximate duration" placeholder="e.g. about 1 minute" value={duration} onChangeText={setDuration} />
+        <Field label="Approximate duration" placeholder="e.g. about 1 minute" value={duration} onChangeText={setDuration} />
 
-      <View style={{ gap: space.sm }}>
-        <Txt v="small" style={{ fontWeight: '600' }}>Visible movements</Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {MOVEMENT_OPTIONS.map((m) => (
-            <Chip key={m} role="checkbox" label={m} selected={movements.includes(m)} onPress={() => toggle(m)} />
-          ))}
-        </View>
-      </View>
+        <Labelled label="Visible movements">
+          <View style={styles.chips}>
+            {MOVEMENT_OPTIONS.map((m) => (
+              <Chip key={m} role="checkbox" label={m} selected={movements.includes(m)} onPress={() => toggle(m)} />
+            ))}
+          </View>
+        </Labelled>
 
-      <View style={{ gap: space.sm }}>
-        <Txt v="small" style={{ fontWeight: '600' }}>Responsiveness</Txt>
-        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {RESPONSIVENESS_OPTIONS.map((r) => (
-            <Chip key={r.value} role="radio" label={r.label} selected={resp === r.value} onPress={() => setResp(r.value)} />
-          ))}
-        </View>
-      </View>
+        <Labelled label="Responsiveness">
+          <View accessibilityRole="radiogroup" style={styles.chips}>
+            {RESPONSIVENESS_OPTIONS.map((r) => (
+              <Chip key={r.value} role="radio" label={r.label} selected={resp === r.value} onPress={() => setResp(r.value)} />
+            ))}
+          </View>
+        </Labelled>
 
-      <Field label="Recovery experience" placeholder="e.g. how long it took to feel back to normal" multiline value={recovery} onChangeText={setRecovery} />
-      <Field label="Additional observations" multiline value={notes} onChangeText={setNotes} />
+        <Field label="Recovery" placeholder="e.g. how long it took to feel back to normal" multiline value={recovery} onChangeText={setRecovery} />
+        <Field label="Other notes" multiline value={notes} onChangeText={setNotes} />
+      </Stack>
     </Screen>
   );
 }
+
+const styles = {
+  chips: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: space.sm, rowGap: GROUP_GAP },
+};

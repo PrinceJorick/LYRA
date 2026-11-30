@@ -1,5 +1,6 @@
-import React, { useId, useState } from 'react';
-import { Image, View, type LayoutChangeEvent } from 'react-native';
+import React, { useEffect, useId, useState } from 'react';
+import { Image, Text, View, type LayoutChangeEvent } from 'react-native';
+import Animated, { cancelAnimation, Easing, useAnimatedProps, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '../theme/useTheme';
 import { Txt } from './ui';
@@ -38,6 +39,16 @@ export function LyraLogo({ size = 36, wordmark = true }: { size?: number; wordma
 export function PodGraphic({ size = 140, connected = true }: { size?: number; connected?: boolean }) {
   const c = useTheme();
   const gid = `dome${useId().replace(/\W/g, '')}`; // unique: several pods can be mounted at once
+  const breath = useSharedValue(0);
+  useEffect(() => {
+    if (connected) breath.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }), -1, true);
+    else {
+      cancelAnimation(breath);
+      breath.value = 0;
+    }
+    return () => cancelAnimation(breath);
+  }, [connected, breath]);
+  const ledHalo = useAnimatedProps(() => ({ r: 7 + 5 * breath.value, fillOpacity: connected ? 0.12 + 0.2 * (1 - breath.value) : 0.25 }));
   return (
     <Svg
       width={size}
@@ -53,11 +64,10 @@ export function PodGraphic({ size = 140, connected = true }: { size?: number; co
         </LinearGradient>
       </Defs>
       <Rect x="6" y="8" width="188" height="150" rx="58" fill={c.isDark ? '#3A3050' : '#EFE8DC'} />
-      <Path d="M160 140 L186 164 L168 168 L150 148 Z" fill={c.isDark ? '#4A4062' : '#F6F2EA'} />
       <Rect x="42" y="68" width="16" height="38" rx="5" fill="#B7A2E8" />
       <Rect x="142" y="68" width="16" height="38" rx="5" fill="#B7A2E8" />
       <Rect x="54" y="26" width="92" height="116" rx="30" fill={`url(#${gid})`} stroke="#DCD4EC" strokeWidth="1.5" />
-      <Circle cx="100" cy="52" r="10" fill={connected ? '#4FD1F0' : '#B9B3C6'} opacity={0.25} />
+      <AnimatedCircle cx="100" cy="52" fill={connected ? '#4FD1F0' : '#B9B3C6'} animatedProps={ledHalo} />
       <Circle cx="100" cy="52" r="4.5" fill={connected ? '#3CC3E6' : '#A59FB4'} />
     </Svg>
   );
@@ -65,6 +75,8 @@ export function PodGraphic({ size = 140, connected = true }: { size?: number; co
 
 /* ---------- Waveform ---------- */
 /** Draws `values` (roughly -1..1) as a line. Used only for illustrative sample data. */
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
 export function Waveform({ values, height = 56, color }: { values: number[]; height?: number; color?: string }) {
   const c = useTheme();
   const [w, setW] = useState(0);
@@ -89,43 +101,56 @@ export function Waveform({ values, height = 56, color }: { values: number[]; hei
 /* ---------- Battery ---------- */
 export function Battery({ percent }: { percent: number }) {
   const c = useTheme();
-  const low = percent <= 20;
+  const level = Math.max(0, Math.min(100, Math.round(percent)));
+  const low = level <= 20;
   const fill = low ? c.warning : c.success;
   return (
     <View
       accessible
-      accessibilityLabel={`Battery ${percent} percent${low ? ', low' : ''}`}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+      accessibilityLabel={`Battery ${level} percent${low ? ', low' : ''}`}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <View style={{ width: 26, height: 13, borderRadius: 3, borderWidth: 1.5, borderColor: c.textMuted, padding: 1.5 }}>
-          <View style={{ width: `${Math.max(4, percent)}%`, flex: 1, borderRadius: 1.5, backgroundColor: fill }} />
+        <View
+          style={{
+            width: 34, height: 16, borderRadius: 6, borderWidth: 1.5, borderColor: c.textMuted,
+            padding: 2, justifyContent: 'center',
+          }}
+        >
+          <View style={{ width: `${Math.max(6, level)}%`, height: '100%', borderRadius: 3, backgroundColor: fill }} />
         </View>
-        <View style={{ width: 2, height: 6, backgroundColor: c.textMuted, borderTopRightRadius: 1, borderBottomRightRadius: 1 }} />
+        <View style={{ width: 2.5, height: 6, marginLeft: 1, borderTopRightRadius: 2, borderBottomRightRadius: 2, backgroundColor: c.textMuted }} />
       </View>
-      <Txt v="small" style={{ fontWeight: '700' }}>{percent}%{low ? ' · Low' : ''}</Txt>
+      <Text style={{ color: fill, fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'], lineHeight: 16 }}>
+        {level}%
+      </Text>
     </View>
   );
 }
 
-/* ---------- Countdown ring ---------- */
 export function CountdownRing({
-  progress, size = 240, children,
-}: { progress: number; size?: number; children?: React.ReactNode }) {
+  progress, size = 240, stroke = 14, color, children,
+}: { progress: number; size?: number; stroke?: number; color?: string; children?: React.ReactNode }) {
   const c = useTheme();
-  const stroke = 14;
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
+  // Depletion eases between the 1 s ticks, so the ring stays in step with the real remaining time.
+  const animated = useSharedValue(1);
+  useEffect(() => {
+    animated.value = withTiming(Math.max(0, Math.min(1, progress)), { duration: 950, easing: Easing.linear });
+  }, [progress, animated]);
+  const arc = useAnimatedProps(() => ({ strokeDashoffset: circ * (1 - animated.value) }));
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={c.divider} strokeWidth={stroke} fill="none" />
-        <Circle
-          cx={size / 2} cy={size / 2} r={r} stroke={c.warning} strokeWidth={stroke} fill="none"
-          strokeLinecap="round" strokeDasharray={`${circ}`} strokeDashoffset={circ * (1 - Math.max(0, Math.min(1, progress)))}
+        <AnimatedCircle
+          cx={size / 2} cy={size / 2} r={r} stroke={color ?? c.warning} strokeWidth={stroke} fill="none"
+          strokeLinecap="round" strokeDasharray={`${circ}`} animatedProps={arc}
         />
       </Svg>
       {children}
     </View>
   );
 }
+

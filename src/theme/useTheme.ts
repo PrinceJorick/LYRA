@@ -1,13 +1,14 @@
-import { useMemo } from 'react';
-import { StyleSheet, useColorScheme, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
-import { useApp } from '../state/AppState';
-import { dark, light, type Palette } from './colors';
+import { createContext, useContext, useMemo } from 'react';
+import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
+import type { Palette } from './colors';
 
-export function useTheme(): Palette & { isDark: boolean } {
-  const { themeMode } = useApp();
-  const system = useColorScheme();
-  const isDark = themeMode === 'dark' || (themeMode === 'system' && system === 'dark');
-  return useMemo(() => ({ ...(isDark ? dark : light), isDark }), [isDark]);
+/** Current palette. Provided by ThemeTransitionProvider, which blends it while the theme changes. */
+export const PaletteContext = createContext<Palette | null>(null);
+
+export function useTheme(): Palette {
+  const v = useContext(PaletteContext);
+  if (!v) throw new Error('useTheme must be used inside ThemeTransitionProvider');
+  return v;
 }
 
 /** Memoised themed stylesheet: `const s = useStyles((c) => ({ box: { backgroundColor: c.surface } }))`. */

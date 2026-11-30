@@ -1,127 +1,116 @@
 import { router } from 'expo-router';
-import { Bell, Check, CircleSlash, ClipboardList, Settings } from 'lucide-react-native';
+import { Bell, ChevronRight, ClipboardList } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { EventCard } from '../../components/EventCard';
-import { Battery, LyraLogo, PodGraphic, Waveform } from '../../components/graphics';
-import {
-  Button, Card, DemoBadge, NavRow, SafetyNotice, Screen, SectionHeader, Txt,
-} from '../../components/ui';
-import { emgSample, ILLUSTRATIVE_LABEL, imuSample } from '../../data/mockSignals';
+import { Battery, LyraLogo, PodGraphic } from '../../components/graphics';
+import { ConnectionLink } from '../../components/motion/ConnectionLink';
+import { Enter } from '../../components/motion/Enter';
+import { PressScale } from '../../components/motion/PressScale';
+import { SignalPanel } from '../../components/signal/SignalPanel';
+import { ThemeToggle } from '../../components/ThemeToggle';
+import { Button, Card, DemoBadge, SafetyNotice, Screen, Section, Txt } from '../../components/ui';
 import { sortNewestFirst } from '../../services/events';
 import { podLink } from '../../services/pod';
 import { useApp } from '../../state/AppState';
 import { space } from '../../theme/colors';
+import { GROUP_GAP } from '../../theme/metrics';
 import { useTheme } from '../../theme/useTheme';
-import { formatDate, formatRelative, greeting } from '../../utils/format';
+import { formatRelative, greeting } from '../../utils/format';
 
 export default function Home() {
   const c = useTheme();
   const { device, events, contextLogs, prefs } = useApp();
   const connected = device.connection === 'connected';
   const recent = useMemo(() => sortNewestFirst(events).slice(0, 2), [events]);
-  const emg = useMemo(() => emgSample(5), []);
-  const imu = useMemo(() => imuSample(3), []);
   const lastLog = contextLogs[0];
 
   return (
-    <Screen top>
-      {/* Header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <LyraLogo />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Settings"
-          onPress={() => router.push('/settings')}
-          style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
-        >
-          <Settings size={26} color={c.primary} />
-        </Pressable>
-      </View>
-
-      <View>
-        <Txt v="title" accessibilityRole="header">{greeting()}!</Txt>
+    <Screen top leading={<LyraLogo size={30} />} actions={<ThemeToggle />}>
+      <Enter index={0} style={styles.greeting}>
+        <Txt v="title">{greeting()}!</Txt>
         <Txt muted>{connected ? 'Your LYRA Pod is connected.' : 'Your LYRA Pod is not connected.'}</Txt>
-      </View>
+      </Enter>
 
-      {/* Pod status */}
-      <Card style={{ gap: space.lg }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-          <View style={{ flex: 1, gap: 8 }}>
-            <DemoBadge />
-            <Txt v="h2">{device.name}</Txt>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              {connected ? <Check size={16} color={c.successText} /> : <CircleSlash size={16} color={c.textMuted} />}
-              <Txt v="small" color={connected ? c.successText : c.textMuted} style={{ fontWeight: '700' }}>
-                {connected ? 'Connected (Demo)' : 'Not connected'}
-              </Txt>
+      <Enter index={1}>
+        <Card style={styles.pod}>
+          <View style={styles.podRow}>
+            <View style={styles.podText}>
+              <DemoBadge label="Demo" />
+              <Txt v="h2">LYRA Pod</Txt>
+              <View style={styles.status}>
+                <ConnectionLink color={connected ? c.success : c.textMuted} connected={connected} />
+                <Txt v="small" color={connected ? c.successText : c.textMuted} style={{ fontWeight: '600' }}>
+                  {connected ? 'Connected (Demo)' : 'Not connected'}
+                </Txt>
+              </View>
+              {connected ? (
+                <>
+                  <Battery percent={device.batteryPercent} />
+                  <Txt v="caption" muted>Last sync: {formatRelative(device.lastSyncAt)}</Txt>
+                </>
+              ) : (
+                <Txt v="caption" muted>Pair the pod to see its status.</Txt>
+              )}
             </View>
-            {connected ? (
-              <>
-                <Battery percent={device.batteryPercent} />
-                <Txt v="small" muted>Last sync: {formatRelative(device.lastSyncAt)}</Txt>
-              </>
-            ) : (
-              <Txt v="small" muted>Pair your pod to see its status.</Txt>
-            )}
+            <PodGraphic size={104} connected={connected} />
           </View>
-          <PodGraphic size={128} connected={connected} />
-        </View>
-        {connected ? (
-          <Button kind="ghost" label="View Pod Details →" onPress={() => router.push('/device')} />
-        ) : (
-          <Button label="Find Pod" onPress={() => router.push('/pairing')} />
-        )}
-      </Card>
-
-      {/* Signal preview */}
-      <View style={{ gap: space.sm }}>
-        <SectionHeader title="Signal Preview" />
-        <Txt v="caption" muted>{ILLUSTRATIVE_LABEL} · not a real reading</Txt>
-      </View>
-      <View style={{ flexDirection: 'row', gap: space.md }}>
-        <Card style={{ flex: 1, gap: space.sm, padding: space.md }}>
-          <Txt v="small" style={{ fontWeight: '700' }}>Muscle Activity</Txt>
-          <Txt v="caption" muted>sEMG</Txt>
-          <Waveform values={emg} color={c.secondary} />
+          {connected ? (
+            <Button kind="ghost" label="Pod details" onPress={() => router.push('/device')} style={styles.fullWidth} />
+          ) : (
+            <Button label="Find pod" onPress={() => router.push('/device')} style={styles.fullWidth} />
+          )}
         </Card>
-        <Card style={{ flex: 1, gap: space.sm, padding: space.md }}>
-          <Txt v="small" style={{ fontWeight: '700' }}>Motion Activity</Txt>
-          <Txt v="caption" muted>IMU</Txt>
-          <Waveform values={imu} color={c.primary} />
-        </Card>
-      </View>
+      </Enter>
 
-      {/* BEFORE */}
-      <SectionHeader stage="BEFORE" title="Prepare" />
-      <Card>
-        <NavRow
-          title="Add Today's Notes"
-          subtitle={lastLog ? `Last note: ${formatDate(lastLog.at)}` : 'Record triggers, medication and observations'}
-          left={<ClipboardList size={26} color={c.primary} />}
-          onPress={() => router.push('/context-log')}
-        />
-      </Card>
+      <Enter index={2}>
+        <Section title="Live preview">
+          <SignalPanel />
+        </Section>
+      </Enter>
 
-      {/* DURING */}
-      <SectionHeader stage="DURING" title="Possible-event alert" />
-      <Card style={{ gap: space.md }}>
-        <Txt v="small" muted>
-          Try the alert flow: a {prefs.countdownSeconds}-second countdown you can cancel. Everything is simulated;
-          no message is sent.
-        </Txt>
-        <Button
-          label="Simulate Possible Event Alert"
-          icon={<Bell size={20} color={c.onPrimary} />}
-          onPress={() => podLink.simulatePossibleEvent()} // the alert opens from the decoded pod payload
-        />
-      </Card>
+      <Enter index={3}>
+        <Section title="Today's notes">
+          <PressScale accessibilityRole="button" accessibilityLabel="Open today's notes" onPress={() => router.push('/context-log')}>
+            <Card style={styles.row}>
+              <ClipboardList size={22} color={c.primary} />
+              <View style={styles.flex}>
+                <Txt v="h3">{lastLog ? 'Add or review notes' : 'Log triggers and observations'}</Txt>
+                <Txt v="caption" muted>{lastLog ? `Last entry ${formatRelative(lastLog.at)}` : 'Nothing logged yet'}</Txt>
+              </View>
+              <ChevronRight size={18} color={c.textMuted} />
+            </Card>
+          </PressScale>
+        </Section>
+      </Enter>
 
-      {/* AFTER */}
-      <SectionHeader stage="AFTER" title="Recent Events" action={{ label: 'See all', onPress: () => router.push('/history') }} />
-      {recent.map((e) => <EventCard key={e.id} event={e} />)}
+      <Enter index={4}>
+        <Section title="Alert demo">
+          <Card>
+            <Txt v="small" muted>{prefs.countdownSeconds}-second countdown. Simulated; nothing is sent.</Txt>
+            <Button label="Simulate alert" icon={<Bell size={18} color={c.onPrimary} />} onPress={() => podLink.simulatePossibleEvent()} />
+          </Card>
+        </Section>
+      </Enter>
+
+      <Enter index={5}>
+        <Section title="Recent events" action={{ label: 'All', onPress: () => router.push('/history') }}>
+          {recent.map((e) => <EventCard key={e.id} event={e} />)}
+        </Section>
+      </Enter>
 
       <SafetyNotice />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  greeting: { gap: 4 },
+  pod: { gap: GROUP_GAP },
+  podRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  podText: { flex: 1, gap: 6, minWidth: 0 },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: GROUP_GAP },
+  flex: { flex: 1, gap: 2 },
+  fullWidth: { alignSelf: 'stretch' },
+});

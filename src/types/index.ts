@@ -7,6 +7,9 @@ export type EventOutcome = 'sample_record' | 'cancelled' | 'notification_simulat
 /** pod_hardware = reported by a real pod (payload origin HARDWARE); simulated pod payloads stay 'simulated_alert'. */
 export type EventOrigin = 'demo_sample' | 'simulated_alert' | 'pod_hardware';
 
+/** Signal pattern the record shows. Undefined when the pod payload did not carry one. */
+export type EventPattern = 'adl' | 'tonic' | 'clonic' | 'tonic_clonic';
+
 export type Responsiveness = 'responsive' | 'partly_responsive' | 'unresponsive' | 'unsure';
 export type Reporter = 'self' | 'witness';
 
@@ -44,6 +47,7 @@ export interface PossibleEvent {
   detectionSource: 'mock' | 'ml_model';
   observation?: Observation;
   notification?: NotificationResult;
+  pattern?: EventPattern;
   /** Seed for the illustrative waveforms shown on the detail screen. */
   signalSeed: number;
 }
@@ -79,3 +83,15 @@ export interface DeviceStatus {
 }
 
 export type ThemeMode = 'light' | 'dark' | 'system';
+
+export type SleepBand = 'lt5' | '5to7' | 'gt7';
+export type MedicationAdherence = 'taken' | 'delayed' | 'missed';
+export type StressLevel = 'low' | 'moderate' | 'high';
+
+/** One daily Before-phase check-in. Self-reported; date is the local calendar day (YYYY-MM-DD). */
+export interface DailyCheckIn {
+  date: string; // local calendar day, YYYYMMDD (same key as dayKey)
+  sleep: SleepBand;
+  medication: MedicationAdherence;
+  stress: StressLevel;
+}

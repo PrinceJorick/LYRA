@@ -1,59 +1,52 @@
-import { router } from 'expo-router';
-import { Check, FileText, Pencil } from 'lucide-react-native';
-import React, { useMemo } from 'react';
-import { View } from 'react-native';
-import { Badge, Button, Card, Notice, Screen, Txt } from '../../components/ui';
-import { EVENT_LABEL, sortNewestFirst } from '../../services/events';
-import { reportStatusLabel } from '../../services/reports';
+import React, { useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Dropdown, type Option } from '../../components/Dropdown';
+import { EventReportsTable, type SortKey } from '../../components/reports/EventReportsTable';
+import { Notice, Screen } from '../../components/ui';
+import { tableStatus, type TableStatus } from '../../services/events';
 import { useApp } from '../../state/AppState';
 import { space } from '../../theme/colors';
-import { useTheme } from '../../theme/useTheme';
-import { formatDateTime } from '../../utils/format';
+import type { PossibleEvent } from '../../types';
+
+type Filter = 'all' | TableStatus;
+const FILTERS: Option<Filter>[] = [
+  { value: 'all', label: 'All' },
+  { value: 'needs_review', label: 'Needs review' },
+  { value: 'reviewed', label: 'Reviewed' },
+  { value: 'canceled', label: 'Canceled' },
+];
+const SORTS: Option<SortKey>[] = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'oldest', label: 'Oldest first' },
+  { value: 'status', label: 'By status' },
+];
+const STATUS_ORDER: Record<TableStatus, number> = { needs_review: 0, canceled: 1, reviewed: 2 };
 
 export default function Reports() {
-  const c = useTheme();
   const { events } = useApp();
-  const list = useMemo(() => sortNewestFirst(events), [events]);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [sort, setSort] = useState<SortKey>('newest');
+
+  const rows = useMemo(() => {
+    const f = events.filter((e) => filter === 'all' || tableStatus(e) === filter);
+    return [...f].sort((a: PossibleEvent, b: PossibleEvent) => {
+      if (sort === 'status') return STATUS_ORDER[tableStatus(a)] - STATUS_ORDER[tableStatus(b)] || b.timestamp - a.timestamp;
+      return sort === 'oldest' ? a.timestamp - b.timestamp : b.timestamp - a.timestamp;
+    });
+  }, [events, filter, sort]);
 
   return (
-    <Screen top title="Reports" subtitle="Document an event and prepare a summary for a clinician.">
-      <Notice>
-        Summaries keep device information separate from what you or a witness report. They are not a diagnosis.
-      </Notice>
-      {list.map((e) => {
-        const hasObs = !!e.observation;
-        return (
-          <Card key={e.id} style={{ gap: space.md }}>
-            <View style={{ gap: 2 }}>
-              <Txt v="h3">{EVENT_LABEL}</Txt>
-              <Txt v="small" muted>{formatDateTime(e.timestamp, true)}</Txt>
-              <Txt v="caption" muted>{e.id}</Txt>
-            </View>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              <Badge
-                tone={hasObs ? 'success' : 'warning'}
-                label={hasObs ? 'Observation recorded' : 'Observation pending'}
-                icon={hasObs ? <Check size={13} color={c.successText} /> : undefined}
-              />
-              <Badge label={reportStatusLabel[e.reportStatus]} tone={e.reportStatus === 'not_started' ? 'neutral' : 'purple'} />
-              {e.origin === 'demo_sample' ? <Badge label="Demo data" tone="neutral" /> : null}
-            </View>
-            <View style={{ gap: space.sm }}>
-              <Button
-                kind="secondary"
-                label={hasObs ? 'Edit Observations' : 'Add Observations'}
-                icon={<Pencil size={18} color={c.primary} />}
-                onPress={() => router.push(`/observation/${e.id}`)}
-              />
-              <Button
-                label="Export Clinician Summary"
-                icon={<FileText size={18} color={c.onPrimary} />}
-                onPress={() => router.push(`/summary/${e.id}`)}
-              />
-            </View>
-          </Card>
-        );
-      })}
+    <Screen top title="Reports">
+      <View style={styles.filters}>
+        <Dropdown label="Filter" value={filter} options={FILTERS} onChange={setFilter} />
+        <Dropdown label="Sort" value={sort} options={SORTS} onChange={setSort} />
+      </View>
+
+      {rows.length === 0 ? <Notice tone="purple">No records match.</Notice> : <EventReportsTable events={rows} />}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  filters: { flexDirection: 'row', gap: space.sm, zIndex: 2 },
+});

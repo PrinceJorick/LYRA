@@ -1,23 +1,25 @@
-import { ChevronRight, Info } from 'lucide-react-native';
+import { ArrowLeft, ChevronRight, Info, Settings, X } from 'lucide-react-native';
+import { router } from 'expo-router';
 import React from 'react';
 import {
-  KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View,
+  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
   type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PressScale } from './motion/PressScale';
 import { radius, space, TOUCH, type Palette } from '../theme/colors';
+import { CARD_PAD, CONTENT_MAX, GROUP_GAP, GUTTER, HEADER_ROW, HEADER_TOP, SECTION_GAP } from '../theme/metrics';
 import { useStyles, useTheme } from '../theme/useTheme';
 
 /* ---------- Text ---------- */
-type Variant = 'title' | 'h2' | 'h3' | 'body' | 'small' | 'caption' | 'label';
+type Variant = 'title' | 'h2' | 'h3' | 'body' | 'small' | 'caption';
 const sizes: Record<Variant, TextStyle> = {
-  title: { fontSize: 28, fontWeight: '700', lineHeight: 34 },
+  title: { fontSize: 28, fontWeight: '700', lineHeight: 34, letterSpacing: -0.4 },
   h2: { fontSize: 20, fontWeight: '700', lineHeight: 26 },
-  h3: { fontSize: 17, fontWeight: '600', lineHeight: 23 },
+  h3: { fontSize: 16, fontWeight: '600', lineHeight: 22 },
   body: { fontSize: 16, lineHeight: 23 },
   small: { fontSize: 14, lineHeight: 20 },
   caption: { fontSize: 13, lineHeight: 18 },
-  label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
 };
 
 export function Txt({
@@ -27,15 +29,54 @@ export function Txt({
   return <Text {...rest} style={[{ color: color ?? (muted ? c.textMuted : c.text) }, sizes[v], style]} />;
 }
 
+/* ---------- Top bar ---------- */
+/** Glass circle used for every top-bar control (back, close, settings, theme). Hit area 44 pt. */
+export function IconButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+  const c = useTheme();
+  return (
+    <PressScale
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={4}
+      style={[styles.iconBtn, { backgroundColor: c.glass, borderColor: c.glassBorder }]}
+    >
+      {children}
+    </PressScale>
+  );
+}
+
+export function SettingsButton() {
+  const c = useTheme();
+  return (
+    <IconButton label="Settings" onPress={() => router.push('/settings')}>
+      <Settings size={20} color={c.primary} />
+    </IconButton>
+  );
+}
+
+function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/');
+}
+
 /* ---------- Screen ---------- */
+/**
+ * Page frame. The top bar holds the page title (or `leading`, e.g. the logo) on the same centre line
+ * as the top-bar controls. Tab pages set `top` to add Settings; stack pages set `back` or `back="close"`.
+ */
 export function Screen({
-  children, title, subtitle, top, keyboard, footer, scroll = true, contentStyle,
+  children, title, leading, back, top, actions, footer, scroll = true, keyboard, contentStyle,
 }: {
   children: React.ReactNode;
   title?: string;
-  subtitle?: string;
-  /** Apply the top safe-area inset (tab screens have no native header). */
+  leading?: React.ReactNode;
+  /** `true` for pushed pages (arrow), `'close'` for sheets (X). */
+  back?: boolean | 'close';
+  /** Tab pages: add the Settings button at the top right. */
   top?: boolean;
+  /** Extra top-bar controls, placed before the Settings button. */
+  actions?: React.ReactNode;
   keyboard?: boolean;
   footer?: React.ReactNode;
   scroll?: boolean;
@@ -43,38 +84,58 @@ export function Screen({
 }) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
-  const body = (
-    <>
-      {title ? (
-        <View style={{ marginBottom: space.lg }}>
-          <Txt v="title" accessibilityRole="header">{title}</Txt>
-          {subtitle ? <Txt muted style={{ marginTop: 4 }}>{subtitle}</Txt> : null}
+  const showHeader = !!(title || leading || back || top || actions);
+  const header = showHeader ? (
+    <View style={[styles.header, { paddingTop: insets.top + HEADER_TOP, backgroundColor: c.background }]}>
+      {back === 'close' ? (
+        <IconButton label="Close" onPress={goBack}>
+          <X size={20} color={c.text} />
+        </IconButton>
+      ) : back ? (
+        <IconButton label="Back" onPress={goBack}>
+          <ArrowLeft size={20} color={c.text} />
+        </IconButton>
+      ) : null}
+      <View style={styles.titleSlot}>
+        {leading ?? (title ? (
+          <Text accessibilityRole="header" numberOfLines={1} style={[styles.pageTitle, { color: c.text }]}>{title}</Text>
+        ) : null)}
+      </View>
+      {actions || top ? (
+        <View style={styles.actions}>
+          {actions}
+          {top ? <SettingsButton /> : null}
         </View>
       ) : null}
-      {children}
-    </>
+    </View>
+  ) : null;
+
+  const inner = (
+    <View style={{ width: '100%', maxWidth: CONTENT_MAX, alignSelf: 'center', gap: SECTION_GAP }}>{children}</View>
   );
-  const pad: ViewStyle = { padding: space.lg, paddingTop: (top ? insets.top : 0) + space.lg, gap: space.lg };
+  const pad: ViewStyle = { paddingHorizontal: GUTTER, paddingTop: GROUP_GAP, paddingBottom: space.xxxl };
   const content = scroll ? (
     <ScrollView
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
-      contentContainerStyle={[pad, { paddingBottom: space.xxl }, contentStyle]}
+      contentContainerStyle={[pad, contentStyle]}
     >
-      {body}
+      {inner}
     </ScrollView>
   ) : (
-    <View style={[{ flex: 1 }, pad, contentStyle]}>{body}</View>
+    <View style={[{ flex: 1 }, pad, contentStyle]}>{inner}</View>
   );
+
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: c.background }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       enabled={!!keyboard}
     >
+      {header}
       {content}
       {footer ? (
-        <View style={{ padding: space.lg, paddingBottom: space.lg + insets.bottom, backgroundColor: c.background, gap: space.sm }}>
+        <View style={[styles.footer, { paddingBottom: insets.bottom + GROUP_GAP, backgroundColor: c.background }]}>
           {footer}
         </View>
       ) : null}
@@ -85,20 +146,19 @@ export function Screen({
 /* ---------- Card ---------- */
 const cardStyles = (c: Palette) => ({
   card: {
-    backgroundColor: c.surface,
+    backgroundColor: c.glass,
+    borderColor: c.glassBorder,
+    borderWidth: 1,
     borderRadius: radius.lg,
-    padding: space.lg,
-    shadowColor: c.primaryDeep,
-    shadowOpacity: 0.07,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    padding: CARD_PAD,
+    gap: GROUP_GAP,
+    overflow: 'hidden',
   } as ViewStyle,
 });
 
-export function Card({ children, style, ...rest }: React.ComponentProps<typeof View>) {
+export function Card({ children, style }: React.ComponentProps<typeof View>) {
   const s = useStyles(cardStyles);
-  return <View {...rest} style={[s.card, style]}>{children}</View>;
+  return <View style={[s.card, style]}>{children}</View>;
 }
 
 /* ---------- Button ---------- */
@@ -118,32 +178,32 @@ export function Button({
   const c = useTheme();
   const palette: Record<BtnKind, { bg: string; fg: string; border?: string }> = {
     primary: { bg: c.primary, fg: c.onPrimary },
-    secondary: { bg: 'transparent', fg: c.primary, border: c.primary },
-    ghost: { bg: c.tint, fg: c.isDark ? c.text : c.primaryDeep },
+    secondary: { bg: 'transparent', fg: c.accentInk, border: c.accent },
+    ghost: { bg: c.accentTint, fg: c.accentInk },
     danger: { bg: 'transparent', fg: c.danger, border: c.danger },
   };
   const p = palette[kind];
   return (
-    <Pressable
+    <PressScale
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         {
           minHeight: 52, paddingHorizontal: space.xl, borderRadius: radius.pill,
-          backgroundColor: p.bg, borderWidth: p.border ? 1.5 : 0, borderColor: p.border,
+          backgroundColor: p.bg, borderWidth: p.border ? 1 : 0, borderColor: p.border,
           alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm,
-          opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
+          opacity: disabled ? 0.45 : 1,
         },
         style,
       ]}
     >
       {icon}
       <Text style={{ color: p.fg, fontSize: 16, fontWeight: '600' }}>{label}</Text>
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -158,12 +218,12 @@ export function Chip({
       accessibilityState={role === 'checkbox' ? { checked: selected } : { selected }}
       onPress={onPress}
       style={{
-        minHeight: 44, paddingHorizontal: space.lg, borderRadius: radius.pill, justifyContent: 'center',
+        minHeight: 40, paddingHorizontal: space.lg, borderRadius: radius.pill, justifyContent: 'center',
         backgroundColor: selected ? c.primary : c.surface,
         borderWidth: 1, borderColor: selected ? c.primary : c.divider,
       }}
     >
-      <Text style={{ color: selected ? c.onPrimary : c.text, fontWeight: '600', fontSize: 15 }}>
+      <Text style={{ color: selected ? c.onPrimary : c.text, fontWeight: '600', fontSize: 14 }}>
         {selected && role !== 'button' ? '✓ ' : ''}{label}
       </Text>
     </Pressable>
@@ -176,10 +236,10 @@ export type Tone = 'purple' | 'success' | 'warning' | 'neutral';
 export function Badge({ label, tone = 'purple', icon }: { label: string; tone?: Tone; icon?: React.ReactNode }) {
   const c = useTheme();
   const t = {
-    purple: { bg: c.tint, fg: c.isDark ? c.text : c.primaryDeep },
+    purple: { bg: c.tint, fg: c.primary },
     success: { bg: c.successBg, fg: c.successText },
     warning: { bg: c.warningBg, fg: c.warningText },
-    neutral: { bg: c.divider, fg: c.textMuted },
+    neutral: { bg: c.inset, fg: c.textMuted },
   }[tone];
   return (
     <View
@@ -189,63 +249,86 @@ export function Badge({ label, tone = 'purple', icon }: { label: string; tone?: 
       }}
     >
       {icon}
-      <Text style={{ color: t.fg, fontSize: 12.5, fontWeight: '700' }}>{label}</Text>
+      <Text style={{ color: t.fg, fontSize: 12, fontWeight: '700' }}>{label}</Text>
     </View>
   );
 }
 
-export const DemoBadge = ({ label = 'DEMO MODE' }: { label?: string }) => <Badge label={label} tone="warning" />;
+export const DemoBadge = ({ label = 'Demo' }: { label?: string }) => <Badge label={label} tone="warning" />;
 
-/* ---------- Section header ---------- */
-export function SectionHeader({
-  title, stage, action,
-}: { title: string; stage?: 'BEFORE' | 'DURING' | 'AFTER'; action?: { label: string; onPress: () => void } }) {
+/* ---------- Sections ---------- */
+/** Heading line for a section. The Section wrapper supplies the space above and below it. */
+export function SectionHeader({ title, action }: { title: string; action?: { label: string; onPress: () => void } }) {
   const c = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-      <View style={{ flexShrink: 1 }}>
-        {stage ? <Txt v="label" color={c.secondary}>{stage}</Txt> : null}
-        <Txt v="h2" accessibilityRole="header">{title}</Txt>
-      </View>
+    <View style={styles.sectionHead}>
+      <Txt v="h2" accessibilityRole="header" style={{ flex: 1 }}>{title}</Txt>
       {action ? (
         <Pressable
           onPress={action.onPress}
           accessibilityRole="link"
-          style={{ minHeight: 44, justifyContent: 'center', paddingLeft: space.md }}
+          hitSlop={8}
+          style={{ minHeight: TOUCH, justifyContent: 'center', paddingLeft: space.md }}
         >
-          <Txt v="small" color={c.primary} style={{ fontWeight: '600' }}>{action.label} →</Txt>
+          <Txt v="small" color={c.primary} style={{ fontWeight: '600' }}>{action.label}</Txt>
         </Pressable>
       ) : null}
     </View>
   );
 }
 
+/** Heading plus its items. Space above comes from the page gap (SECTION_GAP); below is GROUP_GAP. */
+export function Section({
+  title, action, children, style,
+}: { title: string; action?: { label: string; onPress: () => void }; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[{ gap: GROUP_GAP }, style]}>
+      <SectionHeader title={title} action={action} />
+      {children}
+    </View>
+  );
+}
+
+/** Vertical group with a fixed rhythm, for forms and detail pages. */
+export function Stack({ children, gap = space.xl, style }: { children: React.ReactNode; gap?: number; style?: StyleProp<ViewStyle> }) {
+  return <View style={[{ gap }, style]}>{children}</View>;
+}
+
+/** Small label above a control (chips, segments, fields). Same style everywhere. */
+export function Labelled({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: space.sm }}>
+      <Txt v="small" style={{ fontWeight: '600' }}>{label}</Txt>
+      {children}
+    </View>
+  );
+}
+
 /* ---------- Pressable row with chevron ---------- */
 export function NavRow({
-  title, subtitle, onPress, left, right,
-}: { title: string; subtitle?: string; onPress: () => void; left?: React.ReactNode; right?: React.ReactNode }) {
+  title, subtitle, onPress, left,
+}: { title: string; subtitle?: string; onPress: () => void; left?: React.ReactNode }) {
   const c = useTheme();
   return (
-    <Pressable
+    <PressScale
       accessibilityRole="button"
       accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
       onPress={onPress}
-      style={{ minHeight: TOUCH + 8, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm }}
+      style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs }}
     >
       {left}
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, gap: 2 }}>
         <Txt v="h3">{title}</Txt>
         {subtitle ? <Txt v="small" muted>{subtitle}</Txt> : null}
       </View>
-      {right}
       <ChevronRight size={20} color={c.textMuted} />
-    </Pressable>
+    </PressScale>
   );
 }
 
 export function Divider() {
   const c = useTheme();
-  return <View style={{ height: 1, backgroundColor: c.divider }} />;
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.divider }} />;
 }
 
 /* ---------- Notices ---------- */
@@ -254,20 +337,16 @@ export function Notice({ children, tone = 'purple' }: { children: React.ReactNod
   const bg = tone === 'warning' ? c.warningBg : c.tint;
   const fg = tone === 'warning' ? c.warningText : c.primary;
   return (
-    <View
-      accessible
-      style={{ flexDirection: 'row', gap: space.md, backgroundColor: bg, borderRadius: radius.md, padding: space.md }}
-    >
-      <Info size={20} color={fg} style={{ marginTop: 2 }} />
+    <View accessible style={{ flexDirection: 'row', gap: space.md, backgroundColor: bg, borderRadius: radius.md, padding: space.md }}>
+      <Info size={18} color={fg} style={{ marginTop: 2 }} />
       <Txt v="small" style={{ flex: 1 }}>{children}</Txt>
     </View>
   );
 }
 
-export const SAFETY_SHORT =
-  'LYRA is an experimental research project. This application does not provide medical diagnosis or validated emergency monitoring.';
+export const SAFETY_SHORT = 'Experimental research prototype. Not a medical diagnosis.';
 export const SAFETY_LONG =
-  'LYRA is an experimental research project. It is not a diagnostic or treatment device. Its notifications and model outputs are not clinically validated and must not replace professional medical evaluation or emergency services.';
+  'Experimental research prototype. Not a diagnostic or treatment device. Not clinically validated; does not replace medical care or emergency services.';
 
 export const SafetyNotice = ({ long }: { long?: boolean }) => <Notice>{long ? SAFETY_LONG : SAFETY_SHORT}</Notice>;
 
@@ -277,8 +356,7 @@ export function Field({
 }: TextInputProps & { label: string; hint?: string; error?: string }) {
   const c = useTheme();
   return (
-    <View style={{ gap: 6 }}>
-      <Txt v="small" style={{ fontWeight: '600' }}>{label}</Txt>
+    <Labelled label={label}>
       <TextInput
         accessibilityLabel={label}
         accessibilityHint={hint}
@@ -286,7 +364,7 @@ export function Field({
         {...input}
         style={[
           {
-            minHeight: TOUCH, borderRadius: radius.md, borderWidth: 1.5, paddingHorizontal: space.md,
+            minHeight: 52, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: space.md,
             paddingVertical: space.md, fontSize: 16, color: c.text, backgroundColor: c.surface,
             borderColor: error ? c.danger : c.divider,
           },
@@ -295,15 +373,25 @@ export function Field({
         ]}
       />
       {error ? <Txt v="caption" color={c.danger} accessibilityLiveRegion="polite">{error}</Txt> : null}
-    </View>
+    </Labelled>
   );
 }
 
 export function KeyValue({ label, value }: { label: string; value: string }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.lg, paddingVertical: 6 }}>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: space.lg, paddingVertical: space.sm }}>
       <Txt v="small" muted style={{ flexShrink: 0, maxWidth: '45%' }}>{label}</Txt>
       <Txt v="small" style={{ flex: 1, textAlign: 'right', fontWeight: '600' }}>{value}</Txt>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: GUTTER, paddingBottom: space.xs, minHeight: HEADER_ROW + HEADER_TOP },
+  titleSlot: { flex: 1, minWidth: 0, justifyContent: 'center' },
+  pageTitle: { fontSize: 22, fontWeight: '700', lineHeight: 28, letterSpacing: -0.2 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  iconBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  footer: { paddingHorizontal: GUTTER, paddingTop: GROUP_GAP, gap: space.sm },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 28 },
+});

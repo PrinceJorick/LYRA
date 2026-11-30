@@ -4,7 +4,7 @@ export const mockCaregivers = (): Caregiver[] => [
   { id: 'cg-sample-1', name: 'Sample Caregiver', relationship: 'Family (sample)', phone: '+63 900 000 0000' },
 ];
 
-export const defaultPrefs = (): NotificationPrefs => ({ notifyOnTimeout: true, countdownSeconds: 8 });
+export const defaultPrefs = (): NotificationPrefs => ({ notifyOnTimeout: true, countdownSeconds: 7 });
 
 export const mockContextLogs = (): ContextLog[] => [
   {

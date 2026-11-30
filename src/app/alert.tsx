@@ -1,15 +1,19 @@
+import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { Check, TriangleAlert, X } from 'lucide-react-native';
+import { Bell, Check } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, View } from 'react-native';
-import { CountdownRing } from '../components/graphics';
-import { NotificationStatus } from '../components/NotificationStatus';
-import { Button, Card, Notice, Screen, Txt } from '../components/ui';
+import { BackHandler, StyleSheet, View } from 'react-native';
+import { PossibleEventAlertModal } from '../components/alert/PossibleEventAlertModal';
+import { Button, Card, Screen, Txt } from '../components/ui';
 import { encodePhoneCommand, podLink } from '../services/pod';
 import { useApp } from '../state/AppState';
-import { space } from '../theme/colors';
 import { useTheme } from '../theme/useTheme';
+import { space } from '../theme/colors';
 import type { NotificationResult, PossibleEvent } from '../types';
+import { formatDateTime } from '../utils/format';
+
+// The count holds on 0 for a moment so it visibly reaches zero before the alert completes.
+const ZERO_HOLD_MS = 700;
 
 type Phase =
   | { name: 'countdown' }
@@ -18,7 +22,7 @@ type Phase =
 
 export default function AlertScreen() {
   const c = useTheme();
-  const { prefs, podAlert, recordAlert, completeAlert } = useApp();
+  const { prefs, podAlert, recordAlert, completeAlert, caregivers } = useApp();
   // Fixed at mount so changing preferences mid-alert can't alter a running countdown.
   const [total] = useState(prefs.countdownSeconds);
   const [alert] = useState(podAlert); // the pod-reported possible event that opened this screen
@@ -27,6 +31,7 @@ export default function AlertScreen() {
   const [msLeft, setMsLeft] = useState(total * 1000);
   const [phase, setPhase] = useState<Phase>({ name: 'countdown' });
   const deadline = useRef<number | null>(null); // set when the timer first starts
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const settled = useRef(false);
   // Latest callbacks, so the timer effect never needs to restart.
   const api = useRef({ recordAlert, completeAlert });
@@ -58,12 +63,15 @@ export default function AlertScreen() {
     const t = setInterval(() => {
       const left = deadline.current! - Date.now();
       if (left <= 0) {
-        setMsLeft(0);
         clearInterval(t);
-        void finish();
+        setMsLeft(0);
+        holdTimer.current = setTimeout(() => void finish(), ZERO_HOLD_MS);
       } else setMsLeft(left);
     }, 100);
-    return () => clearInterval(t);
+    return () => {
+      clearInterval(t);
+      if (holdTimer.current) clearTimeout(holdTimer.current);
+    };
   }, [phase.name, finish, total]);
 
   // Android back must not silently dismiss a live alert; use the Cancel Alert button.
@@ -83,41 +91,27 @@ export default function AlertScreen() {
   };
 
   const seconds = Math.ceil(msLeft / 1000);
+  // Medium tick once per second while counting down; silent once the countdown has ended.
+  const lastTick = useRef<number | null>(null);
+  useEffect(() => {
+    if (phase.name !== 'countdown' || seconds === lastTick.current) return;
+    lastTick.current = seconds;
+    if (seconds > 0) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
+  }, [seconds, phase.name]);
   if (!alert) return null;
 
   if (phase.name === 'countdown') {
     return (
       <Screen
-        top
         scroll={false}
-        contentStyle={{ alignItems: 'center', justifyContent: 'center' }}
-        footer={
-          <Button
-            label="Cancel Alert"
-            icon={<X size={20} color={c.onPrimary} />}
-            onPress={cancel}
-            accessibilityHint="Stops the countdown. No caregiver notification is simulated."
-            style={{ backgroundColor: c.primaryDeep }}
-          />
-        }
+        contentStyle={styles.fill}
       >
-        <View style={{ alignItems: 'center', gap: space.sm }} accessibilityRole="alert">
-          <Txt v="title" style={{ textAlign: 'center' }}>Possible convulsive seizure detected</Txt>
-          <Txt muted style={{ textAlign: 'center' }}>This is not a diagnosis. Are you okay? Cancel if this was a mistake.</Txt>
-        </View>
-        <CountdownRing progress={msLeft / (total * 1000)}>
-          <View style={{ alignItems: 'center' }} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${seconds} seconds to cancel`}>
-            <Txt style={{ fontSize: 76, fontWeight: '800', lineHeight: 86 }}>{seconds}</Txt>
-            <Txt v="small" muted>seconds to cancel</Txt>
-          </View>
-        </CountdownRing>
-        <Notice tone="warning">
-          {origin === 'simulated' ? 'Simulated pod event (no Bluetooth). ' : ''}
-          {prefs.notifyOnTimeout
-            ? 'A caregiver notification will be simulated if you do not cancel in time.'
-            : 'Caregiver notification is turned off in Care preferences.'}{' '}
-          Demo: nothing is actually sent.
-        </Notice>
+        <PossibleEventAlertModal
+          secondsLeft={seconds}
+          total={total}
+          onCancel={cancel}
+          footnote={`${origin === 'simulated' ? 'Simulated pod event. ' : ''}${prefs.notifyOnTimeout ? 'Caregiver message is simulated if not cancelled.' : 'Caregiver messages are off.'}`}
+        />
       </Screen>
     );
   }
@@ -125,62 +119,80 @@ export default function AlertScreen() {
   if (phase.name === 'cancelled') {
     return (
       <Screen
-        top
+        scroll={false}
+        contentStyle={styles.fill}
         footer={
           <>
             <Button label="Back to Home" onPress={() => router.dismissAll()} />
-            <Button kind="secondary" label="View Event Details" onPress={() => router.replace(`/event/${phase.event.id}`)} />
+            <Button kind="secondary" label="View event" onPress={() => router.replace(`/event/${phase.event.id}`)} />
           </>
         }
       >
-        <View style={{ alignItems: 'center', gap: space.md, paddingTop: space.xxl }}>
-          <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}>
-            <Check size={36} color={c.primary} />
+        <View style={styles.col}>
+          <View style={[styles.badge, { backgroundColor: c.tint }]}>
+            <Check size={30} color={c.primary} />
           </View>
-          <Txt v="title" style={{ textAlign: 'center' }} accessibilityRole="header">
-            {phase.onPod ? 'Alert cancelled on the pod' : 'Alert cancelled'}
-          </Txt>
-          <Txt muted style={{ textAlign: 'center' }}>
-            No caregiver notification was simulated. The event was saved to History as “Cancelled by user”.
-          </Txt>
+          <View style={styles.text}>
+            <Txt v="title" style={styles.center} accessibilityRole="header">
+              {phase.onPod ? 'Cancelled on the pod' : 'Alert cancelled'}
+            </Txt>
+            <Txt muted style={styles.center}>No caregiver message was sent. Saved to History.</Txt>
+          </View>
           <Txt v="caption" muted>{phase.event.id}</Txt>
         </View>
       </Screen>
     );
   }
 
+  const recipient = caregivers[0];
+  const smsTime = formatDateTime(phase.event.timestamp, true);
   return (
     <Screen
-      top
+      scroll={false}
+      contentStyle={styles.fill}
       footer={
         <>
-          <Button label="View Event Details" onPress={() => router.replace(`/event/${phase.event.id}`)} />
+          <Button label="View event" icon={<Bell size={18} color={c.onPrimary} />} onPress={() => router.replace(`/event/${phase.event.id}`)} />
           <Button kind="secondary" label="Back to Home" onPress={() => router.dismissAll()} />
         </>
       }
     >
-      <View style={{ alignItems: 'center', gap: space.md, paddingTop: space.xl }}>
-        <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.warningBg, alignItems: 'center', justifyContent: 'center' }}>
-          <TriangleAlert size={34} color={c.warningText} />
+      <View style={styles.col}>
+        <View style={[styles.badge, { backgroundColor: c.warningBg }]}>
+          <Bell size={26} color={c.warningText} />
         </View>
-        <Txt v="title" style={{ textAlign: 'center' }} accessibilityRole="header">
-          {phase.notification ? 'Caregiver notification simulated' : 'Countdown finished'}
-        </Txt>
-        <Txt muted style={{ textAlign: 'center' }}>
-          {phase.notification
-            ? 'Caregivers would be notified at this point. In this demo, no message was sent.'
-            : 'Caregiver notification is turned off, so none was simulated.'}
-        </Txt>
+        <View style={styles.text}>
+          <Txt v="title" style={styles.center} accessibilityRole="header">
+            {phase.notification ? 'Caregiver notified (simulated)' : 'Countdown finished'}
+          </Txt>
+          <Txt muted style={styles.center}>
+            {phase.notification ? 'Nothing was sent. This is a preview.' : 'Caregiver messages are off in Care.'}
+          </Txt>
+        </View>
+        {phase.notification && recipient ? (
+          <Card style={styles.sms}>
+            <Txt v="caption" muted style={{ fontWeight: '600' }}>Simulated SMS preview. Not sent.</Txt>
+            <Txt v="caption" muted>To {recipient.name} {recipient.phone}</Txt>
+            <View style={[styles.bubble, { backgroundColor: c.inset }]}>
+              <Txt v="small">
+                LYRA (demo): possible event detected at {smsTime}. Please check on the wearer. Not a diagnosis.
+              </Txt>
+            </View>
+            <Txt v="caption" muted>Delivery and reply: not simulated.</Txt>
+          </Card>
+        ) : null}
+        <Txt v="caption" muted>{phase.event.id} · Needs Review</Txt>
       </View>
-      {phase.notification ? (
-        <Card style={{ gap: space.sm }}>
-          <Txt v="h3">Notification status (simulated)</Txt>
-          <NotificationStatus result={phase.notification} />
-        </Card>
-      ) : null}
-      <Txt v="caption" muted style={{ textAlign: 'center' }}>
-        Saved to History as {phase.event.id} · Needs Review
-      </Txt>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  col: { width: '100%', maxWidth: 380, alignItems: 'center', alignSelf: 'center', gap: space.lg },
+  badge: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
+  text: { alignItems: 'center', gap: space.xs, width: '100%' },
+  center: { textAlign: 'center' },
+  sms: { width: '100%', gap: space.sm },
+  bubble: { borderRadius: 16, padding: space.md },
+});

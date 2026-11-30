@@ -1,66 +1,171 @@
-import { router } from 'expo-router';
-import React, { useState } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { Battery, PodGraphic } from '../components/graphics';
-import { HardwareList } from '../components/HardwareList';
-import { Button, Card, DemoBadge, Divider, KeyValue, Screen, Txt } from '../components/ui';
-import { deviceService } from '../services/device';
+import { ConnectionLink } from '../components/motion/ConnectionLink';
+import { Button, Card, DemoBadge, Divider, KeyValue, Notice, Screen, Section, Txt } from '../components/ui';
+import { deviceService, type DiscoveredPod } from '../services/device';
 import { useApp } from '../state/AppState';
 import { space } from '../theme/colors';
+import { GROUP_GAP } from '../theme/metrics';
+import { useTheme } from '../theme/useTheme';
 import { formatRelative } from '../utils/format';
 
+/** Simulated connection flow: Disconnected → Scanning → Pairing → Connected. No Bluetooth is used. */
+type Flow = 'disconnected' | 'scanning' | 'found' | 'pairing' | 'error';
+
+const SPECS: { label: string; value: string }[] = [
+  { label: 'Microcontroller', value: 'ESP32-S3-DevKitC-1-N8R8' },
+  { label: 'sEMG sensor', value: 'MyoWare 2.0' },
+  { label: 'IMU', value: 'Bosch BMI270' },
+  { label: 'Battery', value: '3.7 V, 500 mAh LiPo' },
+  { label: 'Charger', value: 'BQ24074' },
+  { label: 'Regulator', value: 'TPS63031, 3.3 V' },
+  { label: 'Fuel gauge', value: 'MAX17048' },
+];
+
 export default function Device() {
+  const c = useTheme();
   const { device, setDevice } = useApp();
-  const [busy, setBusy] = useState(false);
   const connected = device.connection === 'connected';
+  const [flow, setFlow] = useState<Flow>('disconnected');
+  const [pod, setPod] = useState<DiscoveredPod | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const alive = useRef(true);
+  useEffect(() => () => {
+    alive.current = false;
+  }, []);
+
+  const find = async () => {
+    setFlow('scanning');
+    try {
+      const found = await deviceService.scan();
+      if (!alive.current) return;
+      setPod(found[0] ?? null);
+      setFlow(found[0] ? 'found' : 'error');
+    } catch {
+      if (alive.current) setFlow('error');
+    }
+  };
+
+  const pair = async () => {
+    if (!pod) return;
+    setFlow('pairing');
+    setProgress(0);
+    try {
+      const reading = await deviceService.pair(pod.id, (p) => alive.current && setProgress(p));
+      if (!alive.current) return;
+      setDevice({ ...device, connection: 'connected', deviceId: pod.id, name: pod.name, batteryPercent: reading.batteryPercent, lastSyncAt: reading.syncedAt });
+      setFlow('disconnected');
+    } catch {
+      if (alive.current) setFlow('error');
+    }
+  };
 
   const disconnect = async () => {
     setBusy(true);
     await deviceService.disconnect(device.deviceId);
-    setDevice({ ...device, connection: 'disconnected', lastSyncAt: device.lastSyncAt });
-    setBusy(false);
+    if (alive.current) {
+      setDevice({ ...device, connection: 'disconnected' });
+      setBusy(false);
+    }
   };
 
   const sync = async () => {
     setBusy(true);
     const r = await deviceService.read(device.deviceId);
-    setDevice({ ...device, batteryPercent: r.batteryPercent, lastSyncAt: r.syncedAt });
-    setBusy(false);
+    if (alive.current) {
+      setDevice({ ...device, batteryPercent: r.batteryPercent, lastSyncAt: r.syncedAt });
+      setBusy(false);
+    }
   };
 
+  const stateLabel = connected
+    ? 'Connected (Demo)'
+    : { disconnected: 'Disconnected', scanning: 'Scanning…', found: 'Pod found', pairing: `Pairing… ${progress}%`, error: 'No pod found' }[flow];
+
   return (
-    <Screen>
-      <View style={{ alignItems: 'center', gap: space.sm }}>
-        <DemoBadge />
-        <PodGraphic size={180} connected={connected} />
-        <Txt v="h2">{device.name}</Txt>
-        <Txt muted accessibilityLiveRegion="polite">{connected ? 'Connected (Demo)' : 'Not connected'}</Txt>
+    <Screen back title="Pod details">
+      <View style={styles.hero}>
+        <View style={styles.centred}>
+          <DemoBadge label="Demo" />
+        </View>
+        <PodGraphic size={140} connected={connected} />
+        <View style={styles.status}>
+          <ConnectionLink color={connected ? c.success : c.textMuted} connected={connected} />
+          <Text style={[styles.statusText, { color: connected ? c.successText : c.textMuted }]} accessibilityLiveRegion="polite">
+            {stateLabel}
+          </Text>
+        </View>
       </View>
 
-      <Card style={{ gap: 4 }}>
-        <KeyValue label="Connection" value={connected ? 'Connected (simulated)' : 'Disconnected'} />
-        <Divider />
-        <KeyValue label="Device ID" value={device.deviceId} />
-        <Divider />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 }}>
-          <Txt v="small" muted>Battery</Txt>
-          {connected ? <Battery percent={device.batteryPercent} /> : <Txt v="small">Unknown</Txt>}
-        </View>
-        <Txt v="caption" muted>Mock reading. The MAX17048 fuel gauge is not connected.</Txt>
-        <Divider />
-        <KeyValue label="Last sync" value={formatRelative(device.lastSyncAt)} />
-      </Card>
+      <Section title="Connection">
+        <Card>
+          {connected ? (
+            <>
+              <KeyValue label="Name" value={device.name} />
+              <Divider />
+              <KeyValue label="Device ID" value={device.deviceId} />
+              <Divider />
+              <View style={styles.battery}>
+                <Txt v="small" muted>Battery</Txt>
+                <Battery percent={device.batteryPercent} />
+              </View>
+              <Divider />
+              <KeyValue label="Last sync" value={formatRelative(device.lastSyncAt)} />
+            </>
+          ) : flow === 'found' && pod ? (
+            <>
+              <Txt v="h3">{pod.name}</Txt>
+              <Txt v="small" muted>{pod.id}</Txt>
+            </>
+          ) : flow === 'pairing' ? (
+            <>
+              <View style={[styles.track, { backgroundColor: c.inset }]}>
+                <View style={[styles.fill, { width: `${progress}%`, backgroundColor: c.primary }]} />
+              </View>
+              <Txt v="caption" muted>Pairing… {progress}%</Txt>
+            </>
+          ) : (
+            <Txt muted>No pod connected.</Txt>
+          )}
+        </Card>
 
-      {connected ? (
-        <View style={{ gap: space.sm }}>
-          <Button kind="ghost" label="Sync now (simulated)" disabled={busy} onPress={sync} />
-          <Button kind="danger" label="Disconnect Pod" disabled={busy} onPress={disconnect} />
-        </View>
-      ) : (
-        <Button label="Find Pod" onPress={() => router.replace('/pairing')} />
-      )}
+        {connected ? (
+          <>
+            <Button kind="secondary" label="Sync now" disabled={busy} onPress={sync} />
+            <Button kind="danger" label="Disconnect" disabled={busy} onPress={disconnect} />
+          </>
+        ) : flow === 'found' ? (
+          <Button label="Pair" onPress={pair} />
+        ) : flow === 'error' ? (
+          <Button label="Try again" onPress={find} />
+        ) : (
+          <Button label="Find pod" disabled={flow === 'scanning' || flow === 'pairing'} onPress={find} />
+        )}
+      </Section>
 
-      <HardwareList />
+      <Section title="Hardware">
+        <Card>
+          {SPECS.map((s, i) => (
+            <View key={s.label}>
+              {i > 0 ? <Divider /> : null}
+              <KeyValue label={s.label} value={s.value} />
+            </View>
+          ))}
+        </Card>
+        <Notice>Connection and battery are simulated. No Bluetooth is used.</Notice>
+      </Section>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  hero: { alignItems: 'center', gap: GROUP_GAP },
+  centred: { alignSelf: 'center' },
+  status: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  statusText: { fontSize: 15, fontWeight: '700' },
+  battery: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: space.sm },
+  track: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  fill: { height: 8 },
+});

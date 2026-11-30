@@ -1,4 +1,4 @@
-import type { EventOutcome, PossibleEvent, ReviewStatus } from '../../types';
+import type { EventOutcome, EventPattern, PossibleEvent, ReviewStatus } from '../../types';
 import { dayKey } from '../../utils/format';
 
 export const EVENT_LABEL = 'Possible Event'; // never "Seizure Detected/Confirmed"
@@ -47,3 +47,21 @@ export function eventStats(events: PossibleEvent[]) {
     anchor: latest,
   };
 }
+
+export const patternLabel: Record<EventPattern | 'none', string> = {
+  tonic_clonic: 'Tonic-Clonic',
+  tonic: 'Tonic Phase',
+  clonic: 'Clonic Burst',
+  adl: 'ADL Pattern',
+  none: 'Not recorded',
+};
+
+/** Table status: a cancelled alert reads as Canceled, otherwise the review state. */
+export type TableStatus = 'needs_review' | 'reviewed' | 'canceled';
+export const tableStatusLabel: Record<TableStatus, string> = {
+  needs_review: 'Needs Review',
+  reviewed: 'Reviewed',
+  canceled: 'Canceled',
+};
+export const tableStatus = (e: PossibleEvent): TableStatus =>
+  e.outcome === 'cancelled' ? 'canceled' : e.review;

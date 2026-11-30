@@ -1,7 +1,8 @@
 import { ChartColumn, Clock, FileText, Heart, House } from 'lucide-react-native';
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { Platform, type ColorValue } from 'react-native';
+import { type ColorValue } from 'react-native';
+import { LyraTabBar } from '../../components/motion/TabBar';
 import { useTheme } from '../../theme/useTheme';
 
 const icon = (Icon: typeof House) =>
@@ -9,19 +10,16 @@ const icon = (Icon: typeof House) =>
     return <Icon size={size} color={color as string} />;
   };
 
-const webBar = { height: 68, paddingBottom: 8, paddingTop: 6 };
-
 export default function TabsLayout() {
   const c = useTheme();
   return (
     <Tabs
+      tabBar={(props) => <LyraTabBar {...props} />}
       screenOptions={{
         headerShown: false,
+        freezeOnBlur: true,
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.textMuted,
-        // Web needs an explicit height or the labels clip; native sizes the bar itself.
-        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.divider, ...(Platform.OS === 'web' ? webBar : {}) },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
         sceneStyle: { backgroundColor: c.background },
       }}
     >

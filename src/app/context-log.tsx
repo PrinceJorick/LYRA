@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Card, Chip, Field, Notice, Screen, SectionHeader, Txt } from '../components/ui';
+import { Button, Card, Chip, Field, Labelled, Notice, Screen, Section, Stack, Txt } from '../components/ui';
 import { TRIGGER_OPTIONS } from '../data/mockReports';
 import { useApp } from '../state/AppState';
 import { space } from '../theme/colors';
+import { GROUP_GAP } from '../theme/metrics';
 import { formatDateTime } from '../utils/format';
 
 export default function ContextLogForm() {
@@ -25,38 +26,40 @@ export default function ContextLogForm() {
   };
 
   return (
-    <Screen keyboard footer={<Button label="Save Notes" onPress={save} />}>
-      <Notice>
-        This is a personal record only. LYRA does not give medication advice, dosing instructions or clinical guidance.
-      </Notice>
+    <Screen back="close" title="Today's notes" keyboard footer={<Button label="Save notes" onPress={save} />}>
+      <Stack>
+        <Notice>Personal record only. LYRA gives no medication advice or dosing guidance.</Notice>
 
-      <View style={{ gap: space.sm }}>
-        <Txt v="small" style={{ fontWeight: '600' }}>Possible triggers you noticed today</Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {TRIGGER_OPTIONS.map((t) => (
-            <Chip key={t} role="checkbox" label={t} selected={triggers.includes(t)} onPress={() => toggle(t)} />
+        <Labelled label="Possible triggers you noticed">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, rowGap: GROUP_GAP }}>
+            {TRIGGER_OPTIONS.map((t) => (
+              <Chip key={t} role="checkbox" label={t} selected={triggers.includes(t)} onPress={() => toggle(t)} />
+            ))}
+          </View>
+        </Labelled>
+
+        <Field
+          label="Medication log (your own entry)"
+          placeholder="What you took and when, as you recorded it"
+          multiline
+          value={medicationNote}
+          onChangeText={(t) => { setMedicationNote(t); setError(''); }}
+        />
+        <Field label="Other observations" multiline value={notes} onChangeText={(t) => { setNotes(t); setError(''); }} error={error} />
+      </Stack>
+
+      {contextLogs.length ? (
+        <Section title="Earlier notes">
+          {contextLogs.map((l) => (
+            <Card key={l.id}>
+              <Txt v="caption" muted>{formatDateTime(l.at, true)}</Txt>
+              {l.triggers.length ? <Txt v="small">Triggers: {l.triggers.join(', ')}</Txt> : null}
+              {l.medicationNote ? <Txt v="small">Medication: {l.medicationNote}</Txt> : null}
+              {l.notes ? <Txt v="small">{l.notes}</Txt> : null}
+            </Card>
           ))}
-        </View>
-      </View>
-
-      <Field
-        label="Medication log (your own entry)"
-        placeholder="What you took and when, as you recorded it"
-        multiline
-        value={medicationNote}
-        onChangeText={(t) => { setMedicationNote(t); setError(''); }}
-      />
-      <Field label="Other observations" multiline value={notes} onChangeText={(t) => { setNotes(t); setError(''); }} error={error} />
-
-      <SectionHeader title="Earlier notes" />
-      {contextLogs.map((l) => (
-        <Card key={l.id} style={{ gap: 4 }}>
-          <Txt v="small" muted>{formatDateTime(l.at, true)}</Txt>
-          {l.triggers.length ? <Txt v="small">Triggers: {l.triggers.join(', ')}</Txt> : null}
-          {l.medicationNote ? <Txt v="small">Medication: {l.medicationNote}</Txt> : null}
-          {l.notes ? <Txt v="small">{l.notes}</Txt> : null}
-        </Card>
-      ))}
+        </Section>
+      ) : null}
     </Screen>
   );
 }

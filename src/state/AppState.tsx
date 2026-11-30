@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import { defaultPrefs, mockCaregivers, mockContextLogs } from '../data/mockCaregivers';
+import { DEFAULT_ACTION_PLAN, mockCheckIns } from '../data/mockCheckIns';
+import { KEYS, loadJson, saveJson } from '../services/storage';
 import { initialDevice } from '../data/mockDevice';
 import { mockEvents } from '../data/mockEvents';
 import { nextEventId } from '../services/events';
@@ -8,7 +10,7 @@ import { notificationService } from '../services/notifications';
 import { decodeDeviceStatus, decodeEventStatus, PayloadError, podLink, type PayloadOrigin } from '../services/pod';
 import type {
   Caregiver, ContextLog, DeviceStatus, EventOutcome, NotificationPrefs, NotificationResult,
-  Observation, PossibleEvent, ReportStatus, ReviewStatus, ThemeMode,
+  DailyCheckIn, Observation, PossibleEvent, ReportStatus, ReviewStatus, ThemeMode,
 } from '../types';
 import { newId } from '../utils/format';
 
@@ -29,6 +31,8 @@ interface State {
   prefs: NotificationPrefs;
   contextLogs: ContextLog[];
   themeMode: ThemeMode;
+  checkIns: DailyCheckIn[];
+  actionPlan: string;
 }
 
 type Action =
@@ -42,7 +46,9 @@ type Action =
   | { type: 'removeCaregiver'; id: string }
   | { type: 'prefs'; patch: Partial<NotificationPrefs> }
   | { type: 'addContext'; log: ContextLog }
-  | { type: 'theme'; mode: ThemeMode };
+  | { type: 'theme'; mode: ThemeMode }
+  | { type: 'checkIns'; checkIns: DailyCheckIn[] }
+  | { type: 'actionPlan'; text: string };
 
 const init = (): State => ({
   podAlert: null,
@@ -51,7 +57,9 @@ const init = (): State => ({
   caregivers: mockCaregivers(),
   prefs: defaultPrefs(),
   contextLogs: mockContextLogs(),
-  themeMode: 'light',
+  themeMode: 'system',
+  checkIns: mockCheckIns(),
+  actionPlan: DEFAULT_ACTION_PLAN,
 });
 
 function reducer(s: State, a: Action): State {
@@ -90,6 +98,10 @@ function reducer(s: State, a: Action): State {
       return { ...s, contextLogs: [a.log, ...s.contextLogs] };
     case 'theme':
       return { ...s, themeMode: a.mode };
+    case 'checkIns':
+      return { ...s, checkIns: a.checkIns };
+    case 'actionPlan':
+      return { ...s, actionPlan: a.text };
   }
 }
 
@@ -97,6 +109,30 @@ const Ctx = createContext<ReturnType<typeof useValue> | null>(null);
 
 function useValue() {
   const [state, dispatch] = useReducer(reducer, undefined, init);
+  // Latest state for callbacks that must not change identity (saveCheckIn reads the current list).
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  });
+
+  // Restore saved preferences once at launch. Missing or unreadable values keep the defaults.
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const [theme, checkIns, plan] = await Promise.all([
+        loadJson<ThemeMode>(KEYS.theme),
+        loadJson<DailyCheckIn[]>(KEYS.checkIns),
+        loadJson<string>(KEYS.actionPlan),
+      ]);
+      if (!alive) return;
+      if (theme === 'light' || theme === 'dark' || theme === 'system') dispatch({ type: 'theme', mode: theme });
+      if (Array.isArray(checkIns)) dispatch({ type: 'checkIns', checkIns });
+      if (typeof plan === 'string') dispatch({ type: 'actionPlan', text: plan });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Pod notifications: decoded and validated here; malformed payloads are dropped, never guessed.
   useEffect(
@@ -141,7 +177,21 @@ function useValue() {
       setPrefs: (patch: Partial<NotificationPrefs>) => dispatch({ type: 'prefs', patch }),
       addContextLog: (log: Omit<ContextLog, 'id' | 'at'>) =>
         dispatch({ type: 'addContext', log: { ...log, id: newId('ctx'), at: Date.now() } }),
-      setThemeMode: (mode: ThemeMode) => dispatch({ type: 'theme', mode }),
+      setThemeMode: (mode: ThemeMode) => {
+        dispatch({ type: 'theme', mode });
+        void saveJson(KEYS.theme, mode);
+      },
+      /** Adds or replaces the check-in for the same day. */
+      saveCheckIn: (entry: DailyCheckIn) => {
+        const next = (stateRef.current.checkIns.filter((x) => x.date !== entry.date).concat(entry))
+          .sort((a, b) => a.date.localeCompare(b.date));
+        dispatch({ type: 'checkIns', checkIns: next });
+        void saveJson(KEYS.checkIns, next);
+      },
+      setActionPlan: (text: string) => {
+        dispatch({ type: 'actionPlan', text });
+        void saveJson(KEYS.actionPlan, text);
+      },
     }),
     [],
   );
