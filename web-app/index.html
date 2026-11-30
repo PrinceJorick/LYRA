@@ -7,7 +7,7 @@
 <meta name="description" content="Interactive, fully simulated demonstration of the LYRA upper-arm sEMG + IMU research prototype. No physical pod exists yet.">
 <style>
 :root {
-  --ground: #F2F1EE;
+  --ground: #F5F4F1;
   --surface: #FFFFFF;
   --surface-2: #F8F7F5;
   --ink: #1D1D1F;
@@ -158,68 +158,6 @@ section { padding: 72px 0; border-bottom: 1px solid var(--hair); scroll-margin-t
 .status-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
 .status-chip.plan { background: var(--warn-soft); color: var(--warn); }
 .status-chip.built { background: var(--ok-soft); color: var(--ok); }
-.model3d { margin-top: 20px; }
-.model3d > summary { cursor: pointer; list-style: none; padding: 16px 20px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.model3d > summary::-webkit-details-marker { display: none; }
-.model3d[open] > summary { border-bottom: 1px solid var(--hair); }
-.model3d > summary::after { content: ""; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; flex: none; margin-left: 4px; }
-.model3d[open] > summary::after { transform: rotate(-135deg); }
-.model3d > summary > span:first-child { flex: 1; }
-.viewer { padding: 16px; display: grid; gap: 12px; }
-.stage { position: relative; }
-.viewer-canvas { position: relative; height: 660px; border-radius: var(--radius-m); background: radial-gradient(120% 90% at 50% 12%, #FFFFFF 0%, #F2F0F6 58%, #E8E5EE 100%); border: 1px solid var(--hair); overflow: hidden; touch-action: none; }
-.viewer-canvas canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; cursor: grab; }
-.v3d-leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.v3d-leaders line { stroke: rgba(29,29,31,0.32); stroke-width: 1; }
-.v3d-leaders circle { fill: #1D1D1F; }
-.v3d-labels { position: absolute; inset: 0; pointer-events: none; }
-.v3d-labels[hidden] { display: none; }
-.v3d-label { position: absolute; left: 0; top: 0; pointer-events: auto; font: 600 11.5px var(--font); padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,0.94); border: 1px solid var(--hair-2); color: var(--ink); cursor: pointer; white-space: nowrap; transition: background .15s, color .15s, border-color .15s; }
-.v3d-label[hidden] { display: none; }
-.v3d-label:hover, .v3d-label.on { background: var(--violet); color: #fff; border-color: var(--violet); }
-.ov { position: absolute; z-index: 2; }
-.ov-id { left: 16px; top: 14px; max-width: 290px; pointer-events: none; }
-.ov-id b { font-size: 1.05rem; letter-spacing: -0.01em; display: block; }
-.ov-id .mode { color: var(--violet-ink); font-weight: 600; font-size: var(--step--1); }
-.ov-id p { font-size: 0.78rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
-.ov-modes { right: 12px; top: 12px; display: flex; gap: 2px; padding: 3px; background: rgba(255,255,255,0.88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--hair); border-radius: 12px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 24px); }
-.ov-modes button { border: 0; background: transparent; font: 500 0.78rem var(--font); padding: 7px 10px; border-radius: 9px; cursor: pointer; color: var(--ink-2); min-height: 32px; }
-.ov-modes button[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.ov-modes button:disabled { opacity: 0.4; cursor: default; }
-.ov-modes .sep { width: 1px; background: var(--hair); margin: 4px 2px; }
-.ov-info { right: 12px; top: 64px; width: 320px; max-height: calc(100% - 64px - 170px); overflow: auto; background: rgba(255,255,255,0.97); border: 1px solid var(--hair); border-radius: var(--radius-m); padding: 16px; box-shadow: 0 12px 32px -20px rgba(40,30,80,0.4); }
-.ov-info[hidden] { display: none; }
-.v3d-info-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.v3d-x { border: 0; background: #EFEDE8; width: 28px; height: 28px; border-radius: 99px; cursor: pointer; font-size: 16px; line-height: 1; }
-.ov-info h3 { font-size: var(--step-1); margin-top: 10px; }
-.v3d-role { font-size: var(--step--1); color: var(--ink-2); margin-top: 4px; }
-.ov-info .kv { margin-top: 12px; grid-template-columns: 84px 1fr; }
-.v3d-links { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.78rem; color: var(--ink-2); }
-.v3d-links i, .v3d-legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
-.ov-bottom { left: 50%; bottom: 12px; transform: translateX(-50%); width: min(940px, calc(100% - 24px)); background: rgba(255,255,255,0.93); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--hair); border-radius: 16px; padding: 10px 12px; display: grid; gap: 8px; box-shadow: 0 12px 32px -22px rgba(40,30,80,0.4); }
-.ov-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.ov-row .btn { min-height: 36px; font-size: var(--step--1); padding: 0 14px; }
-.ov-row input[type=range] { flex: 1 1 160px; accent-color: var(--violet); min-width: 120px; }
-.v3d-filters { display: flex; gap: 4px; flex-wrap: wrap; }
-.v3d-filters button { border: 1px solid var(--hair-2); background: var(--surface); font: 500 0.75rem var(--font); padding: 5px 10px; border-radius: 999px; cursor: pointer; color: var(--ink-2); }
-.v3d-filters button[aria-pressed="true"] { background: var(--violet-soft); border-color: var(--violet); color: var(--violet-ink); }
-.v3d-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.72rem; color: var(--muted); }
-.v3d-hint { font-size: 0.72rem; color: var(--muted); margin-left: auto; }
-.fit-note { font-size: var(--step--1); }
-.v3d-status[hidden] { display: none; }
-.v3d-status { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); font-size: var(--step--1); z-index: 1; }
-.v3d-tip { position: absolute; z-index: 3; pointer-events: none; background: rgba(29,29,31,0.88); color: #fff; font-size: 0.78rem; padding: 5px 9px; border-radius: 6px; max-width: 220px; }
-.v3d-tip[hidden] { display: none; }
-@media (max-width: 760px) {
-  .viewer { padding: 10px; }
-  .viewer-canvas { height: 460px; }
-  .ov-info, .ov-bottom { position: static; transform: none; width: auto; max-height: none; margin-top: 10px; box-shadow: none; }
-  .ov-id p { display: none; }
-  .ov-modes { top: auto; bottom: 10px; left: 10px; right: 10px; justify-content: center; max-width: none; }
-  .v3d-hint { margin-left: 0; }
-}
-.model3d-stage { margin: 16px; display: grid; place-items: center; text-align: center; min-height: 360px; border: 1.5px dashed var(--hair-2); border-radius: var(--radius-m); background: repeating-linear-gradient(135deg, transparent 0 10px, rgba(0,0,0,0.018) 10px 20px); padding: 20px; }
-.model3d-stage strong { letter-spacing: 0.08em; font-size: var(--step--1); }
 
 /* Signals inspector */
 .lanes2 { display: grid; gap: 16px; }
@@ -249,6 +187,150 @@ th { font-weight: 600; color: var(--muted); }
 .versus .sim { background: var(--violet-soft); }
 .versus .phys { background: var(--surface); border: 1px dashed var(--hair-2); }
 .versus h4 { font-size: 0.95rem; margin-bottom: 6px; }
+
+
+/* ---------- Homepage story ---------- */
+.btn.small { min-height: 34px; padding: 0 14px; font-size: var(--step--1); }
+.topbar .btn.small { flex: none; }
+@media (max-width: 760px) { .navlinks { display: none; } .topbar .wrap { justify-content: space-between; } }
+@media (max-width: 1000px) { .simpill { display: none; } }
+.hero { padding: 56px 0 80px; border-bottom: 1px solid var(--hair); }
+.hero-grid { display: grid; gap: 36px; align-items: center; }
+@media (min-width: 980px) { .hero-grid { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 40px; } }
+.status-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; color: var(--violet-ink); background: var(--violet-soft); padding: 6px 11px; border-radius: 999px; margin-bottom: 22px; }
+.status-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
+.hero h1 { font-size: clamp(2.4rem, 1.5rem + 3.4vw, 4.3rem); letter-spacing: -0.04em; line-height: 1.03; max-width: 13ch; }
+.hero .lede { margin-top: 22px; font-size: var(--step-1); line-height: 1.5; color: var(--ink-2); max-width: 44ch; }
+.ctas { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; }
+.hero-note { margin-top: 18px; font-size: var(--step--1); color: var(--muted); max-width: 46ch; }
+.hero-visual { margin: 0; min-width: 0; }
+.hero-visual img, .arch-visual img { width: 100%; height: auto; display: block; }
+.hero-visual figcaption, .arch-visual figcaption { font-size: 0.75rem; color: var(--muted); margin-top: 6px; text-align: right; }
+.story { padding: 88px 0; }
+.story .sec-head h2 { font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem); letter-spacing: -0.03em; }
+.story .sec-head p { font-size: var(--step-0); color: var(--ink-2); line-height: 1.6; }
+.about-grid { display: grid; gap: 32px; align-items: start; }
+@media (min-width: 900px) { .about-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 56px; } }
+.about-grid .sec-head { margin-bottom: 0; }
+.story .sec-head p.not { font-weight: 600; color: var(--ink); }
+.fact-list { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--hair); }
+.fact-list div { padding: 16px 12px 16px 0; border-bottom: 1px solid var(--hair); min-width: 0; }
+.fact-list dt { font-size: 0.75rem; color: var(--muted); }
+.fact-list dd { margin: 4px 0 0; font-weight: 600; font-size: 0.98rem; line-height: 1.35; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+.steps li { position: relative; border-top: 2px solid var(--ink); padding-top: 18px; }
+@media (min-width: 900px) { .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; } .steps li { padding-right: 28px; } .steps li:not(:last-child)::after { content: ""; position: absolute; right: 12px; top: -7px; width: 10px; height: 10px; border-top: 2px solid var(--ink); border-right: 2px solid var(--ink); transform: rotate(45deg); background: var(--ground); } }
+.steps .n { font-size: var(--step--1); font-weight: 600; color: var(--violet-ink); }
+.steps h3 { margin: 6px 0 8px; font-size: var(--step-1); }
+.steps p { font-size: var(--step--1); color: var(--ink-2); line-height: 1.55; }
+.how-media { margin-top: 56px; }
+.media-title { font-size: var(--step-0); margin-bottom: 12px; }
+details.deep { margin-top: 16px; }
+.deep-body { padding: 0 20px 22px; display: grid; gap: 18px; }
+.demo-grid, .arch-grid { display: grid; gap: 32px; align-items: center; }
+@media (min-width: 900px) { .demo-grid, .arch-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; } }
+.demo-preview { padding: 16px; min-width: 0; }
+.demo-top, .demo-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: var(--step--1); color: var(--muted); }
+.demo-state { font-weight: 700; font-size: 0.8rem; padding: 3px 9px; border-radius: 99px; background: #F1F0EC; }
+.demo-state.state-ACCUMULATING { background: var(--warn-soft); } .demo-state.state-POSSIBLE_EVENT { background: var(--alert-soft); } .demo-state.state-COOLDOWN { background: #E6EFF7; }
+#demoScope { width: 100%; height: 230px; display: block; margin: 10px 0; }
+.ticks { margin: 16px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); font-size: var(--step--1); }
+.arch-visual { margin: 0; padding: 12px; min-width: 0; background: radial-gradient(120% 100% at 50% 20%, #FFFFFF 0%, #F3F1F7 70%); }
+.paths { margin: 18px 0 0; border-top: 1px solid var(--hair); }
+.paths div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hair); font-size: var(--step--1); }
+.paths dt { color: var(--muted); } .paths dd { margin: 0; }
+.story .sec-head p.warnline { margin-top: 16px; font-size: var(--step--1); background: var(--warn-soft); color: #5C3E0B; padding: 10px 12px; border-radius: var(--radius-s); }
+.status-grid { display: grid; gap: 16px; margin-bottom: 20px; }
+@media (min-width: 760px) { .status-grid { grid-template-columns: 1fr 1fr; } }
+.status-list { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: var(--step--1); }
+.status-list li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: start; }
+.status-list.done li::before { content: ""; width: 10px; height: 6px; margin-top: 4px; border-left: 2px solid var(--ok); border-bottom: 2px solid var(--ok); transform: rotate(-45deg); }
+.status-list.todo li::before { content: ""; width: 9px; height: 9px; margin-top: 4px; border: 1.6px solid var(--muted); border-radius: 50%; }
+
+/* ---------- Fullscreen views ---------- */
+html.modal-open, html.modal-open body { overflow: hidden; }
+.view[hidden], .hw-view[hidden] { display: none !important; }
+.eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; color: var(--ink); white-space: nowrap; }
+.chip { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.chip.warn { color: var(--warn); background: var(--warn-soft); border: 1px solid #EBD3A8; }
+.close-btn { min-height: 36px; padding: 0 16px; font-size: var(--step--1); flex: none; }
+.view { position: fixed; inset: 0; z-index: 300; background: var(--ground); display: flex; flex-direction: column; }
+.view-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--hair); background: rgba(255,255,255,0.94); }
+.view-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.view-scroll { flex: 1; overflow: auto; overscroll-behavior: contain; }
+.view-scroll section { padding: 36px 0; }
+.view-scroll .lab-side { top: 16px; }
+.hw-view { position: fixed; inset: 0; z-index: 300; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr) auto; background: #F4F2F7; }
+.hw-top { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--hair); background: rgba(255,255,255,0.96); min-width: 0; }
+.hw-id { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; }
+.hw-mode { font-size: var(--step--1); font-weight: 600; color: var(--violet-ink); white-space: nowrap; }
+.hw-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.tog { border: 1px solid var(--hair-2); background: var(--surface); font: 500 0.8rem var(--font); min-height: 34px; padding: 0 12px; border-radius: 9px; cursor: pointer; color: var(--ink-2); }
+.tog[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tog .sm, .v3d-hint .sm { display: none; }
+.hw-stage { grid-column: 1; grid-row: 2; position: relative; min-height: 0; min-width: 0; overflow: hidden; background: radial-gradient(110% 90% at 45% 18%, #FFFFFF 0%, #F3F1F6 55%, #E9E6EE 100%); touch-action: none; }
+.hw-stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; cursor: grab; }
+.hw-stage::before, .hw-stage::after { content: ""; position: absolute; left: 0; right: 0; height: 13%; pointer-events: none; z-index: 1; }
+.hw-stage::before { top: 0; background: linear-gradient(#FBFAFD, rgba(251,250,253,0)); }
+.hw-stage::after { bottom: 0; background: linear-gradient(rgba(234,231,239,0), #EAE7EF); }
+.hw-panel { grid-column: 2; grid-row: 2; min-height: 0; overflow: auto; background: var(--surface); border-left: 1px solid var(--hair); }
+.hw-panel-body { padding: 18px; display: grid; gap: 14px; align-content: start; }
+.sheet-handle { display: none; }
+.hw-bottom { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 16px; border-top: 1px solid var(--hair); background: var(--surface); }
+.sep-slider { display: flex; align-items: center; gap: 10px; flex: 1 1 220px; font-size: var(--step--1); color: var(--muted); min-width: 180px; }
+.sep-slider input { flex: 1; min-width: 0; accent-color: var(--violet); }
+.v3d-filters { display: flex; gap: 4px; flex-wrap: wrap; }
+.v3d-filters button { border: 1px solid var(--hair-2); background: var(--surface); font: 500 0.75rem var(--font); padding: 5px 10px; border-radius: 999px; cursor: pointer; color: var(--ink-2); }
+.v3d-filters button[aria-pressed="true"] { background: var(--violet-soft); border-color: var(--violet); color: var(--violet-ink); }
+.hw-bottom .btn { min-height: 34px; font-size: var(--step--1); padding: 0 14px; }
+.v3d-hint { margin: 0; font-size: 0.72rem; color: var(--muted); flex: 1 1 260px; }
+.v3d-status { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); font-size: var(--step--1); z-index: 1; }
+.v3d-status[hidden] { display: none; }
+.v3d-leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+.v3d-leaders line { stroke: rgba(29,29,31,0.35); stroke-width: 1; }
+.v3d-leaders circle { fill: #1D1D1F; }
+.v3d-labels { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.v3d-labels[hidden] { display: none; }
+.v3d-label { position: absolute; left: 0; top: 0; pointer-events: auto; font: 600 11.5px var(--font); padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,0.95); border: 1px solid var(--hair-2); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.v3d-label[hidden] { display: none; }
+.v3d-label.dim { opacity: 0.4; }
+.v3d-label:hover, .v3d-label.on { background: var(--violet); color: #fff; border-color: var(--violet); opacity: 1; }
+.v3d-tip { position: absolute; z-index: 4; pointer-events: none; background: rgba(29,29,31,0.88); color: #fff; font-size: 0.78rem; padding: 5px 9px; border-radius: 6px; max-width: 230px; }
+.v3d-tip[hidden] { display: none; }
+.panel-intro { font-size: var(--step--1); color: var(--muted); }
+.pgroup h4 { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 6px; }
+.pgroup ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+.pgroup li button { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--hair); padding: 9px 2px; font: 500 0.86rem var(--font); color: var(--ink); cursor: pointer; }
+.pgroup li button:hover { color: var(--violet-ink); }
+.v3d-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.75rem; color: var(--ink-2); margin-bottom: 6px; }
+.v3d-legend i, .v3d-links i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.fit-card { background: var(--warn-soft); border: 1px solid #EBD3A8; border-radius: var(--radius-s); padding: 12px 14px; font-size: 0.8rem; color: #5C3E0B; display: grid; gap: 8px; }
+.fit-head { display: flex; justify-content: space-between; align-items: center; }
+.v3d-info-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.v3d-info-head .cat { font-size: 0.75rem; color: var(--muted); }
+.hw-panel h3 { font-size: var(--step-1); }
+.v3d-role { font-size: var(--step--1); color: var(--ink-2); }
+.panel-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.hw-panel .kv { margin-top: 0; grid-template-columns: 88px minmax(0, 1fr); }
+.links-h { font-size: 0.72rem; color: var(--muted); margin: 0; }
+.v3d-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 0.78rem; color: var(--ink-2); }
+@media (max-width: 899px) {
+  .hw-view { grid-template-columns: minmax(0, 1fr); }
+  .hw-top { flex-wrap: wrap; row-gap: 8px; padding: 8px 12px; }
+  .hw-tools { order: 3; width: 100%; }
+  .hw-id .chip { display: none; }
+  .tog .lg, .v3d-hint .lg { display: none; } .tog .sm, .v3d-hint .sm { display: inline; }
+  .tog { padding: 0 10px; }
+  .hw-panel { position: absolute; grid-column: 1; grid-row: 2; left: 0; right: 0; bottom: 0; max-height: 62%; border-left: 0; border-top: 1px solid var(--hair); border-radius: 16px 16px 0 0; box-shadow: 0 -10px 30px -18px rgba(40,30,80,0.35); transform: translateY(calc(100% - 48px)); transition: transform .25s ease; display: flex; flex-direction: column; overflow: hidden; z-index: 5; }
+  .hw-panel.open { transform: none; }
+  .sheet-handle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; background: var(--surface); font: 600 0.9rem var(--font); color: var(--ink); cursor: pointer; flex: none; }
+  .sheet-handle .grip { width: 36px; height: 4px; border-radius: 4px; background: var(--hair-2); flex: none; }
+  .sheet-handle .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hw-panel-body { overflow: auto; padding-top: 4px; }
+  .hw-bottom { padding: 8px 12px; gap: 8px 10px; }
+  .v3d-hint { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .hw-panel { transition: none; } }
 
 /* Lab */
 .lab { display: grid; gap: 20px; }
@@ -388,22 +470,345 @@ footer .wrap { display: grid; gap: 14px; }
       LYRA
     </a>
     <nav class="navlinks" aria-label="Sections">
-      <a href="#simulator">Simulator</a>
-      <a href="#fsm">State machine</a>
-      <a href="#overview">Overview</a>
-      <a href="#hardware">Hardware</a>
-      <a href="#signals">Signals</a>
-      <a href="#lifecycle">Lifecycle</a>
-      <a href="#evidence">Evidence</a>
-      <a href="#qa">Q&amp;A</a>
+      <a href="#about">About</a>
+      <a href="#how">How it works</a>
+      <a href="#demo">Demo</a>
+      <a href="#architecture">Hardware</a>
+      <a href="#research">Research</a>
     </nav>
-    <span class="simpill">SIMULATION MODE · NO PHYSICAL POD</span>
+    <span class="simpill">RESEARCH PROTOTYPE · SIMULATION MODE</span>
+    <button type="button" class="btn small" data-open="hardware">View hardware</button>
   </div>
 </header>
 
 <main id="top">
 
-<!-- 05 SIMULATOR + 06 FSM + 07 PHONE -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="status-tag">RESEARCH PROTOTYPE · SIMULATION MODE</span>
+      <h1 id="hero-title">Understanding the signals. Recognizing the event.</h1>
+      <p class="lede">An experimental upper-arm wearable research prototype exploring multimodal sensing for possible convulsive seizure event detection.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#about">Explore LYRA</a>
+        <button type="button" class="btn" data-open="hardware">View hardware</button>
+      </div>
+      <p class="hero-note">No physical pod has been built. Every signal, alert and render on this site is simulated.</p>
+    </div>
+    <figure class="hero-visual">
+      <img src="assets/render-exploded.webp" width="1400" height="1446" alt="Render of the proposed LYRA pod taken apart beside a simulated upper arm: shell, ESP32-S3 board, charger, battery, fuel gauge, chassis, MyoWare sensor and IMU, with wiring.">
+      <figcaption>Render of the proposed hardware from the 3D model. Not a photograph.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="about" class="story" aria-labelledby="about-title">
+  <div class="wrap about-grid">
+    <div class="sec-head">
+      <span class="sec-num">01 About LYRA</span>
+      <h2 id="about-title">Muscle and motion, read together on the upper arm</h2>
+      <p>LYRA explores detecting possible convulsive seizures, specifically focal-to-bilateral tonic-clonic seizures (FBTCS). A small pod over the deltoid would combine a surface EMG envelope, which captures sustained and rhythmic muscle activity, with a 6-axis motion sensor. Either signal alone confuses seizures with everyday activity; the pod looks for both at once.</p>
+      <p class="not">It does not predict seizures, does not diagnose, and is not a medical device.</p>
+    </div>
+    <dl class="fact-list">
+      <div><dt>Muscle</dt><dd>MyoWare 2.0 sEMG envelope, 50 Hz</dd></div>
+      <div><dt>Motion</dt><dd>BMI270 accelerometer and gyroscope, 25 Hz</dd></div>
+      <div><dt>Detection</dt><dd>On the pod, ESP32-S3, every 2 s</dd></div>
+      <div><dt>Alert</dt><dd>Phone, with a 7–10 s cancel countdown</dd></div>
+      <div><dt>Training data</dt><dd>SeizeIT2, 125 hospital patients, 55 FBTCS</dd></div>
+      <div><dt>Status</dt><dd>Software and model done; no pod built</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="how" class="story" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">02 How it works</span>
+      <h2 id="how-title">From skin to phone in four steps</h2>
+    </div>
+    <ol class="steps">
+      <li><span class="n">01</span><h3>Sensors</h3><p>Electrodes over the deltoid feed a MyoWare 2.0 envelope; a BMI270 measures acceleration and rotation. Both share one clock.</p></li>
+      <li><span class="n">02</span><h3>Signal processing</h3><p>Every 2 s the newest 4 s window (200 envelope and 100 motion samples) is quality-checked and turned into 22 features.</p></li>
+      <li><span class="n">03</span><h3>Experimental detection</h3><p>A random forest scores each window. Three high scores in a row raise a possible event. Thresholds are experimental.</p></li>
+      <li><span class="n">04</span><h3>Companion phone</h3><p>The pod alerts the phone over Bluetooth. The wearer can cancel on the phone or the pod before a caregiver notification, which is simulated today.</p></li>
+    </ol>
+    <div class="how-media">
+      <h3 class="media-title">Watch the 48-second walkthrough</h3>
+<div class="card player" id="player">
+      <div class="player-stage">
+        <span class="player-badge">INTERACTIVE PRODUCT WALKTHROUGH · SIMULATED</span>
+        <svg id="wt" viewBox="0 0 960 540" role="img" aria-label="Walkthrough animation"></svg>
+        <div class="caption" id="wtCaption" aria-live="polite"></div>
+      </div>
+      <div class="controls">
+        <button class="iconbtn" id="wtPlay" aria-label="Play walkthrough">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path id="wtPlayIcon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+        </button>
+        <div class="timeline">
+          <input type="range" id="wtSeek" min="0" max="48" step="0.1" value="0" aria-label="Walkthrough position">
+          <div class="ticks" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
+        </div>
+        <span class="tcode" id="wtTime">0:00 / 0:48</span>
+        <button class="iconbtn" id="wtCC" aria-pressed="true" aria-label="Captions">
+          <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 5.2a2 2 0 1 0 0 3.6M13 5.2a2 2 0 1 0 0 3.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+        </button>
+        <button class="iconbtn" id="wtFull" aria-label="Fullscreen">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+      </div>
+      <nav class="chapters" aria-label="Chapters" id="wtChapters">
+        <button data-ch="0"><span class="n">Chapter 01</span><span class="t">The hardware</span></button>
+        <button data-ch="1"><span class="n">Chapter 02</span><span class="t">Signal acquisition</span></button>
+        <button data-ch="2"><span class="n">Chapter 03</span><span class="t">Detection logic</span></button>
+        <button data-ch="3"><span class="n">Chapter 04</span><span class="t">Companion phone</span></button>
+      </nav>
+    </div>
+    </div>
+    <details class="card inspect deep" id="sigDetails">
+      <summary>Signal processing details</summary>
+      <div class="deep-body">
+<div class="lanes2">
+      <div class="card pad lane-card">
+        <h3>sEMG envelope</h3>
+        <p class="muted small">MyoWare 2.0 ENV output. Here generated by the simulator, not acquired.</p>
+        <canvas id="laneEnv" role="img" aria-label="200 simulated envelope samples in one 4-second window"></canvas>
+        <div class="meta"><span><b>50 Hz</b> simulated rate</span><span><b id="envCount">200</b> samples per window</span><span><b>4 s</b> window</span></div>
+      </div>
+      <div class="card pad lane-card">
+        <h3>IMU</h3>
+        <p class="muted small">Bosch BMI270, accelerometer and gyroscope. Here generated, not acquired.</p>
+        <canvas id="laneImu" role="img" aria-label="100 simulated IMU samples in one 4-second window"></canvas>
+        <div class="meta"><span><b>25 Hz</b> simulated output rate</span><span><b id="imuCount">100</b> samples per window</span><span>±8 g, ±1000 dps</span></div>
+      </div>
+    </div>
+
+    <ol class="pipeline">
+      <li><b>Signal acquisition</b>ENV on the ADC, IMU over I²C, both stamped on one MCU clock.</li>
+      <li><b>Filtering and preparation</b>Units in mV, g and deg/s. Rail and saturation checks.</li>
+      <li><b>Window segmentation</b>4 s windows every 2 s: 200 ENV and 100 IMU samples.</li>
+      <li><b>Feature extraction</b>22 features: 9 envelope, 9 IMU, 4 cross-modal.</li>
+      <li><b>Multimodal evaluation</b>Random forest score per window, with quality gating.</li>
+      <li><b>State machine update</b>Three positive windows in a row before a possible event.</li>
+    </ol>
+
+    <details class="card inspect">
+      <summary>How the training envelope was made, and what is gated</summary>
+      <div class="inspect-body">
+        <div>
+          <h3 style="margin-bottom:8px">SIMULATED_ENV_FROM_RAW</h3>
+          <p class="small muted" style="margin-bottom:10px">The training data (SeizeIT2) has raw deltoid EMG at 256 Hz, not a MyoWare envelope. The project converts it with a causal chain:</p>
+          <table>
+            <tbody>
+              <tr><td>1</td><td>First-order high-pass filter at 20.8 Hz</td></tr>
+              <tr><td>2</td><td>Absolute-value (full-wave) rectification</td></tr>
+              <tr><td>3</td><td>First-order low-pass filter at 3.6 Hz</td></tr>
+              <tr><td>4</td><td>Anti-aliased resampling to 50 Hz, tagged <span class="code">SIMULATED_ENV_FROM_RAW</span></td></tr>
+            </tbody>
+          </table>
+          <h3 style="margin:18px 0 8px">IMU scale and rail rules (Stage 3.5, D19)</h3>
+          <table>
+            <tbody>
+              <tr><td>Scale</td><td>Per recording, stored values × D with <span class="code">D ∈ {6, 2}</span>; both sensors clip at 8/D g</td></tr>
+              <tr><td>Rail</td><td>Samples at the stored rail <span class="code">±32.767</span> mark a corrupt axis; recordings with a corrupt Z axis, stuck axes or unstable signals are rejected</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3 style="margin-bottom:8px">Feature availability</h3>
+          <div class="table-scroll">
+          <table>
+            <thead><tr><th>Feature</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>1.5–5.0 Hz clonic modulation</td><td>Enabled for experimental evaluation</td></tr>
+              <tr><td>20–128 Hz raw spectral features</td><td>Disabled on ENV-only input (RAW only; 256 Hz data cannot go above 128 Hz)</td></tr>
+              <tr><td>NaN or invalid feature values</td><td>Suppressed, never converted to zero</td></tr>
+              <tr><td>IMU rail violations</td><td>Gated by the D19 rules; the window or recording is excluded</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <p class="small" style="margin-top:12px">Why not zero? A zero is a measurement: "no muscle activity" or "no motion". Writing zero for a missing value would teach the model, and the state machine, that a broken electrode looks like a calm arm. Missing stays missing, and the window carries no evidence.</p>
+        </div>
+      </div>
+    </details>
+
+    <div class="versus">
+      <div class="sim"><h4>Simulated (this page and the training data)</h4>Envelope computed in software from raw EMG, or generated from formulas here. Units are derived from µV, not volts at an ADC pin.</div>
+      <div class="phys"><h4>Physical (not yet measured)</h4>MyoWare's analog envelope circuit, read by the ESP32-S3 ADC in mV, with its own gain, electrode contact and noise. How it relates to the simulated envelope is the first question the pod study must answer.</div>
+    </div>
+      </div>
+    </details>
+    <details class="card inspect deep">
+      <summary>Before, during and after an event</summary>
+      <div class="deep-body">
+<div class="life">
+      <div class="card pad"><div class="n">01</div><h3>Before</h3><ul><li>Continuous acquisition in the proposed architecture</li><li>Signal quality gate per window: valid, degraded, invalid, missing, unsynchronized</li><li>Experimental feature evaluation every 2 s</li><li>Positive windows accumulate toward confirmation</li></ul></div>
+      <div class="card pad"><div class="n">02</div><h3>During</h3><ul><li>Possible event after three consecutive positive windows</li><li>Pod sends an event over BLE; the phone shows the alert</li><li>Cancel countdown, 7 to 10 s</li><li>Cancel on the pod or the phone, or a simulated caregiver notification</li></ul></div>
+      <div class="card pad"><div class="n">03</div><h3>After</h3><ul><li>Experimental event log with outcome</li><li>Window summaries: score, quality, sample counts</li><li>State machine transition history</li><li>Cancellation history and source</li><li>Observations a caregiver can add in the app</li></ul></div>
+    </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="demo" class="story" aria-labelledby="demo-title">
+  <div class="wrap demo-grid">
+    <div class="demo-preview card">
+      <div class="demo-top"><span>Live preview, synthetic FBTCS-like burst</span><span class="demo-state state-IDLE" id="demoState">IDLE</span></div>
+      <canvas id="demoScope" role="img" aria-label="Preview of a simulated envelope and accelerometer trace"></canvas>
+      <div class="demo-foot"><span>Window score (demo) <b id="demoScore">–</b></span><span id="demoCd">No alert</span></div>
+    </div>
+    <div class="sec-head">
+      <span class="sec-num">03 Interactive demonstration</span>
+      <h2 id="demo-title">Run a simulated event</h2>
+      <p>Four synthetic scenarios drive the same windowing and confirmation rules as the project's code, with a live state machine and a simulated phone.</p>
+      <ul class="ticks">
+        <li>Switch between resting, arm motion, focal and FBTCS-like signals</li>
+        <li>Inject a data gap and watch the state machine reset</li>
+        <li>Cancel from the phone or the pod switch</li>
+        <li>Compare the 0.97 and 0.65 thresholds</li>
+      </ul>
+      <div class="ctas"><button type="button" class="btn primary" data-open="lab">Launch simulation</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture" class="story" aria-labelledby="arch-title">
+  <div class="wrap">
+    <div class="arch-grid">
+      <figure class="arch-visual card">
+        <img src="assets/render-onbody.webp" width="1400" height="1312" alt="Render of the proposed LYRA pod mounted on the side of a simulated upper arm over the deltoid, held by an adhesive patch and two side clips.">
+        <figcaption>Proposed pod on a simulated adult upper arm. The dark patches on top are ESP32-S3 parts that do not fit the specified 16 mm cavity. Render, not a photograph.</figcaption>
+      </figure>
+      <div class="sec-head">
+        <span class="sec-num">04 Hardware architecture</span>
+        <h2 id="arch-title">The proposed pod</h2>
+        <p>Off-the-shelf modules in a 74 × 48 × 22 mm printed enclosure, held on an adhesive patch. Selected in the hardware spec; nothing has been assembled or tested.</p>
+        <dl class="paths">
+          <div><dt>Muscle</dt><dd>Electrodes, MyoWare 2.0, ESP32-S3 ADC</dd></div>
+          <div><dt>Motion</dt><dd>BMI270 on I²C, with an interrupt line</dd></div>
+          <div><dt>Power</dt><dd>USB-C, BQ24074 charger, 500 mAh LiPo, TPS63031 3.3 V rail</dd></div>
+          <div><dt>Battery level</dt><dd>MAX17048 fuel gauge on I²C</dd></div>
+          <div><dt>Out</dt><dd>BLE to the phone; cancel switch and status LED on the pod</dd></div>
+        </dl>
+        <p class="warnline"><b>Fit check:</b> with the spec's part sizes the stack is about 4 mm taller than the 16 mm cavity. The 3D model shows where.</p>
+        <div class="ctas"><button type="button" class="btn primary" data-open="hardware">Explore 3D model</button></div>
+      </div>
+    </div>
+    <details class="card inspect deep" id="hardware">
+      <summary>2D schematic and part notes</summary>
+      <div class="deep-body">
+<div class="hw-grid">
+      <div class="card hw-map">
+        <svg id="hwSvg" viewBox="0 0 720 470" role="group" aria-label="Proposed LYRA pod architecture"></svg>
+        <div class="hw-legend">
+          <span><svg width="34" height="6" aria-hidden="true"><path d="M0 3h34" stroke="#A9A49A" stroke-width="1.6" stroke-dasharray="5 4"/></svg>Proposed signal or data path</span>
+          <span><svg width="34" height="6" aria-hidden="true"><path d="M0 3h34" stroke="#C0702A" stroke-width="1.6" stroke-dasharray="5 4"/></svg>Proposed power path</span>
+          <span><svg width="34" height="6" aria-hidden="true"><path d="M0 3h34" stroke="#2E7D55" stroke-width="1.6"/></svg>Physically tested (none yet)</span>
+        </div>
+      </div>
+      <div>
+        <div class="card pad hw-info" id="hwInfo" aria-live="polite"></div>
+      </div>
+    </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="research" class="story" aria-labelledby="res-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">05 Research and limitations</span>
+      <h2 id="res-title">What is done, and what is not</h2>
+      <p>Results come from the public SeizeIT2 hospital dataset. They are experimental reference results, not validated clinical performance.</p>
+    </div>
+    <div class="status-grid">
+      <div class="card pad"><h3>Done</h3><ul class="status-list done">
+        <li>SeizeIT2 prepared: 2,806 recordings, 125 participants</li>
+        <li>IMU scale and rail fixes (Stage 3.5)</li>
+        <li>Model trained, then evaluated once on 29 held-out participants</li>
+        <li>Detector exported to C99 and matched to Python</li>
+        <li>Companion app running against a simulated pod</li>
+      </ul></div>
+      <div class="card pad"><h3>Not yet</h3><ul class="status-list todo">
+        <li>A physical pod</li>
+        <li>Firmware platform layer: ADC, IMU driver, BLE</li>
+        <li>Ethics approval</li>
+        <li>Recordings from a real pod and envelope calibration</li>
+        <li>Everyday false-alarm testing</li>
+      </ul></div>
+    </div>
+<div class="ev-grid">
+      <div class="card">
+        <div class="facts">
+          <div><b>2,806</b><span>recordings processed</span></div>
+          <div><b>11,626.2 h</b><span>total recorded duration</span></div>
+          <div><b>125</b><span>participants</span></div>
+          <div><b>55</b><span>annotated FBTCS events</span></div>
+          <div><b>0</b><span>GTCS events</span></div>
+          <div><b>33 / 22</b><span>FBTCS in Train/CV / held-out</span></div>
+        </div>
+        <div class="pad">
+          <h3>Subject-separated evaluation</h3>
+          <div class="split-bar" aria-label="125 participants: 96 for development, 29 held out">
+            <div style="flex:96;background:var(--violet-soft);color:var(--violet-ink)">96 Train/CV · 5 participant-grouped folds</div>
+            <div style="flex:29;background:#E6EFF7;color:var(--info)">29 held-out</div>
+          </div>
+          <p class="small" style="margin-top:12px">No participant appears on both sides of a split, so a model is never scored on a person it has already seen. The held-out group was evaluated once and is never reused. 30 of the 33 Train/CV and 21 of the 22 held-out events have usable windows; with so few events, one detection more or less moves sensitivity by 3 to 5 points.</p>
+          <div class="table-scroll" style="margin-top:14px">
+          <table>
+            <thead><tr><th></th><th>Cross-validation</th><th>Held-out (once)</th></tr></thead>
+            <tbody>
+              <tr><td>Events detected</td><td>27 of 30</td><td>17 of 21</td></tr>
+              <tr><td>False alarms</td><td>133 in 8,451 h (0.38 per 24 h)</td><td>78 in 2,737 h (0.68 per 24 h)</td></tr>
+              <tr><td>Median delay from onset</td><td>54 s</td><td>67 s</td></tr>
+              <tr><td>Alerts that were FBTCS</td><td>16%</td><td>17.5%</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <p class="small muted" style="margin-top:8px">Configuration: multimodal random forest with envelope-only fallback, entry threshold 0.97. All in-hospital data.</p>
+        </div>
+      </div>
+      <div class="card pad chart">
+        <h3>The threshold trade-off (cross-validation)</h3>
+        <p class="small muted" style="margin:4px 0 12px">False alarms per 24 h by entry threshold, log scale. Labels show events detected out of 30.</p>
+        <svg id="farChart" viewBox="0 0 520 330" role="img" aria-label="False alarm rate falls from about 48 to 57 per day at threshold 0.65 to under 0.4 at 0.97"></svg>
+        <p class="small" style="margin-top:10px">Lower entry thresholds accept weaker windows, so ordinary movement completes three-window runs more often. Multimodal only: about 48 per 24 h at 0.65 and 0.49 at 0.95.</p>
+      </div>
+    </div>
+    <div class="card pad" style="margin-top:20px">
+      <h3 style="margin-bottom:12px">Known limitations</h3>
+      <ol class="limits">
+        <li>The dataset has 55 FBTCS events and 0 GTCS events. Results say nothing about generalized-onset seizures.</li>
+        <li>SeizeIT2's IMU sits in a module on the left chest (tagged chest/upper back), not on the upper arm.</li>
+        <li>Chest placement cannot be assumed equivalent to upper-arm placement; motion features may shift.</li>
+        <li><span class="code">SIMULATED_ENV_FROM_RAW</span> is not physical MyoWare ENV acquisition; amplitude features need a per-device calibration that does not exist yet.</li>
+        <li>Everyday activities such as brushing teeth, clapping or shivering can resemble parts of a convulsive-like signal. Real-world false alarms are unmeasured.</li>
+        <li>Sensor calibration, electrode placement, synchronization, battery life and free-living false-alarm testing all remain to be done.</li>
+      </ol>
+    </div>
+    <details class="card inspect deep">
+      <summary>Hard questions, straight answers</summary>
+      <div class="deep-body"><div class="qa" id="qaList"></div></div>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>LYRA research prototype.</b> All sensor signals, hardware behavior, detection events, and alerts shown in this demonstration are simulated. Physical hardware integration and clinical validation have not yet been completed.</p>
+    <p>No data leaves this page. No SMS or call is made by any control. The only network requests are Three.js and GSAP, fetched from jsDelivr when you open the 3D model.</p>
+  </div>
+</footer>
+
+<div class="view lab-view" id="labView" role="dialog" aria-modal="true" aria-labelledby="labTitle" hidden>
+  <div class="view-bar">
+    <div class="view-id"><span class="eyebrow" id="labTitle">LYRA SIMULATION</span><span class="chip warn">SIMULATED</span></div>
+    <button type="button" class="btn close-btn" data-close>Close</button>
+  </div>
+  <div class="view-scroll">
 <section id="simulator" aria-labelledby="sim-title">
   <div class="wrap">
     <div class="sec-head">
@@ -506,47 +911,8 @@ footer .wrap { display: grid; gap: 14px; }
         </div>
       </aside>
     </div>
-    <details class="card model3d" id="model3d">
-      <summary><span>3D hardware model</span><span class="muted small">On-body and exploded view, proposed design</span></summary>
-      <div class="viewer">
-        <div class="stage">
-          <div class="viewer-canvas" id="v3d">
-            <svg class="v3d-leaders" id="v3dLeaders" aria-hidden="true"></svg>
-            <div class="v3d-labels" id="v3dLabels"></div>
-            <div class="v3d-status" id="v3dStatus">Loading the 3D viewer…</div>
-            <div class="v3d-tip" id="v3dTip" hidden></div>
-            <div class="ov ov-id"><b>LYRA pod</b><span class="mode" id="v3dModeName">On body</span><p>Proposed hardware on a simulated upper arm. Not assembled. Sizes from the LYRA hardware spec; estimates are marked.</p></div>
-            <div class="ov ov-modes" role="toolbar" aria-label="View">
-              <button type="button" id="v3dModeOnbody" aria-pressed="true">On body</button>
-              <button type="button" id="v3dModeExploded" aria-pressed="false">Exploded</button>
-              <span class="sep" aria-hidden="true"></span>
-              <button type="button" id="v3dXray" aria-pressed="false">X-ray</button>
-              <button type="button" id="v3dLabelsBtn" aria-pressed="true">Labels</button>
-              <button type="button" id="v3dWires" aria-pressed="true">Connections</button>
-              <button type="button" id="v3dIsolate" aria-pressed="false" disabled>Isolate</button>
-            </div>
-          </div>
-          <aside class="ov ov-info" id="v3dInfo" aria-live="polite" hidden></aside>
-          <div class="ov ov-bottom">
-            <div class="ov-row">
-              <button type="button" class="btn primary" id="v3dExplode" aria-pressed="false">Explode</button>
-              <label class="sr" for="v3dExplodeVal">Explode amount</label>
-              <input type="range" id="v3dExplodeVal" min="0" max="1" step="0.001" value="0">
-              <button type="button" class="btn" id="v3dFitBtn" aria-pressed="false">Fit check</button>
-              <button type="button" class="btn" id="v3dReset">Reset</button>
-            </div>
-            <div class="ov-row"><div class="v3d-filters" id="v3dFilters" role="group" aria-label="Highlight a group"></div></div>
-            <div class="ov-row"><div class="v3d-legend" id="v3dLegend"></div><span class="v3d-hint">Drag to orbit, scroll or pinch to zoom. Click a part or label to inspect, double-click to focus. When exploded, drag a part to pull it out.</span></div>
-          </div>
-        </div>
-        <div class="notice fit-note" id="v3dFit" role="note">Computing the fit check…</div>
-        <p class="small muted">A visualization of LYRA's proposed hardware, not a photograph or an assembled device. Wire colours mark signal, power, ground and electrode links, not real wire colours; GPIO numbers come from the spec's pin table and routing is illustrative. The arm is a simplified model with an assumed 50 mm radius. Loads Three.js 0.170 and GSAP 3.12 from jsDelivr when opened.</p>
-        <img id="lyraMark" alt="" hidden src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYwAAAIECAYAAAAKMhliAABSnklEQVR4nO2dB7gV1fn1FwiIgsGGBVBEQQS7YO+9Yu/GHkvURGNiojHRxJjYYsk/1mhijV3svVcExQYqqIhUK3ZUivg9b1zn8+TmlnPOvHtmz8z6Pc88FxH2Hc49Z9beb1kvIIQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIfJKu3r/wk7LXBrmTkTRWBJAF15dAXQG0BHAfG38PfszrTEdwLcAZgD4CsA3/Dqj6vcnOf47hCgst447pK4/3yHYnYiysBKAFXj1BLA1gLkAzM0rzffYHADvAJgM4GUAIwG8CmAqLyFEAiQYojWWANAPwCoUBjs1LMtTw/yIj/YAlua1QQuCMg7ABADPAXgWwGgAb2dwr0LkDgmGMAYBWAZAd4rDIhSKvjWEiPJEe/677Nqs6vc/oohMs1M6gA8oIi9leK9CRIcEo3wMBNAHwBoA1gWwMoCFUW4WrnoNtuDXbxjeegHAkwCGMcwlRGmRYBQfyy1sA2AIgBWZV2jPk0PdRQ8lwpL0y/HajYn1WQAeBjAKwBMUEiFKgwSjeBzCU0R/7potzNRb4pAIE9du/PUevCYwH/I6gBEAngHwFhP/UzK+XyGCIMEopmDYqWKerG+k4PTmtQmAgxiueoOhK/v6SNY3KIQ3EoxisTmAeSUWqWOv91q8dmEfyMvMf7xCAVEllsg9EgwhfOlSlfsYwrDVCwxb2a/vz/oGhWgUCYYQ4ZiXhQYr8vT3EUXExONx5kGEyA0SDCHSoQcva4DcnbmOewE8BmBM1jcnRC1IMIRIH6tc256XleY+CGA4cx9WdSVElEgwhMiW9Xm9Ru+roUyQW7JciKiQYAgRBwN5bc+mwFvodTU26xsTooJ1/Aoh4qEbE+NXALiSfTWW+xAic3TCKB42e0IUgzV5PQ/gagAPKEEuskSCUTxi+5nawKMv6MU0E8D1/Po5gE/oEPsp/3sG4/e9AHTi1blq+FJ7mgN2paNuL3Zbmw17kRlMh91DAZxHS3YLVwlR6oeLSI49mNNgGhOzI/n1Lf7eAgBmV03Ea6TD2QYgtYT1L1RTEZcOFBTrffiOJosL0VNrMG3bK1MA8xqqsusivgb/BnB51jclyoUEo3jYbt2DGRSBsfw6iaeA1zgKdTYtwL/JeCRqa+Ji3M2v/SkW7Tn8yU4mA2jvvhJPLHn5zG4KYG0AOzI5bg66MjwUwZFgFI+2Bh7NbubnPpGx8Xc5ic5E4DN2Jn/EEEjeaa7ayE4cP+I1H0NfO9BxdkDkoa55WVG1MYc+XSvbEREaCUbxsBBNa3xDYRjDUNLrFIxPeaowo7yyYP/upoyicCzMUa9m67EaHYBjHDRlQrcf79FyHKcCeF8zzEUIJBjF44MmDzZLLD/KB+E4zsX4hGEkjSD9X6pzLtYPAbrQLsmcSF8aC67Oju1YWIHXbJ4In6TtiBBuSDCKxwPcXX7IHfQ4hpkkDo3zbFVVkj2UF6+aDd6XpxDLicSA+VStxwS55Ws0l0O4IcEoFg9yDvWMFsItIjmjedlrbazKCqyVGQ7cMILQlTX6/RLAtsxt3KF55MIDCUbxeDPrGygZL/JallVYd/PXa7GcN8tGSgudHcsqsNtocGgVb0I0hARDCB8qxQIvsrrqYYaq7AQyiD5RWWAlxLsyZGahyb+rW1w0igRDCH8m8XoIQB+Kxto8eVgpbBaszhPP/HTEtf4NIepCgiFEWMbzGsokuSWh16DFSdq5DquQ25vC0Z/mhmr4EzUjwRAi3fzS35iUfoSnjQ24608TO+n8mSefixk+E6JNZG8uRPpY2fM/2VVuNh9n1GBxEoJdKWAHZvC9RQ7RCUOIbHmB1x3c+adtKLg8BcvCY2el/L1FztAJQ4g4eIZDk/qyhyJNixbrWP8TgAm0GBGiWSQYQsSFdebfDOBIAGemOKLV7OAXZU7jxyl9T5EzFJISIj4m8rKy3Kc5snWrGowlPUTDym9PpBvuPRnlVkSkSDCEiJs72Az4DHs5bMZ3Gh3ip9Ot1yYkyodM/AcJhhDxM4mzLp6kDf3aNBgMiU1O/A0T8RfT1FKUHAmGEPmgMt/i1wA2A7A1Q1XWDBiSnWgrshiAqwJ/LxE5Egwh8sdDvMyBdi/2crQ1aTEJVjl1HM0V7fvK4LKkSDCEyC9X8eFtwrFP4KS4zQE5l3PEDYlGCVFZrRD5ZhiASzma9fIUqqjuZcmvTSAUJUMnDCGK0bsxjpVU7zLvMCDg99uXc8/Pk1V6uZBgCFEcRvGyh/hhANYN9H0W5Po2P/wCAK8H+j4iMhSSEqJ4XM3mOxvP+nXA73Mk/afWD/g9RETohCFEMXmc3eIj2exnzXghsLnhc1ilZZbtosBIMIQoLja46RwA7zCEZEObQjCEz5JvKVSioEgwRGysxGocc239BMB9Wd9QAbBpfx/TyPBQvr7ebM0+jdNZSSUKiARDZM3K3PnaA2dFAAtxlCgYTnlPXkYuPMZrDquoQpTFbsDqqfkA3BhgfZExEgyRNj9hg5mdJFYB0KeVPztIYuHOMRQO84laK8D6a3CeR3saF4oCIcEQobAk61L8uiInu/VgSaaFLurZtT4R8D7LyG0AZgL4KYDtAlmJHMCcxk0B1hcZIcEQHli+YR5WymzCE4Q1jvWnSCTxOdpFghGEe1hF9WGAmd72XNmy6j1h5b2iAEgwRJLcwwB6DFVOEwtQLDo5fh/zLjracT3xA6MB/A7ANJ426jn51Xo6bMfTjE0RFDlHgiFqZRvmHJZkUnMRikNv7iRDsSTnP5hnkghjm34cLUV+y6IDT9bnDA+r0lKfRs6RYIjmGAxgVYaT5uWs5xV5krD/Tpv12xCMngC+q5oZIernFgAfALgIQNcAfRof86TxlPPaIkUkGGI5DsfpzgdFJfewWgozpOsJbdwAYEIz/29NluTOz/9v+Y73NYu6bibw6sFpfls6hxaH8D12mkQjv0gwyseKjFUvwpnNyzMP0S9AOMJT1FoKe63HLubFKBQr0gzvOZaPivo4k7MuulGovViQYU2r0PqCMzxEzpBgFJ8lmJBemju8VflwXTaiE0RbLMOTT1Mr7U05OMj+PWDorFLx8xrDWE+zAfCVlO85z9xK8f0dT2+e/APAnyUY+USCUcz8Q1fG9fsxUb0Kk9N5ZhAfZNWs28pM64G8tmWy9UGePIancK9FYAon+s0VwIPqKH41QRI5QoKRb3ryqL8gS1rnKXDN+5bcnVrvQKU/Y8caErR2+tgbwK4AvmSJ7vs05NOY0bZzGp/T7sMzPNWN3eAT+TMVOUGCkS9WYO386kxKr0N7BwsvleHktCAfMsswHm7htVrpxL9/NYXDTit3AhjRQjJd/NDgN4uzL3ZwXNdE6CRWTl3huK4IiAQjHzmIwQy/WEJ3I+fqlTyxHL2l1mBHeaN05ZhRu14FcBeTsc863muReJDeUJ8B2M/5hPwzlkM/4LiuCIQEI242BHAEgO25Iys7m7PBbBsm8j1Yntc+7EOw5rVJTJqLH7if8zV681TrZZFuJ+WDKBp2ehYRI8GIm+7scpZYfM9OfE084+kVevGy+RtvVIWsrMpKfI+9Ln/hA34Px3X3YJLdmgefcVxXOKOZ3nHzBRO04nsWYAOYJU1Dsiztvx/g8KEfB/5+ecJek0c5p8STg3iiFhEjwYib70qcr4iBeXmqOZ89Hde3UsZbJi5hCM8KBryYn6eXExzXFM4oJCVE23Rj3H4wY+6jmAh+osS5DuttuZKvjVnJeLELR8nayU5EhgRDhGQqE8jv07F0Jifu5fnz0o/XBqzYGsHqqhcYhy8TF/IEfCKAhR0bNA9mqbN16IuIkGAIb57mfIV3mCQdR+H4lD0UewWYu5AF9oDcjNeLPG28SvGwE0hZOI/PkSMdK9e24XvmVPXIxIUEQzTKbJZZjuPXd5mkfxjAV/z95niPjXdFYlVe3zFUY8aHD/G1KAN/5b/9RBYmeLAvxcJEQ0SCBKMxBtOUrQdDEZei+Fh39Ns8OXzG8Ms4xpsrp4haGFFAwajQjoaIG7Nn5D7OtC6D0d6tdDs+nq9DUuamC7G9zy53WE84IMGon/7sdrUOVXAwjHVh386HYRHi2F/zJDCdv36Hu+ZXaRWRhLuq5lcUlfaMxffnSawMgmGbicsYltrK6aRhfTHHMMR5h8N6IiESjPr5I4Cdq/7b/In2587SHoYXMySTN2O7GQC+ZXjpWdbbj2aYyRLXnjmOSQUXjGoLkuVYWWUn0TKIxnW0/PBqrlyJnzcJRgRIMGrnp2wusnBUS7uhwxmKeJRD781OIQkzeYVgDpPQoygQIxkzbjpzwhv7Hm/RF6sMbFeSkGUF646v9LC09Fmpl/15yjCHW5EhEozaE3B71vgBWIbXuvzw3BqBqd0HDI1Mo5hNYXjpde4K06alhHgR6cL3Q1kS4GDV2BXMafRxWnNNfgateVJkhASjbU6gAWC90+kG8Nqdp42h7BZOuxPfktK/ZojMBCIGRjBJbkUDaTCH4baOyIaNKBhlEUqbp34BX++znJ4z63Ley4iMNjlC1iCtsiSAM1gqmGSUqSUBf8Ump0aGxSStOPmM8d9YxMJ4nkKWBp/wVJVlTmmDOmd3FKlHw2xVvLBc0M8d1xN1IsFoHouvn8yduVeTmY1JPYQVR2dwxnYtYpFUMEIb9TXC+JQqh77hONDNWLmzIcXzRSb506Ink99l5KJmRusm4efOMzlEHSgk9b9YnuLAgA6lvSlEmzMee2sru1+PenarcooRs9X4yNFSojmeYQc2WJk1iQn3gRzAZKGilZmgDU1flJM3mPTvz9c9Ke0YIrbiiccd1hN1IMH4b9bn7n+5FFxiK93BB1I47myh9DKpaHSK+EHydkDBGEdXVYunVzOV10Ms2VyZwrFRjae+JBuRLR0q5/LIvRwvfJhT0+aarFj8ILJQa+GRYPzAXjTGs4FFaWLi9Ds+sF5mo5InaYZe6sE+7B8GPsHc2MafeYXXi2xI7MW4ewiWp2iUUTDArvcOtDD3YAf29EgwUkSC8T02AvW4DBOTHap2ubZ7upuhlO4OD9WsKoNqOQE8zbyCNbh5Yu64p9fx50dXjQd9iSGqDTjzwWaqe2Fr/hnlZBQvO2ns7bCe5eZOYlGD2a+IFJBgfB8PPYI7wBhYi6GR9fiwt7BJUZnCKq6uAUIgVonVCJW4+CSK2grMP6zFvoIkLFyiru+WuIu5DCsCScritJl5mSFOEZiyC8bJPFnEZre9COPdRed1PpitisgLS4Ze7bBO9aljI8bfrXEsacHD6iUXDLMOWdRJMNpzHrg1oZ7tsJ5og7KW1famJ9RvIhSLMvFcgIl119Ni3JPHeCVtGLMTyjpO95RnznOcqDcvQ8rm5SYCU0bBsCTz7xn/tM5RkS0jaVvigflgXYMwvMScS1IGM9xYdv7KggMPTIR3DVzlJkooGCvTssCSmSIOXuDDOCmTWJpcCSN5M5zVVEnpy7BU2Rnm2AXegbkMu0RAyiQYu9Kiwxq2Omd9M+L/82yCBHU15jF0LcIyto5BUa31xUgwvudSWuZ4hZn3p+eUCERZBGMTlvKF6t4Wya1CkpoLjnE6qbTGu5xNnpQ+KRovxs6ZDj//CqvT8LPIlYWZUgbBOI4jHndCOfHKD4Tk7YRmhFew+TE0L/IUMyvhOms6hUXN8+xo9iJMplNB3pjAakUbOubBOSX27QpO0QXjV/xAmfNsyF4Cq7i6BXGShyqwynzwRpiY8ryRiRzLm4R2CUuJ12Iu7hp2Ts/PkajmjJxHXuEIAA/m40z1os6Nz5SiCoa9WU4D8FvnGv+mjGId+B+YIzmeDxOv3ZIH8+QkAdpoOOnGlO02XnGySrcGvnroQQO/s1iWegRDLxXjxHnZK5JHXqbvl5Uue7ArrUOEM0UUjLVZMnu80yD6lniAOZHqUsszWGt/XAqjTmtlOvLTxFfvONo32NVtu/40H24e5aAWltqxxj+7EnuGHuSp2f5uc6yb4zzdMxR/6/yHQ0f9bjyJCUeKJhhr8qhuI1VDcjs/uC09OC5kV/DvUkjEtoV1weaByQ0kP+8J0KRXC887VUvZNMbWWIUnijs5B6IWX6uDc9yPcLfj7Iy1SuKWkCpFsgbZgUfykAaC3zFmfDPDUW3tRF+mFcKWTHJmUfKXxQO1EaYxF2Fhl1ob/uwBkwWvcCOQtNJp+VYa0Xbje7remdgb8e/ncYypnRRvYIms5SGSMoRhLs3NcKIogmETuI4EsEbgh8RjDVTjvM0H20TmVg6ljXZak/Bs7kMeGEVxs1r6tviQDqVZ/dtG8v2wTcJ1FqKlxcPMtfXjv78vcxyNDnbanQ2MWZ9uG7VBt8/Jsg75x0Gcm/FFyf273CiCYBzOCXb17sTqLf2zB9RVDf79iVVx9tdZ/rgTnVBD02j1URa8XEd5a2WSXlZYZ3lSelIgvmOv0BCnHoKNKTp5FAwwLzjWqWBlCHM/EoySC8ayHHh0AOdGhOJR5iS8yv4e5HUf50yHFA7vYUxpCMYdNJNrLXR1IyursuRZnhy3TbjOvgFybl15yngtgLljGpjQ/Z2fC3NuTsICPGWE8hgrFXlNeq/GMNSQwGLxNGOqte58660KOYmlvxc4lWo2xYQpb9hprjUei2T2wTSnU0YoBtSRD4q1COJ2hybJyubSRiGLEp4wbELbztyVLZCjk0VL3ElBepo7qv0Y2+6ccJ733TndXb7A7vQOLUzSMwF/EnEI2yh2WYd8HzbKCgxNjUy57NizEq0dK742dQr9PZ7TYoBoyNMJoweTWEdw/naoD+lXnAr2fymIRYWJrKY6kfX2TyQUC7CZMI+83IpNyBNOFuNevObogxSCLZwGFWU5L8VKpz03mqIkgrE5gF8yNhsyDHUxTxa3IRuuZemu5TgaZYyTA2wWvNiC1ceLzG8k7X/wPmWEslP3oD/niOeZxxN+Fqo5hJtOUXDB2JkdrHayCBmTNn/+i9g9nCVP0NvfutUb4QTkm2GsHKrmdkfrCC/Gc07GR4iXTdooIoidkQxDfuWUy9iWZe2igIIxgB3VZrWxWeCd4nm0Wn4L8XAGQ1NX1vF3HsnwdOTFK7QSrzCcORlLhMbGiMhLl1dlNZ49LPPKw46zTmzTKfvzggrGYFodhPSE+ZD2yqdGXPVyADt4zca7LazkNO9YcvvLqv8eFXGIze7rPcTNGjnfVU9yzGUsxx4VUTDBOI2NcssFjo9uU+cOPiseZ2ngpk0eptUhtRfo+pl3JnKuAVjVYrHnmPk34mZQC+Fcs+DIC5a7+gV/3dz7vx6swlJutgURjN7sS2g0fl8rFg//c8Q719ZCTrZjHNrk9xfKwYO1Hl6u2jjEznuRJeObo18zlupt9bzExHBen7IxMamHl8bkFkQw/sDS2ZDcTU+oPDa2VexFjuFwqIol+PkFsz94lqJ+GeJnfIZGiElPGXkrhrjMaUbMViy1FTkXDPtBhmQod60x1fM3Gte1XpGf8UT2DxQP60vJA5NzYPLYleHXPHd/G9czx+UhoKGfNYWjfYniwZOYE/lTAcSimn9QANuyW88jZp+SF15rphQ4NgY6eF/FUGbrdeocUoA+FZRdMP7pkNRqylR2Ul+SYwfPtmZii2wZnfKo2EZJyyU5JNc4WXwsz1NG0rkmpaF9pPH5ykN9hsN6LzB0c2XOdqwif9imxJtptKqxXgQP1qVlSJ4xJ4N/Oa21fUaDzXJJjIJRmZdtzO2w876NDXB5NOIT+cJzsttMeimdTUuc02lUmZR2BZl1bZ3/3zidMvLst5UqsQrGTU4VPzY3WUIh0mICT8hJT8f3coLkT5mfeoOlu63Nu55Tx/q70Won7yFAc2bw8qnLs30Kyi4YY5xM3RYqQFWIyBdnNng6nsLQ07E8TVzGBG+F0bRMGe30WTaPqSL06njYsiyp7u98CwZYg/+Zw79vHR05RYpYee3HDcxeMaH5I4BzWxk/O9LRGHPnAvRlDOVrl5RF+Zww3y2RU8EY5nTKWJ0mhkKk1ZNhVuxtMYebomNpefF/NboOPNTk5NEo3QDsgvxjYbpXHdZZE8DaDusUmpgFw2umg80E1s5BpIklq1vKLdh/P0WhOJQninpGAI92nA+xVQEekvc4nTJ60afNpvOJHAoG+MF6w2n3IBsAkRZ3c3Rr9WfsO76ff8p5JX9rcI77VPZ7eBRzdClAWAosOfboRVq3AAJaasEY4VQtNZiiIfKLNVctg3zwVFUv0cd0FjicHmn/4P9PwpOOPmg7AlgP+eYFp9yO5TLWz9H7LHU6IH6ba4+OznlzPkCmrFj1ytIceDOAotGXxRATOft7DL/GZrxo9zSLc+Efa/A00RoeeQxjCVqGJBWxLJlIs0orFe6ccK1lefISORQMsFlpewc7g0Fcx+ZCi7hZhzvy3Vp5AKzdzAN6BN2OPTYZSbHQU0iuBrAym/qScglPLZUekjxSqSAz65OkeZ0JfP+JnIWkQGfKWqpOatk55P3oXWQs2bgnQy1XcMhNPbtF67fZh6Lxe+SXepKult/72un72gz5PPMS52V4oMR3jgVjPD2gJjmEpdYogPFaUdmFM0o247CfRt/P1qx5CoAbWPUS23Cw7XkquIGJ62lMkFsn9zusgLqRs07WbWO0amVmiAc/LkDs/gGn0OTyBSk5LmVICkwaPsd4axJW4DHeo79D+NCXYYT9+UH1YnfG5k+PYIRqf86iWIuCuGAN79PduFl6iVVA9zYTanuFfQgep4NVaX1u/SB55UXmYpZP6EPXh6GpWxzvrRDk4YQBznrwsgopgvFaURjIXoSjncWi+sH7t4xH19rMheN4qti9BrFo+uDaiX/X1vhJM5um+5r0fSRhnwJY6TztVIpvczLUv5XRCcNKWhenQE2vYTKYVZd8y12CNTrN5ehZvxZDFV520SLZA+qIwFUptkk4ipVVFupJi34sWT2AwpiEPkzCfsMphI9Ule1OonOrx4zqNVhwYAUEeeUlJsBXdMh5buKUPy0MaQjGIMZHV+fD/0dt/PmvKBQzaMU8N62erWPbg5VYYSPByJYDuXtOo4RxJT5wv3ayCG+L1ZjA39s5gdqZNiIDmQOp9GLcwve0xzS9rSkYeZ0d8wYf8vZadE+41ia0lxcpCsYyjN9aPX0MdEqQVBU+bMLd93Ipfs/BTDinIRhrs4M6RLWNJcH3YBhqaeY1xjD5va3T67RkjgWj0pfxiYNgJD0ZFo72KdWjxyIWFWzi2JZZ30SJGcKHt50g02I+5gBCl4/+lVdr1U1JsbDtxQAObjLtz6M5sJI3sVNZXrnN6WSwVAFmoOdOMDoiPhZlqEykz9IZ17mvzYdiCHagbXjSbuNa2ZDVVKCXUmsDluotFsj77vojAB84rJPWzzIXpCEYMbbZtyvAXOO8smnGD6OdAvbiHBRQjJpjXeZmrL8DHLpk/RxJGcifU2yRgXqY4GR7Pr/DGoUhtGAsQd/9GFm9IFPH8sZmGZdurhDoob5NRmM+N+H3BkNStzmua8n7vDKSfSpJWdhhjcIQWjAWiFih52UIQaTLKhE0jFqprTdpzsi2qsFqrCKrws1Op4ylC7Ch8igP9qrOLAShBeNHEZ8wwARono/deSSGD6D3e3IjJvKz+txuUDXv5WFO5fPA1t0c+cVDOHXCSFEwukTeTd6v6jgv0iHNyqjWBMMzLLY+K5fSorkT2sZNZl17dDsvz1xfmnkZT750WCPWCEkmtE+h5yF2NIkvXWZnfQMssfUKS/WIpAR11QBzrit9GVZVmEfMLSIpqpJKUTD+iPhRnXW6xLCJmMWySw8Wi2QXul5VtRRoIvi6U7htP+STjx1Ka0N4nOWW0IKRxDEyLeYBcGTWN1EiYjhhWDnqrk5rdeZ7KGsWbBKq+sjxlDEgp7NkvnOYFxJjH1lhBcOO/nnABENDU/ITJvAo996fLrlJ6RrR+9xMOiuYu/PjtEj3MA/dJKfvNTOdLPqmtxCCsTLLavOA7aA0WCkdvCbEwcGN1Iz8/pJw3nvHSMJszX2en+YEwqTMQ8HwcMRN+zT7kUPhTpL3R6EIWQ+/aMqVI0nZDsD9yD/H8HXvzjDFfNx5fssP0HkA3gUwLkNjuKSDsLzoTa8zK/++hhPsGumJMNvxGE9vL1IwtnNwXFiZ/mteszfSej0+cHhGLuxUdZZ7OhS83r7eaqlVquYM5IlVOOdjIIf0dGlFrHfhQ+SkjATyGVb0WONkDMzPAUs/YuXU3XX+/U94Zc2UFoRrJKfQbenwOpnwXEXRzwO2QfrQYZ28REpyLRgelSPjuKOZzmN/O4cYeHt+sLpwPsd07sBnRhJfr4eeFLod2GC1QB2Dcu5jfPs3AG5CetzDngEr14yFThTS3nwvvFTHQ3Gak8ldUl5oYe7948xBDKBteRLWZFXhRcgH9nn+1GGdmJuPCyMYHpUjQ1keONlhraKxDJ1Rk8zC7sMpdKNpyX0lwmNzG96JTDDAE88GPJlZeOrcGv+eie7nge+t1vtoidEUk6SCAW5QbHDTW8hHlZQNYkuKEt8pJL1tyEtSHpBYtMjPAJzpVCduCf8r+AEz4QjNQ5HsypvDDPdOY65nuTrep1mHpW5s41R3q+PnOi92OpN4AkyKZnunIBhdnRqsxP9yKudhh+CXAJ6gbXYorHrn2ogqpprbUf6EpzcL5dRicmdztrPixRp8k95mPsMDy5PlBY9nSAx9NoUWjJ4Opl3TnI6TReNkVkKFNEVbn136BwRafzRPNF673hB0YX7npBp6EEZVzdfOgr/WUPU2yvH1ts3KOsgHHpsS5TACC0YvB6+et5iQFj+wGwUjjaFUVuV2QpVbqXkmefIyK25iLmVuR+vwk2vYVY+gtXjaPMHTWi2fp4d50vDobq8eDxszXzisIcfawIJhCdmkjHVymywK5q56aMpur9awtCN/PTXA+iYWlzIHEDMbMAxYPd2uubCQ/Zk0sbzJGXX8+WcdCxusqqwv4ufzErYI5E4wPDojxznZGhSFDTmtLm0O4QMzFLcA+FtGu/N6rfD/zBxPa6em41NKgM/ma2YJ7Xq43Wkj1q2N1yKmE4aVzydBJ4zAgrGUUyOS+CGnsHdG39usLw4L/D3u4UnjDwC+SrhWyET6gqxOu6qVGP4ZLAUP2f1tPUMX8PvUy8uOpwzLZQxC3Hzt8J5QDiOwYHjMGvBouCkKy2U8t2PDFOZwP8BEu1UmXd7MGNJ6KrBCV1/tC+BAdtc3hwnf2QG//zj2iljxQCPc7lQ9NF8OTAlnOfxbNRMjsGCYhUBS1H/xA5tm/P17tvJw9MbCLH9iR/FRPHlYF3NzvMeejjM4s2EzJulPTuGEamW3l7Vijf87CouH+V9T5iQMKz3IU5IHp9CaJlYs2X9b1jdRFEJ2esfQoRmSDejdtAw7aBehH9Ec7nA/or2EDbEZzZ1vIwyMZOLZoJQ6wcHc1XiKwSC+tu156ujO13gm49MfMMxSzR18/xzG1y8Uy9O8cEE2zlmhRjVP8l635PvFI1QLWsBYJeKYhGFAj0qnzvy3xezBljTMKQIKRi2NTm0xJtKS2r6cAb4k3TsH1lBuOoU18K/SJXZoncn8Xk5VZ0mx2c5Z0Eiz2Vhe0/hAt4FJIUXjaDZ3WahneNX/m8DrOZ581mLXcFIr/cX5fU1QG2UoRcNjpv2uDeZT0sKj23vNJj/bUhJCMDzmSrwUoWBsz4fmntxRtqsjnNOTu8zP+frcXIcr6uKR2IH3p3B52aL3rPLomVFjCKlHneW9/+YJ5FAaNHYMmLM7mKaOzVWyvcnrPoYX92UhQ6PYe29FJOfvToKxPv9NVyNO3nfaCA9HyQkhGB6+Ky8Hqvtv9MFmvQg/ThjHb8dqiwN4UlmAicu2iGWaGxIkoiu70MF0Me7EHXnlAT6LYbyZbCx7gyeLpu6rUxuM10/kugcypBWCRSgGZzAEOawZg763ea2QUDC8Stfv4+l3RaeKqeed5oh742FxvrLDGrkn1hPGGxGJxZ4spWypYasR1qNo9KCBYFv5nFhozj671pPZJnWEKydzhsNjfAgl9UAay1PdBD7QQw72+jUT3e1acXT12PH2ZvWa2ZcnPWX8w+F+tuD7OkbB+DiSUHvuCSEYHk6WFuvPGstPDOGu1FMsKizG2HdHzqNoSSRjCs31rCN01I9x++0b2MH2olCvzzj7PayUSjK45zleXflg2zLgaNU1KBiL047DRK+a8RSx/gnfP6s5CMY9DLVYjD4J7fh5eaKZ5H/WeDQqLlXH+7+wdIi0ByOG+QJr86EVsv+gB5OyM1qxFY+pWqzWuQD28Pk5gI0Sfr+e7DTvxxPCM7TgSMKZzCd0C9zBvjrnjczNHW61h9NYnpqWTWD10smpGGIKRSOpYIAh20XZtGinuVjw+AwtGNjdOxeEeAFs55OUrMMwRwA4MaX68p5MyraUH/nYYRfpwdM1GNf1prvrCQ5iUc1GDAv+wum0dystPC4M3OS3MJsRLwGwVdXvv8CwW7tI+nNOcQoldecGyOMZ4IlNUUzKPCzXDhFtKK1geEz0mpPxrrovk7O9U/6eO7dwmnmfJblZ05Y1tlVybc0Tge2uvenPxOo2PHEkZRg7ys9g4jckazG0aacuTxdVz1yMPQy9XAnsZBUTnzu91n25aYm9uz03gtE9pZ1sSHbgzOk0j5/tqsoymysxtodbmjQ1a5tZg9XFZux+tvxDKNrzVOBlrf0880e3OlXStPawMXv033MH3pshm2kOnzevh9dVTpWJqzCcG/J9kFURTVfmHX8cuCE0Wrwfih6lfo8iW4Y4duTWGyPdroXX0E4Yr2T4vmjLfnxNzupIy4jOKnL2ShgGXIkNfQMYbvBo7qolRHUKbdLnJGy8A/MjXh5jrwG402mtjZmQLyp752geSNRJbwvlJCXt3XQ1Gzol/xpla+70mu6IPuRO2B5yafNZGw1ZPRhOs3tPixUo7DO4K+7BqwMFtzP7VxbkQ3oB/vfcvLJMXi5MW/AbHGy34dDPUc3N7DlKakWzIkXDK8zlwfuOFjtz0yRzamCTyUILRn+nN2+WddzrZ+xMOR8fhk27wC1Bei+TnJ7J5Fq4nj5JLbEmS2fTpCNPGElOGVnSkWEN60L3aJRdosEemaY8xBO+VQcmZVNuIux9mzU9WZXm0dVeXQ16JEX/XJQEz53Wok7JzizL8UJ6DtXKgBaSuiNp/pdmQcCwGuweNmSiU2Qzyc065+eFH7ez7BgOp4xtAoz2bbR0+HKnf1c1fVjheFRkOZtcCIa9cfOORw7GYzfU0gPAmsDuSlE07m3DZXdlmuDFgkeIJ490ct4keG3a1mTzYgxYuO26AOsuB2APJ0ukUgnG5wnHTSLwlLJaiGE3tHgrJb2T2D9wWuB7eJ3VPDaXojUOC1RC2yhlbay6gTF1DybQKsRjjsfqLIaIBZuTckWAbu31WDJtzgaFxjOH0cXhPrIsp0VAq4h6S2xba+h6i418HzOp680oxrFH13iq1PjKOMKYV/CqbLzeY+7rXb5XpnNjNoONsXYa+5ZfZ/Prd3yYbujYh7Q2K6ZaGoKVNv/iv/tA5w3GajQW/bzIrraeguHR3fkssqV9TsIqjwU6jQ3j7nJsjdVqHjF44U9nloY3Vx4+q+p9Vn19S8F4h0l0q+byYAPmMmIRjMpQq+7OxRoLstzWhjV9EpGBarSCsYzTDzPLcNTMCE4Z02vMUXh9oEFTv/vpKVTrOMteTr5hIl3amgliJcjebMPZJPUMDgvJ0zyNLRMgB7cHzQ6tI7xweAnGQKfOx6Q21kmYyiuLpr2mPRe12EZ4CNtYhp9eYMy66ajTtnax1vAmRC25jC3oqRULtzIqcrhzf9N8tMf5IIVcY24FYzGHORjfpODpU8to2KwFY3INXcce3vzvcRbCBQnWsDCGELU8Z3Zgn4fXxEYPLuJ7+LfO3nFdAPymRkudXOEVs1/IISQVw9yHGHz8p1C42qrKSMoIhqEaZWYkPzORD6wpdlvEh+XsLmPuxpNuFA07bRQGL8HwcM2sJOOyJIaxsJYwa8sReD2nvEVLE+FqYXYEZdAiP3R19L3y5tQ6cnf10J1jEkLOXcmlYPzIYY0YqgrO5EMwa3v11uYH2xF6P4fvc62DuFr4TIhaMc+xXRAnlpTfN8C6vQGcTjfn3BPTCWNcRMkwj4ErjbIr37jLBq6OqjRLJqHSDyJE2kOfvHmPoeBLAzgGrM3QVMjpnbkRjKWd6vFjEYzzafWcFb04V8KagJqjn1OexEswbF6H8B2MVGR2i3S3PZnzUf4UKDy1O90TUHbBmJ/+R0mY4zCr2YtnajDcC003NgEd1+T3l3DyrHnZaTTpmEimAYZkJvNKU5n3OYw/m81psNeuyWXh2XW4UxXNn5CtyzpWJjE0fV+AtY8GcKxTlWNuy2oXcihJ+4ofxli4jbXZIWKatdKbs8W/qip97eg0pGi4Y4XTcO6evGYNhGAWH/x2qrqFearPGE77lHYO3/D/f8WvX/M1+rKBXM0wXmP5M7RTuPiBvTl9MGsroNbe05fxM+j9cD+W5qKWaC+lYCzgYO07sUbvorSw6qFz+ID2mA3QKEsxNGUFAQ/yA+ZxwnjOaX4C+GC8jTvvNJnME84EngBmc4c/tqqC6ys+9L/mf8+q8lTyNqBrjrN5D78ti/11naEpm6ceK7cwN3uiUxi4gkVjDuJ78VrHz2FuBGM+hxzGDFYHJSnz9OYlzo+el9PD7N+ZBYPpt784XWQ9XmvPHM3bnAbYh928afAKZ4NUku7fRnZCbdocZqeZnwFYK+ubiQjrsH4i4wmbbXElm/COcj5p9GESfDY/O7G+d4MIhsfIy1XZRt+JO8GKg+bsqnBCxVlzHH89kzvHyu6xEnIwd06v8t0nacjWwXlaV71sx3swr6ekzAwwpOphxvNXD+RF1FTwHuUJMC9cS2Hby6kkuggsxZ17zIIBbhpDhKaWYYnx22UTjKSWINXlpLXwcZXD5qwqYZnNh/u0GhsEv6v6Wvk1KD5deE3g0fSXfFgf4eSZVS/tKVjbOO14+wQwgnuCr5PZR4fkJzV0wsfIfbwsZ7JVJMO6suZonuTtxBgzv+FG9NwA5bYnsozfBjyVQjA8x0PWQogZEC3tZF9nmGwMY9Hvs1t1AKeJefSfpM27gVxDX2Dy+CrOBvDaSFTXyY/mz8J+nVfupDHdXpFNK8yC5RjujV0wwFPt3xla9GQQcxrTI5l/HlQwlk0hBJEVX/MBZbXZ4LFxIj2YrAFnDXZkL8HXoCsdXKfTcfY7Hrs9bcg9MBFsdDfUVvjgLSZ4t3d2AX2bQnR/1c8jrzzEn8E0xrFNXGPkOQrzjxgC7sKdcHsWg3TmZrEr/18jz5J5mfd6KmOn6lpL0c/mZ987V7c1NxGTIzBgDSoYixR0iM53PCI2Z85XEY4HuUPqRsHozg/XdO7iZzGmv39EddczGwznrM3aeUu8D23jz05h2Gs6rSA2TDDvfSZnFwxlJVZRrEjsNbqYIc8DIxtjanzEsa+PUhxmUyDm4jOjI63t5+PVlQ//Tiyvblf1Z+eqEpp2/Jx0qro+r2FGRyxMYI/GvE5+btVsxdfhtwFyjNEIxqJOk/Zi40kOjG/rqNzWw/cRvsbHRxK+ernBN+PiLO9dlUI4voYy6Kt4GlubO6hN6wgnfsafwYMUjNh3n41yL/+t05nDi+E9Ar5npwaakrccT93tKEKdUipx9izw6ErB9OiJqn6W7s2inktifU10wvhfPuOD3i4PbuAD99AIdlKNTjT8ivduJb7/BHA7G5uG1yCoY/jQv5chvJX5gVugqlT5C/ZSfMnT2wv8YMbUmxPSWWAawz/7MMSZNfMHLCPPY8FCU27nienvDi4XTTmOhRHnFFEwFswg6R2aC3gU9+It7hg6sHM8y9er0Znp1fYf3Vmp1I015MNqCBW90Uw58xJVr8VXVQ1MvWM+kgdiLN1S7d99MIU5a2I57cTKrcxR/tS5sa8zE+tfM7QbFUn7J4o4onNoAMuCUazFbyv+H5pG/12Tmmn22427oD0SrDmWV3W3a9nEosJo5jVOjiSxX7SNYAjOdeqNaspSLOG3cG5hBGPViJK5ng1yIwMlV5/gCeOeDAcPJckF2Bu4Kb3YcHkjgI0SrC1+4B72szRazYaIZtyUgWMAnBVg+qSVpd+VccOwq2D8qGBvqgtr6BL3sk8P0QfRFkntQFr6QHRkQvtINjgJn5PgMCdH4UbpHkk+JQ/8mw7X1Q3AHlie7xcxWcp0SOhSW5SE9yw+yNPY1d3LLvULHOag1/t9Q42OXZBVPhULkztz0owVK5M5pe1mlm/umYHj7TIMjeTKHC/D6sOrWPFlTXhetOPskI/YNJzFRtPthNHLwdY8Fo5KOQRwP79n2g1jSRjHKqa2EnZm2/zniOc354U3KfInMuyXtueSNeXKlr12hrGxL0S39p58H1hJcq6T3lmOMvXCymf/kcH3vY+ltmmVCo9y6v6the14gmou7yEa22D8lSXNaWF9AbJkrz/se6bD5qw59mN1Ym5DUosVoPTuM3ZWZsWlPPqHjv1PdWoEepDeP7VgPknnsdv9gkgqf/LKJF5j2B+xq9O0zLaw0mlRH4/xuWrhqQ0c1+3IYog32RD7Yl4Eow+9Y9IyAQzFN9y1tdV8FpqLmGA8iFYY9kbzxss++ZEG3uQHcHPxrxp7NkTLdGIuaRbHCoQmje9RRB5ifrd7gEpSE43rGR428YheMMZXvSi9+ZCbRgHpxN6Mynzj9lU+MpUdUfeq3+9Y5TfTgb+fVm/H8EjGJE5gSGxhmvZ58B1f/wptWb7XyvAEPjkL8YRisVhRH2uxOcxex/VTfJCncYopKteyyuwU501gP+YHn8qLYFS4uYmH+xJ8g/VqRTDa8XSCqt+rNiZrV2Vu1okfjO4Ma2wC37JFizXGwnCW9XoNaqoWC+8P/isNutCuzmt+WoXYB0q0zrrsb9mSQpE2HSOchJknzmCF08VOoyQqbMDN+kmszkoNz3/EpECduuvTr2WWkxeTlbTeEaGnzWj6TvUAsIrz2tYn8SuG4JIyPqFt+RF8CBkSjf+lB6cXbsad5HIZjgdemJ8X0TgjAFzOpLXnybA3c1nv8uSeO8EIhcUA13E07rufquxt/5GUKbwvOw2c4DyRrTsbgD7knOKkH4AdEq6xBXNhy9OPyqaulZk+VUUke7PLNwY/qf50ZI3ts5InRrHctj19wjwZwobaj9JKgscuGHb0OsyxHvw9JowyqTCokSuYD/qjcxVaD5qafZCwVrxRA8PmYrHH8r7MSv4BlJOeDNUdQBv4mFiBA56G52nudISM5Xt8ET7kPdmDp8BLaD9UWsHoQbFYzTERfEPaMb8GOYc7TrM69mQQvW+QQDQe4Y7GY5JgZz4oV6GA3FUi88HVGHbahdMbY+QT/jwkFsl5mLnF/s7Rg3Y8lc5gWmB8WQVjO74QcAxFWfgjL/yNFWPeHeFb0GYgyTjI152TsKvwtLEeq0qyNt4LyYZMZO8RsXnnVP4MnnScCyPwn8rS09iAZwUN3s/LyUyEl04wNuToSs+E8nWszskLUzigpXsCC/GW2KfKP6uR8NyYAFU7S1eFHp9iJ7zZkRSB1Zmv6ckTXmxz3it8wFkwj7KrP8TEvbJzBaMd3Rjy88KeEz8PPXwpVsE4zdmhcRg7MPPGG6xsGsjKGS/aU5CHNygYUwM2Ge7JI/unBRCMJSisuzsUCoTkK7oO3JJgKqOoHSs8WZLmjp55ym48oU/myIFSNOasXFV26cG9tB7Oaxz2eYbmvN8A7Zgoa6QfxcoEZyNsfP8aDpyy3XneWIlCP4LW1xWxCPmaNcLr7BxekScfiUV6/ImXbbw86ULPMYsiFP6EMZhdz3a88qqKuqUAO9XRDKf14+AqT/ZhoqyecZDfsns89FS2nfhvPp/iFvtpogensC1Mj7D2EX7e5jCWfj0FQk152fEAN8eHOK9bKc9+ow7D0JqI4Q1cXYt+kPMD8fqUHT5DT2L7mHkN65b2ogdjn9YAdFuNf2cyRTiNATsr0MKlN09ZsfVsrMDGyC15srA8RWx8x5kNE/iZGBt5aXlZeIkGnYsECFluwxPtaY6l8FEJxhacE+3FCCaYisJbvBahu63n8Krl2An+LYcf1cKoFMeyLsz724LVVJMjaCar2NVsxcbSEPkcr4fSwzxV2ElV5o/xWaKfztOod4+GedN9znzgmCIJhn3wfuxYPTKLVVG2qyoa57B/4Y/OP791+VB+r8Zj7ItMloYOS1XoyD6Sv/IkdKWTZXu9bM3y3x1Y+RQj01ll9iBzYElmuYvwPMsyegQQjR+zP+N8FqvkXjAsJLIzP4ReXMIQTlH5C5Nbvw3QWb8HReDxGk4YX6QoGNU7+x68bgs0rKa5QoyNmBzePUNvp1o3FONYEusWihDBeZgjF5YI4CV3CGf/XJ+0MTYGwdjWOX73MF10LeFTZP7JN9e+zusewOHz37IfoiWe5wkjCyxPcCTzB0sxeehdBbcE8yarsC9oPXbfx8goCvwYDqsS+eRpAP/HU4GnO/fC/Lx0ZtXeW3kVjN7c1XqOgry1JIPr36bNifUsrOm47kLsGn2jDcFAgJLAetmQFSGL87ThMYYWfD03Zwx49YjDTq/wIfMkBTxxyEFkzuUsAFrbeTbQEnTMtQ01GhWNLAWjB4fpmJp68XDJdlgPMRHsKRhgQv0YJnL/1UKuoBcbIs0bJ0sGMWTUj3mrRj2y+jPU9BOeKrxfU09/p+f47zShUH6ieJzEZLi9nz1Zmn56v8mjYOxE8zU4744H0RyvDCZ2vwxgG1LBwi978bTWXLXZZBYVTKX4Z0kHVtgNZLfriDqqqPry+L8tS7orA8BiK4sdxdzEnQy/jcko6S/SYTg31H8OlDP+uJE8b1aCsQlv2o5e3iGu42jze3fBReNwAEcH7oXo20a4cDgfzFkLBhifHcQ+FauguqyNUsLNGG4azMusGmJkCk+SN/E9LcrBeBa3DObm2pOdOMzpw3ob+7ISjDX54fZmAe64B7K57S7GeYtEf3ZnH8m5GSG5qY08xmTWecfEwpzqtyTzWdc109C0aoZjT2vlNZ4mbk0wS13kn5MZIvXeXK/I3B9iF4wDWNljoYNQrMgH62r0kbodxcD+TT/l67dgYNfSaxiKGtVGqCQ2fyQwWbgbd2cLMLfVhx3Z+zNXYSeSGHmSJ4qbKRqi3MwVyPPv4UZmZ2QhGFukNAegE4fTrMQTzQ05b+QbQrG1UF5IRrFe+6oauoInc7ZGrPRhEcQkCoSXR1mIiqfLOWs+tfnMInp6sAvcQu3ekYNzG6kqzEIwnuKHd9uU7BT6cUb20owBWzPTm8gXO3Mmt2dzY3NYPPMsVt5MrsN64r3IehS+Yx9J5f2dhudVI3zIungTaIWdRDUrMJJgoVNPHmCOr6FQfRaCcSF3UZ86D0lqiz144qi03udFNI5gR3doU7tHaLtRb1mqJZbfiUww2kXQY9Qao/k5sByFvJ1Ec9g8oF/Dn8uTFE9kNQ/jTTrT7liDBYUnHfhAvITx7JjpyXDKBSmIxdU09bu3QaGxB6Bo+zTxKkOkO9FOXmIhmuMPHGjlHfY8lqfZhsl6F3Y75yrsyAa+RVP6vhtzRzyUD0uze46Jysxn67gO3QR2JV+HJPmdL53uZ2LE5a2N8h5PEjczHCBEa+zOLm9PZrHcPHHYM2vBqOQ03uEObEiA4egtMYCNb71Yenk/4mBTVkJZ+Cwk0+lgeZJTVdV3CRvepjAZtxX9ocxcMa9UhhQ9wJxZnmbJi+xYhX1kVt3nyfX8rE8pgmCAR/Or+SGz49gazvMeWqIzyyzXYGzvTi/f+AZYkv0BP09hzsRIvt72gPZgEhv4bMpcktOOVW08yl6JfSN3hW2Ob9j7M4plixIKUc9GcfsAYjGSRqUurgCxCAZoMTGVMxm2Y0J8+RRPG4fxKGiJ32eQPjuxe9uGGYXkphYa2pLwDs0KkwhGV/bmXMn3waesDgv9eniFne5nldkdJTG/FL6bxR34+ffEojZneOaJYxKMCmN5WdnXnmzASmOnuQyvH3F3ODSl3MbS9Ks/KPCpaiaPpn/jrARPKieMJCxWNQfgRV4j2NU+JNJGu1E8RTxBsdB8bNEIO/J0YUPCPDnTMYoQrWBUeJCdiGMYz18jJVO4Tdkp3ps78ZC5jdUYgrKwWEg+ZCPe1YGaFyc4WGt35uveo2qt23nvk3jqNCv3LJnJ3M9Y7toe42Q7IRrF8pWHOjfnzWYVXqKKqLwJBrhjO4s5jkNY3ZQGizBENZDeRNZcFaLO+mcA9kZYZrFE7x+BzRhtoldSFm9GeJ7hQ7o93692IsuCz9jVfhlFVxVPIimDuUH1Dr1fy0jC5LIJRoXrWOvflx/Y0KZ7FdbnrndjxtbN58eDnTlvIrT53VhWR9gVmrcZlkkycKgnZ2Y37Qd5mZ3ul/Lfsgo9otJgGk8TQ/nz957sJ8rJSgD+xKpAT55gAY9Z4aOsglGJF3/LOuXjArTMt8T8DInNyx9y0gFNZlOyDk8YIRnGew1xOmqOr+ixn5TW+jAsEf5HCviBgXs2JjMcObTg8+FF+gwAsGuAgo73uamyUCnKLhige+drTErbg+P3KeU15ucwoe0YNrm3gZLJ1ZiHOTGFHgPLvVycctjkE6fqIAsDtlVJ9zg/HIdWJcq9eIS9EyYSKosVIdglwHiCDzkP3Fymg5E3wWjqE38Hcxxp5Tbm4wPfwi7n1JEQtx3FwXzAdUjhdXmQJ4w0mebkz1XrrusilvIe5JAHmkN/nScY/tQkOxGK3VlC7x1Wv4UDl4KSZ8GoNKXY9L7TOH3Oc2h6WxbtW9AczASrNdZnctvKg0MylbuLU5ANU1jVNjvh+6o33WVrOa08zNzJGAqHdYjXg3Wn38iwnTVtChGS1QAczwZdT66jmWVwsjIf9OYExgTTbpg6s41E784MnYUWi/Gc/WvD3bNuYEvai9Cjzkqo8Uwe/qGOE9845sH6stdHYiFCM4BNdN5i8SR9ouqebVHGE0bTiqDdGJ5YI4WkcnVp3AMMkVzI8EYX2nsczl1FSJ6lcFneIms+48N4uYRhvwENdKdeSTfYr3j669JMjsXyX2dT2Dx6R4SohSUYZbA58p4M4zMntfBzkQRjHK/hbIbpltJkv0pS/CcANuAbYw92KJuxYUjuo5WJhWZi8VIyI8KkNFr99DxPdfvQWLKym7uRHa8WupIVu8gib3FIgCbSR0M055VFMKq5iDvUPfmDSmO4T3de3rYbLcXeL2H+JKklhydvMK+UdDDWrhwa1Sj/pr/VIhSxKY1OGBMiITuwmtPzWTuHVZBJS/zrpqiCAYYfbmNvwLbsqEyjBDc0H/PNErpzu1GsVyIpHqN7n25iMyJE2qxJ6x+LdniKxc3sD0r9vV1kwQB3+5VrMoXDTgF5ZTrLeu+O2BF1Cnf39VYsVWNNkoN4WkmCxEJkxUoUC6vi9ORqVkOmOam0NIJR4Qk+bJ9gJVFP2mnniUd5YrLTRcxMptPsUgkT36s7CIYQWdCPVjZ7Bwj5Xsahc5lQlLLaWhhJj5VfsKLGwywvLWwoz7ns5GwOC73EwlsOJX6dA4ypFCItdgVwQACxuDBLsSjTCaOaexkymVhlmx4zN7HO+skchV485kLE/nMRojn2dSj6aK4i6i7v2RaNUEbBMF7n9Qo9oiy3sRDiYgJzFddlvatoAPN5SkoeJu0JUcGGr61M9wcLSXkWkVzD50DmG8OyCkZ1H8NUPpwPYm4jBipzF05FPrF8kRBloieNMFcIEIq6kT1GmVOmHEZL2CnjJHq8mDVw1oyi1UVexQIUYJvNnoQvUhguJYQHvRjetn4LT0ZwGqfXHJ7ElP2EUc01tNmYzlI4K4tLm6fpgms11nlmMh/4cKiUsulhQsTMgQD2C/AZOp/uBNGgE8b/Jmt/wd39yAwE6y8FEItqu/OkbJGCvYoQScXi57QH8uRi9lxEhU4YzXMTxeMQ2osskIKVyXmMVxaFaU7DlNznEgvhxJYAjgKwcIN//xuWkDflrBjFwtAJo2Ws+ewImgqGjCEez3keRRILQ4lvUWTWp9FoEjfq5sTiQtr+RDk7XieMthnKH95POSlrAccd+NEpztxOmzm8tCkRRWQPluN7YmX0p0ds+yPBqJHneUx8nNbZgxOMWPwawLus17axikWlo4PZo03vEyImVgawTYAk92MAtkPkaPdXO1atcBWPofZ1VoJ1jiu4WFQ2I+0cOlyFiNFUcD7n8PcxyAE6YdTPG6ykGsZmP0t81cKXPHJaEr0MWEIvKdrQiJjYlptFT6amMJXTDQlG49zItn2z896+jUoJm0L3T/4dIUT+2BLAoQHWtYhFbtAOLhk2y/tgACew6a+lE8nZnCD3Usr3J4RIzrIsn93eed07q/queiMH6IThg/k+fQRgQ9oaV5p4hrNMzvsYK4RIj6MCJKRfaSJAMU7P/B8kGH7cxusTACty7rb9t6wthMgvJ7AXy5NprLbKHRIMf05h2e3c9IYSQuST/Vi9NI/jmjObyXf2ATAeOUCCEYYorIiFEA2zAxPSizhXDp7azO/nQiwMJb2FEOJ/Pcx2ZqTAi9kMRf0ZOUYnDBGKuRzWkB+VSBurVjoZwO4BNue9kHN0whBCiB8wy56NA6zbHwVAJwwhhPien9Ch2pvfclxC7tEJQwhRRpZs5veODfB9nub4gkIgwRBClJGm8yZ2AzDA+Xt8DGA9FAgJhhBChDkFbIiCIcEQQpSdTQEs47jeDACHAxiNgiHBEEKUHe+w0TkALkEBkWCImGl0SJUQ9XCS41rDAPwLBUWCIYQou3W513PwfvpPFaKEtjkkGEKIMuPV0f0hgD8UWSwMCYYQoszs7hjWehYFR4IhhCgrm3N2TVLuAnAxSoAEQwhRVrxOFyeiJMhLSghRVqy7O2kV300ct1oKdMIQQpSRHgC6JVyjI4Dfo0RIMEQo2jms8ZXDGkI0x98c1ngDwNsoERIMIUQZWdlhjQdRMiQYQoiysSWAfg7rXIeSIcEQQpSNbRzWGMtZF6VCgiGEKBvrO6xxI0qIBEMIUUb/qKTciRIiwRBClE0suiRc4yUAz6GESDCEEGViNYc1nkdJkWCIUMzlsMZnDmsI4V3ZdAhKigRDCFEWejo165UWCYYQoizs6bDGTSgxEgwhRFnYw2GNoSgxEgwhRBkYCGD1hGt8AuAFlBgJhhCiDOzisMbtKDkSDCFEGfAYlvRvlBwJhhCiDKzgsMZDKDkSDBGKOQ5rfOmwhhBnO6zxpMMauUeCIYQoOoMd1njMYY3cI8EQQhS9WW8Dh3Vudlgj90gwhBBFZm+HNWYBeMVhndwjwRBCFJmjHNa41mGNQiDBEEIU2cp8SYd1rnZYoxBIMIQQReVnTus87LRO7pFgCCGKyj4Oa0x1WKMwSDBEKNo5rDHdYQ1RTpYBsIDDOqc4rFEYJBhCiCKyq9M6w5zWKQQSDCFEETnCYY0PVU7730gwhBBFo5eqo8IgwRBCFA2PZLdxsdM6hUGCIYQoGh6C8TWANwH0dlirMEgwhBBFYmkAKzqscyu/TnBYqzBIMIQQRcIjd2HInbYZJBgiFDMd1lAfhqiXR53WudRpnUIhwRBCFAWv08VIp3UKhwRDCFEU9nBap/Szu1tCgiGEKApegnGX0zqFQ4IhhCiKd9QgJ7NBK6cVzSDBEEIUgZ2c1rnDaZ1CIsEQQhSB3ZzWucZpnUIiwRBCFIE1nNZ52mmdQiLBEDHzUdY3IHLB753WucppncIiwRBC5J11nNZR/0UbSDCEEHlnS6d17ndap7BIMIQQeZ+s5zEOeCwv0QoSDCFEnjnMaZ3rnNYpNBIMIURe6QlgswR//7uqX6v/ogYkGEKIvLJ3wr/frqq7+0WH+yk8EgwhRF7ZwWmdcU7rFB4JhghFJ4c1NA9DtMSBANZ1Wusop3UKjwRDCJFHDnVca5rjWoVGgiGEyCNrOa0zEcAUp7UKjwRDCJHH3gsvbnBcq/BIMIQQeeM3jmtd67hW4ZFgCCHy5hs12GmtrwG85LRWKeiQ9Q0IIUQbLAlgHlbeXeC4rqzM60SCIYSIrRlvfgBLAOgHYAC/dgzwveROWycSDBEzX2R9A8KNvgAWBbAUgG5NBGHZjJ5Fx2fwPXONBEMI4V3uOi+ALgwh2dfFKRjm/bQ14uCdrG8gj0gwhBCNsDRDRwvya1cAnQHsz5NE78iLai7L+gbyiARDCNGWMMzN08JctOQwcVgEQC8mpE0w8sZNWd9AHpFgCCGqWRPAAsw1DASwIr+aQBQFszV/I+ubyCMSDCHKSX+eEPqzr8GuPjw9FB3NvmgQCYYQxcEEYHIzv2+urqsw8XxMBvcVG//K+gbyigRDiGKwLE8HZzKcNCCnuYU00AmjQSQYImZmZH0DEfJzAAtRFJbhqWJBJqXbB2pwKxLnsQdkUtY3kkckGELExSAA8wFYjKWpfSgOi/ME0Z3lqxKGxnhKYtE4Egwhssea2fZgieoiPC3Mx45o81ASftyS9Q3kGQmGENmxAYCTAWyS9Y2UAHOm/Szrm8g7EgwhsmMniYU7wwG8z7DThwA+B/AR/9t+XyRAgiFENhzlPDmuTHwJ4E3OsniOX4dlfVNlQIIhRDYGfUNY4ST+uwO7XdV/z6EwvAjgBQATANyY4f2VHgmGEOlzCIAtsr6JiJgNYAqAaQDuYujIhOItAOOzvjnxAxIMETPvonj8GMB6KC+P86RgYaTnATyZ9Q2J2pFgCJEeZs2xDfsris5XAF6lKIwAMBrAVF4ip0gwhEiPHQDsVsDPnQ0jepknhxsATAfwCYCJWd+Y8KVob1whYmV7AHvm9DM3g2IwjVVJHzK38BbNDi3/IEpAHt+8QuSNZVhCaxbisTOUYaPRvEwYFEYS/0GCIUQ6oajtEAdvM1xkYaQxAF6p+ipEq0gwhAjLEFZG2RS7LMTBOp8fpOmelaoK0TASDCHCjzxdNaA/0liGjuzre6xK+gLAuEDfU5QYCYYIRXXHbpLSzDxzHIATHdczIdiI1hiaSS1SR4IhRBhWC2AseDqAD1oYwypEcCQYQoRhPwBbJfj7czhBr8LDAP7icF9CNEz1G1II4cP+7Lnw+mxaKOpXCdcTIjESDCF8WZLT8xZ1XPMP9F4SIlMkGEL4shcT017cCeAcx/WEaBgJhhB+bAngGMc53DM4wlWIKJBgCOHDSgAGAFjMuSrKhgcJEQUSDBEznyI/bADgXMf1nmbuQohokGAIkZzNAOzkuJ65v/7RcT0hXJBgCJGcg5yb9H5P/ychokKCIUQyDgCwo+N6NoDocsf1hHBDgiFE49hs7oMdq6I+A3Cs01pCuCPBEKIxluCcCxMNL36jYUUiZiQYQtTP0uzm9kx03wLgkhb+Xw/H7yNEw0gwhKifpQBsw9GrXqGoU1r5/zp1iCiQYIhQLOywhs19iBFLcm/suJ6V0GpEqogeCYYQ9WHjVpd3XO8OAM84ridEMDQPQ4jaWZ3W5TZ21csr6lQAzzmtJ0RQJBhC1M527Or2DEVJLERuUEhKiNrY2bkqajSA0xzXEyI4Egwh2mZVALsBWNFxzaMd1xIiFSQYQrTN9s6niwsAPOK4nhCpIMEQonWs12IdAHM79lwc5bSWEKkiwRChmNdhjQ+RLX0BXAhgC8c153dcS4hUkWAI0TLWnLe543otWX8IkQskGEK0jPVctHNaazyAw53WEiITJBhCNM+ZANZ1XO+XjmsJkQkSDCGa77k41HG9awDc6rieEJkgwRCi+dNFN6e1XgPwF6e1hMgUCYYQ/81pjrblxt8BvO64nhCZIcEQ4r/5tcMac/h1JIC7HNYTIgokGCIUHo1u05Ee5kA7zOkzUVnjAACTHdYTIgokGEJ8zyZs1PPiPBoMClEYJBhCAEMA7Ok0JdD4GMAvnNYSIhokGKLsLAtgdwArOa55jONaQkSDBEOUHXOi3cFxvVsAXO24nhDRIMEQZWY9ni7mc1rvKwBnNfm9JZzWFiJzJBiirKwA4DDO6fbs4Rje5PcmOa4vRKZIMERZWQXAro7rvQTgVMf1hIgOCYYIRWeHNaYiDNsAONbpHisc6LiWEFEiwRBloxeArQAs77jmhTxhCFFoJBiibGwHYDcAnRxHrh7ptJYQUSPBEGXCEtz7AFjMcU31XIjSIMEQZeJQltJ6cS+AKxzXEyJqJBiiLOzFUJQnOl2IUiHBEGVgfQAHOw5FMk4B8IbjekJEjwRDlIGBADZ1XO89ACc7ridELpBgiFB0RxwMAHBxg393djO/9wmAPRLekxC5RIIhikrPqh6JRulQ9evv+PUcAE8kWFOI3CLBEEVlCru5N3Jarx2daGX/IUqLBEMUmbMd17ITxvGO6wmROyQYoqg85bye5S3ecl5TiFwhwRBF5NcA1nVc724ANzmuJ0QukWCIorEzgD85rvcFgJ85ridEbpFgiKJxtKOxoHEQgPGO6wmRWyQYIgQ9AMyTwfc9F8AGjutZSe7NjusJkWskGKIo7MfBSF68COAqx/WEyD0SDFEUjgOwrLNXVNP53EKUGgmGKALnA1jBcb0zAdzmuJ4QhUCCIfLObs4T7x4FcInjekIUBgmGyHtyvWIsONNhvY8B/BHA2w5rCVE4qs3VhMgT/QAcDmBB/nfSUtpPaSXyuMO9CVFIdMIQeWV5mgt6MQLAXxzXE6JwSDBEKDo5hZxa4iL48SaALR3XE6KQSDBECMwKPCT/ALCY43q/bEOchBDKYYjIRWNqM7+3FYBD4IflLe50XE+IwqIThohVLL5MYcbFYwB+5bieEIVGgiFifW99y689mojFQPjwDYD9ndYSohRIMESoE0bSU0Y3ls5OrQpFeVZF/QLARMf1hCg8EgwRc9LbqpfAudyWmPbi0qqGPyFEjUgwRB7YHcBmTmvNBnCo01pClAoJhgjBXAAWSLjGdH49GcBP4UdHx7WEKBUSDBErXQAcyNyFF57NfkKUDvVhiJj5OYBVnNYaBeBUp7WEKCU6YYiY8RILMGneXCOgEKJGJBiiDJip4INZ34QQeUeCIYqOdXOfmPVNCFEEJBiiyHwA4NdZ34QQRUGCIYrM7wE8l/VNCFEUJBgiBB0jqMA7nzboQggnJBiiiNwjsRDCHwmGKBrTAJzHvgshhCMSDFE0jlEJrRBhkGCIInE7gGuyvgkhiooEQxSF1wEcnfVNCFFkJBiiCJiz7TkAJmR9I0IUGQmGKAJXA7gs65sQouhIMESoeRiLpPS9JjjPyxBCtIAEQ+SdI7K+ASHKggRD5JnT2aQnhEgBCYbIK08BOCHrmxCiTEgwRF45KusbEKJsSDBEHvktgJeb/F7PjO5FiNIgwRB54woApzXz+1m74wpReCQYIm+c3MLvq2lPiMBIMESoeRidAqy7EoCJAdYVQtSABEPkBQtDzcz6JoQoM4r7ijzwPhPdQogM0QlD5IHjsr4BIYQEQ8TPfTQXFEJkjARDxM6pWd+AEOJ7JBgiZs4A8HTWNyGE+B4JhoiVNwEcn/VNCCF+QIIhQjA3gPkSriFjQSEiQ4IhYuQuAK9mfRNCiP9GgiFifF9Zk94Yp3sRQjghwRChaFfnn5/NrxcCeCbA/QghEiLBEKHEon0DrgMzABwZ6J6EEAmRYIgYThcVful8H0IIRyQYIhbRuBHABYHuRQjhgARDxMDwqp6LXhnfixCiBSQYIgRT63xv7QtgPH89OdA9CSESIsEQIbDpd7Nq/LPns6tbCBE5EgwRipk1/pmfpXAvQggHJBgiS+QVJUSOkGCIUMzTxv83649zU7oXIYQDEgwRim5t/P9fp3QfQggnJBgiFAu18v9GA7gnxXsRQjggwRCh6NLK/7ssxfsQQjghwRBp8zaAm7O+CSFE/UgwRNqcCWBK1jchhKgfCYYIRcWuvJqrAFySwb0IIRyQYIhQmF1501DU/2V0L0IIByQYIi0uBjAy65sQQjSOBEOkwVAAZ2V9E0KIZEgwRGjGKRQlRDGQYIgQVM+0eAjA4xneixDCCQmGCMFq/Po7AIdnfC9CCCckGCIE8wL4AMD9Wd+IEMIPCYYIwacAzgPwfNY3IoQIVysvhAevAbgv65sQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgiB//D/AISyZRaDsi+aAAAAAElFTkSuQmCC">
-      </div>
-    </details>
   </div>
 </section>
-
 <section id="fsm" aria-labelledby="fsm-title">
   <div class="wrap">
     <div class="sec-head">
@@ -577,244 +943,37 @@ footer .wrap { display: grid; gap: 14px; }
     </div>
   </div>
 </section>
-
-<!-- 02 WALKTHROUGH -->
-<section id="overview" aria-labelledby="ov-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-num">Overview</span>
-      <h2 id="ov-title">A 48-second guided walkthrough</h2>
-      <p>Four chapters, drawn live in the browser. No video file and no network request; captions are always on unless you turn them off.</p>
-    </div>
-    <div class="card player" id="player">
-      <div class="player-stage">
-        <span class="player-badge">INTERACTIVE PRODUCT WALKTHROUGH · SIMULATED</span>
-        <svg id="wt" viewBox="0 0 960 540" role="img" aria-label="Walkthrough animation"></svg>
-        <div class="caption" id="wtCaption" aria-live="polite"></div>
-      </div>
-      <div class="controls">
-        <button class="iconbtn" id="wtPlay" aria-label="Play walkthrough">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path id="wtPlayIcon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
-        </button>
-        <div class="timeline">
-          <input type="range" id="wtSeek" min="0" max="48" step="0.1" value="0" aria-label="Walkthrough position">
-          <div class="ticks" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
-        </div>
-        <span class="tcode" id="wtTime">0:00 / 0:48</span>
-        <button class="iconbtn" id="wtCC" aria-pressed="true" aria-label="Captions">
-          <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 5.2a2 2 0 1 0 0 3.6M13 5.2a2 2 0 1 0 0 3.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-        </button>
-        <button class="iconbtn" id="wtFull" aria-label="Fullscreen">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-        </button>
-      </div>
-      <nav class="chapters" aria-label="Chapters" id="wtChapters">
-        <button data-ch="0"><span class="n">Chapter 01</span><span class="t">The hardware</span></button>
-        <button data-ch="1"><span class="n">Chapter 02</span><span class="t">Signal acquisition</span></button>
-        <button data-ch="2"><span class="n">Chapter 03</span><span class="t">Detection logic</span></button>
-        <button data-ch="3"><span class="n">Chapter 04</span><span class="t">Companion phone</span></button>
-      </nav>
-    </div>
   </div>
-</section>
+</div>
 
-<!-- 03 HARDWARE -->
-<section id="hardware" aria-labelledby="hw-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-num">Hardware</span>
-      <h2 id="hw-title">What would be inside the pod</h2>
-      <p>A proposed architecture, not a built circuit. Select any part to see what it does and where it stands. Every connection is dashed because none has been physically tested.</p>
+<div class="hw-view" id="hwView" role="dialog" aria-modal="true" aria-labelledby="hwTitle" hidden>
+  <div class="hw-top">
+    <div class="hw-id"><span class="eyebrow" id="hwTitle">LYRA HARDWARE EXPLORER</span><span class="hw-mode" id="v3dModeName">On body</span><span class="chip warn">SIMULATED MODEL</span></div>
+    <div class="hw-tools" role="toolbar" aria-label="View">
+      <div class="seg" role="group" aria-label="Mode"><button type="button" id="v3dModeOnbody" aria-pressed="true">On body</button><button type="button" id="v3dModeExploded" aria-pressed="false">Exploded</button></div>
+      <button type="button" class="tog" id="v3dXray" aria-pressed="false">X-ray</button>
+      <button type="button" class="tog" id="v3dLabelsBtn" aria-pressed="true">Labels</button>
+      <button type="button" class="tog" id="v3dWires" aria-pressed="true"><span class="lg">Connections</span><span class="sm">Wires</span></button>
     </div>
-    <div class="hw-grid">
-      <div class="card hw-map">
-        <svg id="hwSvg" viewBox="0 0 720 470" role="group" aria-label="Proposed LYRA pod architecture"></svg>
-        <div class="hw-legend">
-          <span><svg width="34" height="6" aria-hidden="true"><path d="M0 3h34" stroke="#A9A49A" stroke-width="1.6" stroke-dasharray="5 4"/></svg>Proposed signal or data path</span>
-          <span><svg width="34" height="6" aria-hidden="true"><path d="M0 3h34" stroke="#C0702A" stroke-width="1.6" stroke-dasharray="5 4"/></svg>Proposed power path</span>
-          <span><svg width="34" height="6" aria-hidden="true"><path d="M0 3h34" stroke="#2E7D55" stroke-width="1.6"/></svg>Physically tested (none yet)</span>
-        </div>
-      </div>
-      <div>
-        <div class="card pad hw-info" id="hwInfo" aria-live="polite"></div>
-      </div>
-    </div>
+    <button type="button" class="btn close-btn" data-close aria-label="Close hardware explorer">Close</button>
   </div>
-</section>
-
-<!-- 04 SIGNALS -->
-<section id="signals" aria-labelledby="sig-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-num">Signals</span>
-      <h2 id="sig-title">Two streams, one clock, 4-second windows</h2>
-      <p>One window from the synthetic convulsive-like scenario, frozen so you can count samples. Each dot is one sample.</p>
-    </div>
-    <div class="lanes2">
-      <div class="card pad lane-card">
-        <h3>sEMG envelope</h3>
-        <p class="muted small">MyoWare 2.0 ENV output. Here generated by the simulator, not acquired.</p>
-        <canvas id="laneEnv" role="img" aria-label="200 simulated envelope samples in one 4-second window"></canvas>
-        <div class="meta"><span><b>50 Hz</b> simulated rate</span><span><b id="envCount">200</b> samples per window</span><span><b>4 s</b> window</span></div>
-      </div>
-      <div class="card pad lane-card">
-        <h3>IMU</h3>
-        <p class="muted small">Bosch BMI270, accelerometer and gyroscope. Here generated, not acquired.</p>
-        <canvas id="laneImu" role="img" aria-label="100 simulated IMU samples in one 4-second window"></canvas>
-        <div class="meta"><span><b>25 Hz</b> simulated output rate</span><span><b id="imuCount">100</b> samples per window</span><span>±8 g, ±1000 dps</span></div>
-      </div>
-    </div>
-
-    <ol class="pipeline">
-      <li><b>Signal acquisition</b>ENV on the ADC, IMU over I²C, both stamped on one MCU clock.</li>
-      <li><b>Filtering and preparation</b>Units in mV, g and deg/s. Rail and saturation checks.</li>
-      <li><b>Window segmentation</b>4 s windows every 2 s: 200 ENV and 100 IMU samples.</li>
-      <li><b>Feature extraction</b>22 features: 9 envelope, 9 IMU, 4 cross-modal.</li>
-      <li><b>Multimodal evaluation</b>Random forest score per window, with quality gating.</li>
-      <li><b>State machine update</b>Three positive windows in a row before a possible event.</li>
-    </ol>
-
-    <details class="card inspect">
-      <summary>How the training envelope was made, and what is gated</summary>
-      <div class="inspect-body">
-        <div>
-          <h3 style="margin-bottom:8px">SIMULATED_ENV_FROM_RAW</h3>
-          <p class="small muted" style="margin-bottom:10px">The training data (SeizeIT2) has raw deltoid EMG at 256 Hz, not a MyoWare envelope. The project converts it with a causal chain:</p>
-          <table>
-            <tbody>
-              <tr><td>1</td><td>First-order high-pass filter at 20.8 Hz</td></tr>
-              <tr><td>2</td><td>Absolute-value (full-wave) rectification</td></tr>
-              <tr><td>3</td><td>First-order low-pass filter at 3.6 Hz</td></tr>
-              <tr><td>4</td><td>Anti-aliased resampling to 50 Hz, tagged <span class="code">SIMULATED_ENV_FROM_RAW</span></td></tr>
-            </tbody>
-          </table>
-          <h3 style="margin:18px 0 8px">IMU scale and rail rules (Stage 3.5, D19)</h3>
-          <table>
-            <tbody>
-              <tr><td>Scale</td><td>Per recording, stored values × D with <span class="code">D ∈ {6, 2}</span>; both sensors clip at 8/D g</td></tr>
-              <tr><td>Rail</td><td>Samples at the stored rail <span class="code">±32.767</span> mark a corrupt axis; recordings with a corrupt Z axis, stuck axes or unstable signals are rejected</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div>
-          <h3 style="margin-bottom:8px">Feature availability</h3>
-          <div class="table-scroll">
-          <table>
-            <thead><tr><th>Feature</th><th>Status</th></tr></thead>
-            <tbody>
-              <tr><td>1.5–5.0 Hz clonic modulation</td><td>Enabled for experimental evaluation</td></tr>
-              <tr><td>20–128 Hz raw spectral features</td><td>Disabled on ENV-only input (RAW only; 256 Hz data cannot go above 128 Hz)</td></tr>
-              <tr><td>NaN or invalid feature values</td><td>Suppressed, never converted to zero</td></tr>
-              <tr><td>IMU rail violations</td><td>Gated by the D19 rules; the window or recording is excluded</td></tr>
-            </tbody>
-          </table>
-          </div>
-          <p class="small" style="margin-top:12px">Why not zero? A zero is a measurement: "no muscle activity" or "no motion". Writing zero for a missing value would teach the model, and the state machine, that a broken electrode looks like a calm arm. Missing stays missing, and the window carries no evidence.</p>
-        </div>
-      </div>
-    </details>
-
-    <div class="versus">
-      <div class="sim"><h4>Simulated (this page and the training data)</h4>Envelope computed in software from raw EMG, or generated from formulas here. Units are derived from µV, not volts at an ADC pin.</div>
-      <div class="phys"><h4>Physical (not yet measured)</h4>MyoWare's analog envelope circuit, read by the ESP32-S3 ADC in mV, with its own gain, electrode contact and noise. How it relates to the simulated envelope is the first question the pod study must answer.</div>
-    </div>
+  <div class="hw-stage" id="v3d">
+    <div class="v3d-status" id="v3dStatus">Loading the 3D viewer…</div>
+    <svg class="v3d-leaders" id="v3dLeaders" aria-hidden="true"></svg>
+    <div class="v3d-labels" id="v3dLabels"></div>
+    <div class="v3d-tip" id="v3dTip" hidden></div>
   </div>
-</section>
-
-<!-- 08 LIFECYCLE -->
-<section id="lifecycle" aria-labelledby="life-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-num">Lifecycle</span>
-      <h2 id="life-title">Before, during, after</h2>
-      <p>The proposed workflow end to end. The output is an experimental research log, not an ILAE clinical diagnosis or an automated clinical report.</p>
-    </div>
-    <div class="life">
-      <div class="card pad"><div class="n">01</div><h3>Before</h3><ul><li>Continuous acquisition in the proposed architecture</li><li>Signal quality gate per window: valid, degraded, invalid, missing, unsynchronized</li><li>Experimental feature evaluation every 2 s</li><li>Positive windows accumulate toward confirmation</li></ul></div>
-      <div class="card pad"><div class="n">02</div><h3>During</h3><ul><li>Possible event after three consecutive positive windows</li><li>Pod sends an event over BLE; the phone shows the alert</li><li>Cancel countdown, 7 to 10 s</li><li>Cancel on the pod or the phone, or a simulated caregiver notification</li></ul></div>
-      <div class="card pad"><div class="n">03</div><h3>After</h3><ul><li>Experimental event log with outcome</li><li>Window summaries: score, quality, sample counts</li><li>State machine transition history</li><li>Cancellation history and source</li><li>Observations a caregiver can add in the app</li></ul></div>
-    </div>
+  <aside class="hw-panel" id="v3dPanel" aria-label="Component details">
+    <button type="button" class="sheet-handle" id="v3dSheet" aria-expanded="false" aria-controls="v3dInfo"><span class="grip" aria-hidden="true"></span><span class="t">Components</span></button>
+    <div class="hw-panel-body" id="v3dInfo"></div>
+  </aside>
+  <div class="hw-bottom">
+    <label class="sep-slider"><span>Separation</span><input type="range" id="v3dExplodeVal" min="0" max="1" step="0.001" value="0"></label>
+    <div class="v3d-filters" id="v3dFilters" role="group" aria-label="Highlight a group"></div>
+    <button type="button" class="btn" id="v3dReset">Reset view</button>
+    <p class="v3d-hint"><span class="lg">Drag to orbit, scroll to zoom. Click a part to inspect, double-click to focus. When exploded, drag a part to pull it out.</span><span class="sm">Drag to orbit, pinch to zoom, tap a part.</span></p>
   </div>
-</section>
-
-<!-- 09 EVIDENCE -->
-<section id="evidence" aria-labelledby="ev-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-num">Evidence</span>
-      <h2 id="ev-title">What the data shows, and where it stops</h2>
-      <p>Results from the project's own evaluation on the public SeizeIT2 hospital dataset (OpenNeuro ds005873). Experimental reference results, not independently validated clinical performance.</p>
-    </div>
-    <div class="ev-grid">
-      <div class="card">
-        <div class="facts">
-          <div><b>2,806</b><span>recordings processed</span></div>
-          <div><b>11,626.2 h</b><span>total recorded duration</span></div>
-          <div><b>125</b><span>participants</span></div>
-          <div><b>55</b><span>annotated FBTCS events</span></div>
-          <div><b>0</b><span>GTCS events</span></div>
-          <div><b>33 / 22</b><span>FBTCS in Train/CV / held-out</span></div>
-        </div>
-        <div class="pad">
-          <h3>Subject-separated evaluation</h3>
-          <div class="split-bar" aria-label="125 participants: 96 for development, 29 held out">
-            <div style="flex:96;background:var(--violet-soft);color:var(--violet-ink)">96 Train/CV · 5 participant-grouped folds</div>
-            <div style="flex:29;background:#E6EFF7;color:var(--info)">29 held-out</div>
-          </div>
-          <p class="small" style="margin-top:12px">No participant appears on both sides of a split, so a model is never scored on a person it has already seen. The held-out group was evaluated once and is never reused. 30 of the 33 Train/CV and 21 of the 22 held-out events have usable windows; with so few events, one detection more or less moves sensitivity by 3 to 5 points.</p>
-          <div class="table-scroll" style="margin-top:14px">
-          <table>
-            <thead><tr><th></th><th>Cross-validation</th><th>Held-out (once)</th></tr></thead>
-            <tbody>
-              <tr><td>Events detected</td><td>27 of 30</td><td>17 of 21</td></tr>
-              <tr><td>False alarms</td><td>133 in 8,451 h (0.38 per 24 h)</td><td>78 in 2,737 h (0.68 per 24 h)</td></tr>
-              <tr><td>Median delay from onset</td><td>54 s</td><td>67 s</td></tr>
-              <tr><td>Alerts that were FBTCS</td><td>16%</td><td>17.5%</td></tr>
-            </tbody>
-          </table>
-          </div>
-          <p class="small muted" style="margin-top:8px">Configuration: multimodal random forest with envelope-only fallback, entry threshold 0.97. All in-hospital data.</p>
-        </div>
-      </div>
-      <div class="card pad chart">
-        <h3>The threshold trade-off (cross-validation)</h3>
-        <p class="small muted" style="margin:4px 0 12px">False alarms per 24 h by entry threshold, log scale. Labels show events detected out of 30.</p>
-        <svg id="farChart" viewBox="0 0 520 330" role="img" aria-label="False alarm rate falls from about 48 to 57 per day at threshold 0.65 to under 0.4 at 0.97"></svg>
-        <p class="small" style="margin-top:10px">Lower entry thresholds accept weaker windows, so ordinary movement completes three-window runs more often. Multimodal only: about 48 per 24 h at 0.65 and 0.49 at 0.95.</p>
-      </div>
-    </div>
-    <div class="card pad" style="margin-top:20px">
-      <h3 style="margin-bottom:12px">Known limitations</h3>
-      <ol class="limits">
-        <li>The dataset has 55 FBTCS events and 0 GTCS events. Results say nothing about generalized-onset seizures.</li>
-        <li>SeizeIT2's IMU sits in a module on the left chest (tagged chest/upper back), not on the upper arm.</li>
-        <li>Chest placement cannot be assumed equivalent to upper-arm placement; motion features may shift.</li>
-        <li><span class="code">SIMULATED_ENV_FROM_RAW</span> is not physical MyoWare ENV acquisition; amplitude features need a per-device calibration that does not exist yet.</li>
-        <li>Everyday activities such as brushing teeth, clapping or shivering can resemble parts of a convulsive-like signal. Real-world false alarms are unmeasured.</li>
-        <li>Sensor calibration, electrode placement, synchronization, battery life and free-living false-alarm testing all remain to be done.</li>
-      </ol>
-    </div>
-  </div>
-</section>
-
-<!-- 10 QA -->
-<section id="qa" aria-labelledby="qa-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-num">Grill me</span>
-      <h2 id="qa-title">Hard questions, straight answers</h2>
-    </div>
-    <div class="qa" id="qaList"></div>
-  </div>
-</section>
-</main>
-
-<footer>
-  <div class="wrap">
-    <p><b>LYRA research prototype.</b> All sensor signals, hardware behavior, detection events, and alerts shown in this demonstration are simulated. Physical hardware integration and clinical validation have not yet been completed.</p>
-    <p>No data leaves this page. No SMS or call is made by any control. The only network requests are Three.js and GSAP, fetched from jsDelivr when you open the 3D model.</p>
-  </div>
-</footer>
+</div>
 
 <script>
 'use strict';
@@ -1382,13 +1541,94 @@ $$('[data-pair]').forEach(b => b.addEventListener('click', () => {
 }));
 
 /* ---------- Main loop: one clock for signals, windows, FSM and countdown ---------- */
-let lastFrame = performance.now(), lastTele = 0;
+let lastFrame = performance.now(), lastTele = 0, labOpen = false;
 function frame(now) {
   const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
-  if (playing) sim.step(dt);
-  drawScope(); renderCountdown();
-  if (now - lastTele > 100) { $('#tTime').textContent = fmtT(sim.t); lastTele = now; }
+  if (labOpen) { // the simulation clock only runs while the lab is open, so closing it keeps its state
+    if (playing) sim.step(dt);
+    drawScope(); renderCountdown();
+    if (now - lastTele > 100) { $('#tTime').textContent = fmtT(sim.t); lastTele = now; }
+  }
   requestAnimationFrame(frame);
+}
+
+/* ====================================================================
+   Fullscreen views: simulation lab and hardware explorer.
+   Open from any [data-open] control; Close, Escape or the browser's Back
+   returns to the same scroll position and focus.
+   ==================================================================== */
+const VIEWS = { lab: { el: $('#labView'), hash: '#simulation' }, hardware: { el: $('#hwView'), hash: '#hardware-3d' } };
+let openName = null, returnFocus = null, pushed = false, scrollY0 = 0;
+function openView(name, push = true) {
+  if (openName === name || !VIEWS[name]) return;
+  if (openName) closeView({ silent: true });
+  returnFocus = document.activeElement; scrollY0 = window.scrollY;
+  const v = VIEWS[name]; v.el.hidden = false; document.documentElement.classList.add('modal-open'); openName = name;
+  if (push) { history.pushState({ view: name }, '', v.hash); pushed = true; } else pushed = false;
+  const closeBtn = v.el.querySelector('[data-close]'); if (closeBtn) closeBtn.focus({ preventScroll: true });
+  document.dispatchEvent(new CustomEvent('lyra:view', { detail: { name, open: true } }));
+}
+function closeView({ silent = false, fromPop = false } = {}) {
+  if (!openName) return;
+  const name = openName, v = VIEWS[name];
+  v.el.hidden = true; openName = null; document.documentElement.classList.remove('modal-open');
+  if (!fromPop) { if (pushed) { pushed = false; history.back(); } else if (location.hash === v.hash) history.replaceState(null, '', location.pathname + location.search); }
+  window.scrollTo(0, scrollY0);
+  if (!silent && returnFocus && returnFocus.focus) returnFocus.focus({ preventScroll: true });
+  document.dispatchEvent(new CustomEvent('lyra:view', { detail: { name, open: false } }));
+}
+addEventListener('popstate', e => {
+  const want = e.state && e.state.view;
+  if (openName && want !== openName) { pushed = false; closeView({ fromPop: true }); }
+  if (want && !openName) openView(want, false);
+});
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); openView(o.dataset.open); return; }
+  if (e.target.closest('[data-close]')) closeView();
+});
+document.addEventListener('keydown', e => {
+  if (!openName) return;
+  if (e.key === 'Escape') { closeView(); return; }
+  if (e.key !== 'Tab') return; // keep focus inside the open view
+  const f = [...VIEWS[openName].el.querySelectorAll('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null || el === document.activeElement);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+document.addEventListener('lyra:view', e => {
+  if (e.detail.name !== 'lab') return;
+  labOpen = e.detail.open; lastFrame = performance.now();
+  if (labOpen) { renderTelemetry(); renderFsm(); renderEventLog(); renderPhoneStatus(); }
+});
+
+/* ---------- Homepage preview: its own synthetic run through the same engine ---------- */
+function initDemoPreview() {
+  const c = $('#demoScope'); if (!c) return;
+  const pv = new Simulation(); pv.setScenario('FBTCS');
+  const stateEl = $('#demoState'), scoreEl = $('#demoScore'), cdEl = $('#demoCd');
+  let last = 0, raf = 0, visible = false;
+  function draw() {
+    const { ctx, w, h } = fitCanvas(c); ctx.clearRect(0, 0, w, h);
+    const t1 = Math.max(pv.t, 6), t0 = t1 - 6;
+    ctx.strokeStyle = COLORS.hair; ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(0, Math.round(h * i / 4) + 0.5); ctx.lineTo(w, Math.round(h * i / 4) + 0.5); ctx.stroke(); }
+    drawLane(ctx, 0, 22, w, h * 0.46 - 22, t0, t1, pv.sig.env, s => s.v, 0, 2.2, COLORS.env);
+    drawLane(ctx, 0, h * 0.56 + 18, w, h * 0.44 - 22, t0, t1, pv.sig.imu, s => Math.hypot(s.v[0], s.v[1], s.v[2]), 0.2, 2.4, COLORS.x);
+    ctx.fillStyle = COLORS.muted; ctx.font = '500 11px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('sEMG envelope, 50 Hz', 4, 13); ctx.fillText('Arm acceleration |a|, 25 Hz', 4, h * 0.56 + 10);
+    const wv = pv.windows[pv.windows.length - 1];
+    stateEl.textContent = pv.fsm.state; stateEl.className = `demo-state state-${pv.fsm.state}`;
+    scoreEl.textContent = wv && wv.score !== null ? wv.score.toFixed(2) : '–';
+    cdEl.textContent = pv.cd.active ? `Cancel countdown ${Math.ceil(pv.cd.remaining(pv.t))} s` : pv.log.events.length ? 'Caregiver notification simulated' : 'No alert';
+  }
+  function tick(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    pv.step(dt); if (pv.t > 75) { pv.reset(); pv.setScenario('FBTCS'); }
+    draw(); raf = visible ? requestAnimationFrame(tick) : 0;
+  }
+  if (reduceMotion) { for (let i = 0; i < 560; i++) pv.step(0.05); draw(); addEventListener('resize', draw); return; } // one still frame mid-event
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }).observe(c);
 }
 
 /* ====================================================================
@@ -1651,32 +1891,40 @@ function boot() {
   $('#wtFull').addEventListener('click', () => { const p = $('#player'); if (document.fullscreenElement) document.exitFullscreen(); else if (p.requestFullscreen) p.requestFullscreen().catch(() => {}); });
   $$('#wtChapters button').forEach(b => b.addEventListener('click', () => wtSeek(Number(b.dataset.ch) * CH_LEN + 0.01)));
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawStaticLanes, 120); });
+  $('#sigDetails').addEventListener('toggle', () => { if ($('#sigDetails').open) drawStaticLanes(); }); // canvases have no size while closed
+  initDemoPreview();
+  for (const [name, v] of Object.entries(VIEWS)) if (location.hash === v.hash) { history.replaceState({ view: name }, '', v.hash); openView(name, false); }
   requestAnimationFrame(t => { lastFrame = t; requestAnimationFrame(frame); });
 }
 boot();
 </script>
 <script type="module">
 /* ====================================================================
-   LYRA pod, 3D exploded view on a simulated upper arm.
+   LYRA hardware explorer: the proposed pod on a simulated upper arm,
+   with an exploded view. Fullscreen view #hwView.
    Dimensions: LYRA Hardware & 3D Printing Specification ("Spec"), vendor
    product pages ("Vendor"), or marked "Estimate". Units: mm.
-   Axes: x = arm axis and pod length (74), z = pod width (48), y = away from skin.
-   Three.js 0.170 and GSAP 3.12 load from jsDelivr when the panel first opens.
+   Pod frame: x = arm axis (shoulder +x), y = out of the skin, z = around the
+   arm (+z posterior). The camera's up is +x, so the arm hangs vertically.
+   Three.js 0.170 and GSAP 3.12 load from jsDelivr on first open.
    ==================================================================== */
-const panel = document.getElementById('model3d');
+const view = document.getElementById('hwView');
 const host = document.getElementById('v3d');
 const statusEl = document.getElementById('v3dStatus');
 let started = false, viewer = null;
-panel.addEventListener('toggle', () => {
-  if (panel.open && !started) {
+function onView(open) {
+  if (open && !started) {
     started = true;
     start().then(v => { viewer = v; }).catch(err => {
+      console.error(err);
       statusEl.hidden = false;
       statusEl.textContent = `The 3D viewer could not load (${err.message}). It needs an internet connection to fetch Three.js and GSAP.`;
     });
   }
   if (viewer) viewer.refreshRunning();
-});
+}
+document.addEventListener('lyra:view', e => { if (e.detail.name === 'hardware') onView(e.detail.open); });
+if (!view.hidden) onView(true); // deep link opened before this module ran
 
 async function start() {
   const THREE = await import('three');
@@ -1685,6 +1933,9 @@ async function start() {
   const { gsap } = await import('https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = id => document.getElementById(id);
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const UP = V(0, 1, 0), DOWN = V(0, -1, 0), OUTX = V(1, 0, 0), INX = V(-1, 0, 0), OUTZ = V(0, 0, 1);
+  const smoothstep = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 
   /* ---------- Spec values ---------- */
   const SPEC = {
@@ -1693,61 +1944,54 @@ async function start() {
     snapHole: 10.5, pcbPocket: 0.8, snapProud: 0.4, electrode: 24, bay: [37.0, 30.0, 6.2],
   };
   // Not in the spec: estimates, flagged in the inspector and the fit check.
-  const EST = { pcb: 1.6, myoStud: 3.0, qwiic: 2.9, chassis: 1.2, boss: 1.0, gap: 0.3, wroom: [18.0, 25.5, 3.1], usbc: [8.9, 7.4, 3.2], armR: 50, skin: -2.2 };
+  const EST = { pcb: 1.6, myoStud: 3.0, qwiic: 2.9, chassis: 1.2, boss: 1.0, gap: 0.3, wroom: [18.0, 25.5, 3.1], usbc: [8.9, 7.4, 3.2], skin: -2.2 };
   const FLOOR = SPEC.floor, CAV_TOP = SPEC.floor + SPEC.cavity[2];
 
   /* ---------- Renderer, scene, camera ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0; // keeps skin and plastics close to their base colours
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setClearColor(0x000000, 0);
   host.prepend(renderer.domElement);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 1, 4000);
+  const camera = new THREE.PerspectiveCamera(28, 1, 2, 5000);
+  camera.up.set(1, 0, 0); // must precede OrbitControls: orbit around the arm axis, shoulder at the top
   const controls = new OrbitControls(camera, renderer.domElement);
-  Object.assign(controls, { enableDamping: true, dampingFactor: 0.09, minDistance: 45, maxDistance: 700, minPolarAngle: 0.12, maxPolarAngle: 1.62, screenSpacePanning: true, zoomToCursor: false });
-  const POSES = {
-    onbody: { pos: new THREE.Vector3(105, 115, 205), target: new THREE.Vector3(0, -6, 0) },
-    exploded: { pos: new THREE.Vector3(243, 236, 374), target: new THREE.Vector3(0, 88, 0) },
-  };
-  camera.position.copy(POSES.onbody.pos); controls.target.copy(POSES.onbody.target);
-  const PAN_BOX = new THREE.Box3(new THREE.Vector3(-160, -70, -120), new THREE.Vector3(160, 200, 120));
-  controls.addEventListener('change', () => { controls.target.clamp(PAN_BOX.min, PAN_BOX.max); dirtyLabels = true; });
+  Object.assign(controls, { enableDamping: true, dampingFactor: 0.09, minDistance: 70, maxDistance: 900, minPolarAngle: 0.95, maxPolarAngle: 2.2, screenSpacePanning: true, rotateSpeed: 0.8 }); // stay near side-on so the arm's cut ends stay out of view
+  let userMoved = false, dirtyLabels = true, dirtyWires = true;
+  controls.addEventListener('start', () => { userMoved = true; });
+  controls.addEventListener('change', () => { dirtyLabels = true; });
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d3e6, 1.05));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.4);
-  sun.position.set(90, 220, 140); sun.castShadow = true;
-  Object.assign(sun.shadow.camera, { left: -200, right: 200, top: 220, bottom: -160, near: 20, far: 700 });
-  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.8;
-  scene.add(sun);
-  const rim = new THREE.DirectionalLight(0xEEE8FF, 0.9); rim.position.set(-160, 80, -120); scene.add(rim);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.ShadowMaterial({ opacity: 0.12 }));
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -EST.armR - 70; ground.receiveShadow = true; scene.add(ground);
+  const hemi = new THREE.HemisphereLight(0xfffdfb, 0xe2d6cf, 0.9); hemi.position.set(1, 0.35, -0.25); scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xfffaf5, 2.7);
+  key.position.set(260, 230, -250); key.castShadow = true;
+  Object.assign(key.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 20, far: 1000 });
+  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.00025; key.shadow.normalBias = 0.7;
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xFFF4EE, 0.85); fill.position.set(-60, 120, -300); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.85); rim.position.set(140, 60, 330); scene.add(rim);
 
-  /* ---------- Materials and textures ---------- */
+  /* ---------- Materials, textures, geometry helpers ---------- */
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...o });
   const metal = (color, r = 0.32) => std(color, { metalness: 1, roughness: r });
-  function canvasTex(w, h, draw) {
+  function canvasTex(w, h, draw, srgb = true) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     draw(c.getContext('2d'), w, h);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; return t;
   }
-  /** PCB top: solder mask, edge outline, plated holes (headers removed per Spec) or pads, silkscreen. */
   function pcbTex(color, lines, wMM, dMM, { pads = 'long' } = {}) {
     const s = 16, W = Math.round(wMM * s), H = Math.round(dMM * s);
     return canvasTex(W, H, (g) => {
       g.fillStyle = color; g.fillRect(0, 0, W, H);
       g.strokeStyle = 'rgba(255,255,255,0.32)'; g.lineWidth = 3; g.strokeRect(10, 10, W - 20, H - 20);
       const hole = (x, y) => { g.fillStyle = '#C9A44C'; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill(); g.fillStyle = '#0d0d0f'; g.beginPath(); g.arc(x, y, 6.5, 0, 7); g.fill(); };
-      if (pads === 'long') for (let x = 2.54 * s; x < W - 2 * s; x += 2.54 * s) { hole(x, 22); hole(x, H - 22); }
+      if (pads === 'long') for (let x = 2.54 * s; x < W - 2 * s; x += 2.54 * s) { hole(x, 22); hole(x, H - 22); } // headers removed: plated holes
       if (pads === 'short') for (let y = 2.54 * s; y < H - 2 * s; y += 2.54 * s) hole(W - 22, y);
       g.fillStyle = '#F2F2F2'; g.textBaseline = 'middle';
       lines.forEach(([txt, size, x, y, align = 'left']) => { g.font = `600 ${size * s}px -apple-system, Helvetica, Arial, sans-serif`; g.textAlign = align; g.fillText(txt, x * s, y * s); });
     });
   }
-  const logoTex = new THREE.TextureLoader().load($('lyraMark').src); logoTex.colorSpace = THREE.SRGBColorSpace;
-
-  /* ---------- Geometry helpers ---------- */
   function rrShape(w, d, r) {
     const s = new THREE.Shape(), x = -w / 2, y = -d / 2; r = Math.min(r, w / 2, d / 2);
     s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -1756,8 +2000,7 @@ async function start() {
     s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
   }
   const circlePath = (cx, cy, r) => { const p = new THREE.Path(); p.absarc(cx, cy, r, 0, Math.PI * 2, true); return p; };
-  /** Extrude a plan shape (x, -z) upward by h; bottom at y = 0. */
-  function slab(shape, h, bevel) { const g = new THREE.ExtrudeGeometry(shape, { depth: h, curveSegments: 24, bevelEnabled: !!bevel, ...(bevel || {}) }); g.rotateX(-Math.PI / 2); return g; }
+  function slab(shape, h, bevel) { const g = new THREE.ExtrudeGeometry(shape, { depth: h, curveSegments: 28, bevelEnabled: !!bevel, ...(bevel || {}) }); g.rotateX(-Math.PI / 2); return g; }
   const mesh = (geo, mat, cast = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; return m; };
   const box = (w, h, d, mat, r = 0) => { r = Math.min(r, Math.min(w, h, d) / 2 - 0.01); return mesh(r > 0.02 ? new RoundedBoxGeometry(w, h, d, 3, r) : new THREE.BoxGeometry(w, h, d), mat); };
   const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
@@ -1775,18 +2018,69 @@ async function start() {
     return g;
   }
 
-  /* ---------- Simulated upper arm (assumed 50 mm radius, ~31 cm circumference) ---------- */
-  const ARM_PROFILE = [[-185, 0], [-182, 22], [-172, 38], [-140, 41], [-90, 44.5], [-40, 48.2], [0, 50], [45, 52.4], [95, 53.2], [130, 50.5], [152, 44], [168, 32], [178, 16], [182, 0]];
-  const armR = x => { // radius along the arm axis, linear between profile points
-    for (let i = 1; i < ARM_PROFILE.length; i++) { const [x0, r0] = ARM_PROFILE[i - 1], [x1, r1] = ARM_PROFILE[i]; if (x <= x1) return r0 + (r1 - r0) * (x - x0) / (x1 - x0); }
-    return 0;
-  };
-  const ARM_Y = EST.skin - EST.armR; // arm axis height: skin top at y = -2.2 under the pod centre
-  const skinY = (x, z) => ARM_Y + Math.sqrt(Math.max(0, armR(x) ** 2 - z * z));
-  { const pts = new THREE.SplineCurve(ARM_PROFILE.map(([x, r]) => new THREE.Vector2(r, x))).getPoints(90);
-    const geo = new THREE.LatheGeometry(pts, 128); geo.rotateZ(-Math.PI / 2); geo.translate(0, ARM_Y, 0);
-    const skinMat = new THREE.MeshPhysicalMaterial({ color: 0xD2A285, roughness: 0.62, sheen: 0.35, sheenRoughness: 0.8, sheenColor: 0xF3D2C0, clearcoat: 0.05 });
-    const arm = mesh(geo, skinMat); arm.userData.isArm = true; scene.add(arm); }
+  /* ---------- Simulated upper arm (adult proportions, assumed) ----------
+     Elliptical cross-section: a = half-width across the arm (lateral axis, y), b = half-depth front to back (z).
+     Mid upper arm ~30 cm around, acromion (x = +90) to olecranon tip (x ~ -268) ~36 cm. */
+  const AK = [[-340, 34.5, 31.5], [-300, 38, 34], [-262, 35.5, 35], [-228, 37, 39], [-160, 41, 46], [-95, 44, 49], [-40, 46, 49.5], [0, 47, 50.5], [50, 48.5, 52.5], [90, 48, 54.5], [130, 48.5, 55], [178, 48.5, 55]]; // above the acromion the arm simply fades (no torso)
+  function axes(x) {
+    if (x <= AK[0][0]) return [AK[0][1], AK[0][2]];
+    for (let i = 1; i < AK.length; i++) { const [x0, a0, b0] = AK[i - 1], [x1, a1, b1] = AK[i];
+      if (x <= x1) { const t = (x - x0) / (x1 - x0), s = t * t * (3 - 2 * t); return [a0 + (a1 - a0) * s, b0 + (b1 - b0) * s]; } }
+    const l = AK.at(-1); return [l[1], l[2]];
+  }
+  const bump = (v, c, s) => Math.exp(-((v - c) ** 2) / (2 * s * s));
+  const angDist = (t, c) => { let d = Math.abs(t - c) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
+  function armRadius(x, th) { // th from +y (lateral) toward +z (posterior)
+    const [a, b] = axes(x), c = Math.cos(th), s = Math.sin(th);
+    let r = 1 / Math.sqrt((c / a) ** 2 + (s / b) ** 2);
+    r += 5.5 * bump(x, 32, 52) * smoothstep(-95, -35, x) * bump(angDist(th, 0), 0, 0.85);               // deltoid
+    r += 5.0 * bump(x, -140, 52) * bump(angDist(th, -Math.PI / 2), 0, 0.62);                             // biceps (front)
+    r += 3.5 * bump(x, -80, 72) * bump(angDist(th, Math.PI / 2), 0, 0.75);                               // triceps (back)
+    r += 3.0 * bump(x, -258, 11) * (bump(angDist(th, 0), 0, 0.35) + bump(angDist(th, Math.PI), 0, 0.35)); // epicondyles
+    r += 5.0 * bump(x, -268, 12) * bump(angDist(th, Math.PI / 2), 0, 0.45);                              // olecranon
+    return r;
+  }
+  const ARM_Y = EST.skin - armRadius(0, 0); // skin top at y = -2.2 under the pod centre (electrode stack)
+  /** Height of the lateral skin surface above the pod frame at (x, z). */
+  function skinY(x, z) {
+    let lo = -Math.PI / 2 + 1e-3, hi = Math.PI / 2 - 1e-3;
+    if (z <= armRadius(x, lo) * Math.sin(lo)) return ARM_Y; if (z >= armRadius(x, hi) * Math.sin(hi)) return ARM_Y;
+    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (armRadius(x, m) * Math.sin(m) < z) lo = m; else hi = m; }
+    const th = (lo + hi) / 2; return ARM_Y + armRadius(x, th) * Math.cos(th);
+  }
+  function skinNormal(x, z) { const e = 0.6, hx = (skinY(x + e, z) - skinY(x - e, z)) / (2 * e), hz = (skinY(x, z + e) - skinY(x, z - e)) / (2 * e); return V(-hx, 1, -hz).normalize(); }
+  function circumference(x) { let c = 0, prev = null; for (let i = 0; i <= 360; i++) { const th = (i / 360) * Math.PI * 2, r = armRadius(x, th), p = [r * Math.cos(th), r * Math.sin(th)]; if (prev) c += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; } return c; }
+  function skinNormalMap() { // tileable value noise -> fine pore normal map
+    let seed = 7; const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const N = 256, grid = g => { const v = Float32Array.from({ length: g * g }, rand); return (x, y) => { const gx = x / N * g, gy = y / N * g, i = Math.floor(gx), j = Math.floor(gy), fx = gx - i, fy = gy - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); const q = (ii, jj) => v[((jj % g + g) % g) * g + ((ii % g + g) % g)]; return (q(i, j) * (1 - sx) + q(i + 1, j) * sx) * (1 - sy) + (q(i, j + 1) * (1 - sx) + q(i + 1, j + 1) * sx) * sy; }; };
+    const o1 = grid(16), o2 = grid(64), o3 = grid(128), h = new Float32Array(N * N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) h[y * N + x] = 0.25 * o1(x, y) + 0.4 * o2(x, y) + 0.35 * o3(x, y);
+    return canvasTex(N, N, (g) => { const img = g.createImageData(N, N); const at2 = (x, y) => h[((y + N) % N) * N + ((x + N) % N)];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = (at2(x + 1, y) - at2(x - 1, y)) * 6, dy = (at2(x, y + 1) - at2(x, y - 1)) * 6, l = Math.hypot(dx, dy, 1), i = (y * N + x) * 4;
+        img.data[i] = (-dx / l * 0.5 + 0.5) * 255; img.data[i + 1] = (-dy / l * 0.5 + 0.5) * 255; img.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; img.data[i + 3] = 255; }
+      g.putImageData(img, 0, 0); }, false);
+  }
+  { const NU = 220, NVt = 128, x0 = AK[0][0], x1 = AK.at(-1)[0];
+    const pos = [], col = [], uv = [], idx = [];
+    for (let i = 0; i <= NU; i++) {
+      const x = x0 + (x1 - x0) * i / NU, fade = smoothstep(x0, x0 + 95, x) * (1 - smoothstep(x1 - 60, x1 - 5, x));
+      for (let j = 0; j <= NVt; j++) {
+        const th = -Math.PI + 2 * Math.PI * j / NVt, r = armRadius(x, th); // seam on the medial side, away from the camera
+        pos.push(x, ARM_Y + r * Math.cos(th), r * Math.sin(th));
+        const tone = 1 - 0.035 * Math.sin(x * 0.021 + th * 1.7) - 0.02 * Math.sin(x * 0.053 - th * 3.1);
+        col.push(tone, tone * 0.995, tone * 0.99, fade);
+        uv.push(j / NVt, i / NU);
+      }
+    }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NVt; j++) { const a = i * (NVt + 1) + j, b = a + NVt + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); } // counter-clockwise from outside: normals point out of the skin
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    const nmap = skinNormalMap(); nmap.wrapS = nmap.wrapT = THREE.RepeatWrapping; nmap.repeat.set(9, 16);
+    const skin = new THREE.MeshPhysicalMaterial({ color: 0xE9C1A8, roughness: 0.5, sheen: 0.35, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xFFE6D8), normalMap: nmap, normalScale: new THREE.Vector2(0.18, 0.18), vertexColors: true, transparent: true });
+    const arm = mesh(geo, skin); arm.userData.isArm = true; scene.add(arm);
+    var ARM_INFO = { circumference: circumference(-95), length: 90 - (-268) };
+  }
 
   /* ---------- Parts registry ---------- */
   const parts = [], byId = {};
@@ -1798,7 +2092,6 @@ async function start() {
     const p = { id, cat, group, home: home.clone(), explode: new THREE.Vector3(...explode), drag: new THREE.Vector3(), info, label };
     parts.push(p); byId[id] = p; return p;
   }
-  const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
   /* ---------- Layout (bottom-up, so the fit check uses real stack heights) ---------- */
   const myo = { w: 37.57, d: 35.90, x: -33 + 37.57 / 2 + 0.6, z: 0 };
@@ -1820,80 +2113,75 @@ async function start() {
   const STATUS = 'Proposed. Selected in the spec, not assembled or tested.';
 
   /* ---------- Electrode system ---------- */
-  { // adhesive carrier patch, conforming to the arm (alpha-masked plane, holes at the snaps)
-    const PW = 104, PD = 78, geo = new THREE.PlaneGeometry(PW, PD, 64, 48); geo.rotateX(-Math.PI / 2);
+  { const PW = 104, PD = 78, geo = new THREE.PlaneGeometry(PW, PD, 72, 54); geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) pos.setY(i, skinY(pos.getX(i), pos.getZ(i)) + 0.25 - EST.skin);
     geo.computeVertexNormals();
     const mask = canvasTex(832, 624, (g, W, H) => {
       g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff';
-      const r = 30 * W / PW; g.beginPath(); g.roundRect(4, 4, W - 8, H - 8, r); g.fill();
+      g.beginPath(); g.roundRect(4, 4, W - 8, H - 8, 30 * W / PW); g.fill();
       g.globalCompositeOperation = 'destination-out';
       snapsXZ.forEach(([x, z]) => { g.beginPath(); g.arc((x + PW / 2) / PW * W, (z + PD / 2) / PD * H, 12.5 * W / PW, 0, 7); g.fill(); });
-    });
-    mask.colorSpace = THREE.NoColorSpace;
-    const m = mesh(geo, std(0xEFE8DC, { roughness: 0.95, alphaMap: mask, alphaTest: 0.5, side: THREE.DoubleSide }));
-    const g = new THREE.Group(); g.add(m);
+    }, false);
+    const g = new THREE.Group(); g.add(mesh(geo, std(0xEFE8DC, { roughness: 0.95, alphaMap: mask, alphaTest: 0.5, side: THREE.DoubleSide })));
     const patchPart = addPart('patch', 'electrode', g, V(0, EST.skin, 0), [0, 0, 0], {
       name: 'Adhesive carrier patch', src: 'Estimate', role: 'Holds the pod and electrodes on the skin; the TPU side clips latch onto it.',
       spec: 'Hypoallergenic adhesive, custom die-cut (Spec). About 104 × 78 mm here (Estimate).', io: 'Mechanical only.', status: STATUS }, 'Adhesive patch');
-    patchPart.anchorOverride = V(40, skinY(40, 30) + 0.25 - EST.skin, 30); // a corner the camera can see
+    patchPart.anchorOverride = V(45, skinY(45, -31) + 0.25 - EST.skin, -31); // a corner facing the camera
   }
   snapsXZ.forEach(([x, z, n], i) => {
     const g = new THREE.Group();
     g.add(at(cyl(9.5, 9.5, 0.9, std(0x9FB7C2, { roughness: 0.18, transparent: true, opacity: 0.88 }), 48), 0, 0.45, 0));
     g.add(at(cyl(12, 12, 0.9, std(0xF4F4F2, { roughness: 0.9 }), 48), 0, 1.35, 0));
     g.add(at(cyl(1.9, 1.9, 2.2, metal(0xC9CCD1)), 0, 2.9, 0));
-    const tilt = Math.asin(Math.max(-1, Math.min(1, z / armR(x))));
-    g.rotation.x = tilt; // sit flush on the curved skin
-    const p = addPart(`electrode${i}`, 'electrode', g, V(x, skinY(x, z), z), [0, 0, 0], {
+    g.quaternion.setFromUnitVectors(UP, skinNormal(x, z)); // flush on the curved skin
+    addPart(`electrode${i}`, 'electrode', g, V(x, skinY(x, z), z), [0, 0, 0], {
       name: `Electrode ${n}`, src: 'Spec', role: `${n === 'REF' ? 'Reference' : n === 'MID' ? 'Mid-muscle' : 'End-of-muscle'} sEMG electrode on the deltoid.`,
       spec: 'Ø 24 mm Ag/AgCl hydrogel snap pad (Spec). Snap position under the board is an Estimate.',
       io: `Snaps directly onto the MyoWare 2.0 ${n} snap. No cable: MyoWare 2.0 electrodes attach to the board.`, status: STATUS }, i === 0 ? 'Electrodes ×3' : null);
-    p.snapName = n;
   });
 
   /* ---------- Enclosure ---------- */
+  const shellMat = () => new THREE.MeshPhysicalMaterial({ color: 0xFAF9FC, roughness: 0.42, clearcoat: 0.18, clearcoatRoughness: 0.5 });
   { const s = rrShape(SPEC.envelope[0], SPEC.envelope[1], 14);
     snapsXZ.forEach(([x, z]) => s.holes.push(circlePath(x, -z, SPEC.snapHole / 2)));
-    const g = new THREE.Group(); g.add(mesh(slab(s, SPEC.floor), std(0xF2EEF7, { roughness: 0.5 })));
+    const g = new THREE.Group(); g.add(mesh(slab(s, SPEC.floor), new THREE.MeshPhysicalMaterial({ color: 0xF1EDF6, roughness: 0.5, clearcoat: 0.1 })));
     g.add(at(mesh(slab(rrShape(myo.w + 0.4, myo.d + 0.4, 4), 0.02), std(0xE2DBEE)), myo.x, SPEC.floor - 0.01, myo.z));
     const lip = rrShape(SPEC.envelope[0] - 2 * SPEC.wall - 0.4, SPEC.envelope[1] - 2 * SPEC.wall - 0.4, 12); lip.holes.push(rrShape(SPEC.envelope[0] - 2 * SPEC.wall - 2.4, SPEC.envelope[1] - 2 * SPEC.wall - 2.4, 11));
-    g.add(at(mesh(slab(lip, 1.4), std(0xE9E3F2, { roughness: 0.5 })), 0, SPEC.floor, 0)); // locating lip, 0.20 mm radial fit to the shell
+    g.add(at(mesh(slab(lip, 1.4), std(0xE9E3F2, { roughness: 0.5 })), 0, SPEC.floor, 0));
     addPart('baseplate', 'enclosure', g, V(0, 0, 0), [0, 16, 0], {
       name: 'Skin-side baseplate', src: 'Spec', role: 'Skin-facing floor. MyoWare snaps pass through and sit 0.3–0.5 mm proud.',
-      spec: '74.0 × 48.0 mm, 1.8 mm floor, 3 × Ø 10.5 mm snap holes, 0.8 mm PCB pocket, 0.20 mm shell fit. Biocompatible SLA resin or virgin PETG. Flat floor.', io: 'Mechanical.', status: STATUS }, 'Baseplate');
+      spec: '74.0 × 48.0 mm, 1.8 mm floor, 3 × Ø 10.5 mm snap holes, 0.8 mm PCB pocket, 0.20 mm shell fit. Biocompatible SLA resin or virgin PETG. Flat underside.', io: 'Mechanical.', status: STATUS }, 'Baseplate');
   }
   { const g = new THREE.Group();
     g.add(mesh(slab(rrShape(SPEC.cavity[0] - 0.4, SPEC.cavity[1] - 0.4, 10), EST.chassis), std(0xE6E0F1, { roughness: 0.7 })));
     const t = 1.2, [bl, bw, bh] = SPEC.bay, wallM = std(0xD9D0EA, { roughness: 0.7 });
     [[0, (bw + t) / 2, bl + 2 * t, t], [0, -(bw + t) / 2, bl + 2 * t, t], [(bl + t) / 2, 0, t, bw], [-(bl + t) / 2, 0, t, bw]].forEach(([x, z, w, d]) => g.add(at(box(w, bh, d, wallM), bay.x + x, EST.chassis + bh / 2, bay.z + z)));
     g.add(at(box(bl - 0.2, 0.06, bw - 0.2, std(0xD98A2B, { roughness: 0.3, transparent: true, opacity: 0.85 })), bay.x, EST.chassis + 0.05, bay.z));
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { // M2 × 3 heat-set inserts in bosses under the BMI270 (Spec)
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
       g.add(at(cyl(2.6, 2.6, chassisY0 - FLOOR, std(0xE6E0F1, { roughness: 0.7 }), 20), bmi.x + sx * 10.2, -(chassisY0 - FLOOR) / 2, bmi.z + sz * 10.2));
       g.add(at(cyl(1.6, 1.6, 3.0, metal(0xC8A24A, 0.35), 16), bmi.x + sx * 10.2, -(chassisY0 - FLOOR) + 1.5, bmi.z + sz * 10.2)); });
     addPart('chassis', 'enclosure', g, V(0, chassisY0, 0), [0, 46, 0], {
       name: 'Internal chassis', src: 'Spec', role: 'Rigid frame: walls the LiPo off from solder joints, holds the BMI270 on brass inserts against vibration.',
       spec: `Battery bay 37.0 × 30.0 × 6.2 mm with Kapton liner, M2 × 3 heat-set inserts. PETG, 4 perimeters, 30% gyroid. Plate ${EST.chassis} mm (Estimate).`, io: 'Mechanical.', status: STATUS }, 'Chassis');
   }
-  { const g = new THREE.Group(), shellM = std(0xFBFAFD, { roughness: 0.38 }), recess = std(0x2b2733, { roughness: 0.6 });
+  { const g = new THREE.Group(), sm = shellMat(), recess = std(0x2b2733, { roughness: 0.6 });
     const wallH = SPEC.cavity[2];
     const ring = rrShape(SPEC.envelope[0], SPEC.envelope[1], 14); ring.holes.push(rrShape(SPEC.envelope[0] - 2 * SPEC.wall, SPEC.envelope[1] - 2 * SPEC.wall, 12));
-    g.add(mesh(slab(ring, wallH), shellM));
+    g.add(mesh(slab(ring, wallH), sm));
     const b = SPEC.fillet, capH = SPEC.top, bevelT = SPEC.envelope[2] - SPEC.floor - wallH - capH;
-    g.add(at(mesh(slab(rrShape(SPEC.envelope[0] - 2 * b, SPEC.envelope[1] - 2 * b, 14 - b), capH, { bevelThickness: bevelT, bevelSize: b, bevelSegments: 8 }), shellM), 0, wallH, 0));
+    g.add(at(mesh(slab(rrShape(SPEC.envelope[0] - 2 * b, SPEC.envelope[1] - 2 * b, 14 - b), capH, { bevelThickness: bevelT, bevelSize: b, bevelSegments: 10 }), sm), 0, wallH, 0));
     const topY = wallH + capH + bevelT;
-    const seamLine = mesh(slab((() => { const s = rrShape(SPEC.envelope[0] + 0.1, SPEC.envelope[1] + 0.1, 14.05); s.holes.push(rrShape(SPEC.envelope[0] - 0.3, SPEC.envelope[1] - 0.3, 13.8)); return s; })(), 0.35), std(0xC9C1D8, { roughness: 0.7 }), false);
-    seamLine.position.y = -0.05; g.add(seamLine); // shell-to-baseplate parting line
-    const logo = mesh(new THREE.PlaneGeometry(10.8, 14), new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, alphaTest: 0.1, depthWrite: false, roughness: 0.6 }), false);
-    logo.rotation.x = -Math.PI / 2; logo.position.set(-18, topY + 0.03, 0); g.add(logo);
-    const btnRing = mesh(new THREE.RingGeometry(SPEC.plunger / 2 + 0.05, SPEC.plunger / 2 + 0.6, 40), recess, false); btnRing.rotation.x = -Math.PI / 2; btnRing.position.set(4, topY + 0.02, 0); g.add(btnRing);
-    const ledRing = mesh(new THREE.RingGeometry(SPEC.ledPipe / 2, SPEC.ledPipe / 2 + 0.35, 24), recess, false); ledRing.rotation.x = -Math.PI / 2; ledRing.position.set(24, topY + 0.02, 0); g.add(ledRing);
+    const parting = rrShape(SPEC.envelope[0] + 0.12, SPEC.envelope[1] + 0.12, 14.06); parting.holes.push(rrShape(SPEC.envelope[0] - 0.3, SPEC.envelope[1] - 0.3, 13.8));
+    g.add(at(mesh(slab(parting, 0.3), std(0xCBC4D8, { roughness: 0.7 }), false), 0, -0.02, 0)); // shell-to-baseplate parting line
+    const ringAt = (r0, r1, x) => { const m = mesh(new THREE.RingGeometry(r0, r1, 48), recess, false); m.rotation.x = -Math.PI / 2; m.position.set(x, topY + 0.02, 0); return m; };
+    g.add(ringAt(SPEC.plunger / 2 + 0.05, SPEC.plunger / 2 + 0.55, 4));   // plunger bore
+    g.add(ringAt(SPEC.ledPipe / 2, SPEC.ledPipe / 2 + 0.3, 24));         // light-pipe bore
     g.add(at(box(1.2, SPEC.usbSlot[1], SPEC.usbSlot[0], recess, 1.2), -SPEC.envelope[0] / 2 + 0.5, bqY0 + 1.0 - FLOOR, bq.z));
-    [-1, 1].forEach(side => g.add(at(box(15, 3, 0.8, recess, 0.3), 0, 4, side * (SPEC.envelope[1] / 2 - 0.3)))); // latch pockets for the side clips
+    [-1, 1].forEach(side => g.add(at(box(15, 3, 0.8, recess, 0.3), 0, 4, side * (SPEC.envelope[1] / 2 - 0.3)))); // clip latch pockets
     addPart('shell', 'enclosure', g, V(0, FLOOR, 0), [0, 136, 0], {
       name: 'Upper dome shell', src: 'Spec', role: 'Impact protection during convulsive events; carries the cancel plunger, LED pipe and USB-C slot.',
-      spec: '74.0 × 48.0 × 22.0 mm envelope, 2.0 mm walls (2.4 mm at latch pockets), 1.8 mm top, 3.5–4.0 mm fillets, 9.5 × 3.8 mm USB-C slot. PETG or ASA. Plan corner radius: Estimate.', io: 'Mechanical. No screws: snap fit with 0.20 mm radial clearance.', status: STATUS }, 'Shell');
+      spec: '74.0 × 48.0 × 22.0 mm envelope, 2.0 mm walls (2.4 mm at latch pockets), 1.8 mm top, 3.5–4.0 mm fillets, 9.5 × 3.8 mm USB-C slot. PETG or ASA. Plan corner radius: Estimate. No logo or markings.', io: 'Mechanical. Snap fit with 0.20 mm radial clearance; no screws.', status: STATUS }, 'Shell');
     parts.at(-1).topY = FLOOR + topY;
   }
   const shellTop = byId.shell.topY;
@@ -1909,18 +2197,18 @@ async function start() {
       spec: '6 × 6 mm momentary tactile switch, active-low to GND. Height 3.5 mm and mounting under the plunger: Estimate.', io: 'Out: GPIO11 on the ESP32-S3 (Spec), GND.', status: STATUS }, 'Cancel switch'); }
   { const g = new THREE.Group();
     g.add(at(cyl(SPEC.ledPipe / 2, SPEC.ledPipe / 2, 5.0, new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transmission: 0.9, thickness: 2, ior: 1.57 }), 24), 0, -2.5, 0));
-    g.add(at(cyl(SPEC.ledPipe / 2 + 0.05, SPEC.ledPipe / 2 + 0.05, 0.15, std(0x3CC3E6, { emissive: 0x3CC3E6, emissiveIntensity: 0.5 }), 24), 0, 0.02, 0));
+    g.add(at(cyl(SPEC.ledPipe / 2 + 0.05, SPEC.ledPipe / 2 + 0.05, 0.15, std(0x3CC3E6, { emissive: 0x3CC3E6, emissiveIntensity: 0.45 }), 24), 0, 0.02, 0));
     addPart('ledpipe', 'enclosure', g, V(24, shellTop, 0), [0, 150, 0], {
       name: 'Status LED pipe', src: 'Spec', role: 'Brings the status LED to the shell surface.', spec: 'Ø 2.5 mm clear PETG.', io: 'Light from the LED on GPIO48 (or GPIO12).', status: STATUS }, null); }
   [-1, 1].forEach((side, i) => {
     const g = new THREE.Group(), m = std(0xB7A2E8, { roughness: 0.85 });
-    const reach = 10 - (skinY(0, side * (SPEC.envelope[1] / 2 + 1.6)) - 0); // down to the patch on the curved arm
+    const reach = 10 - skinY(0, side * (SPEC.envelope[1] / 2 + 1.6));
     g.add(at(box(14, reach, 2.4, m, 1.0), 0, 10 - reach / 2, 0));
-    g.add(at(box(14, 1.4, 4.2, m, 0.6), 0, 10 - reach + 0.7, side * 1.2)); // foot that hooks the patch
-    g.add(at(box(14, 1.6, 2.2, m, 0.6), 0, 4.0, -side * 2.0)); // latch nose into the shell pocket
+    g.add(at(box(14, 1.4, 4.2, m, 0.6), 0, 10 - reach + 0.7, side * 1.2));
+    g.add(at(box(14, 1.6, 2.2, m, 0.6), 0, 4.0, -side * 2.0));
     addPart(`clip${i}`, 'enclosure', g, V(0, 0, side * (SPEC.envelope[1] / 2 + 1.6)), [0, 16, side * 30], {
-      name: `Retention clip, ${side < 0 ? 'left' : 'right'}`, src: 'Spec', role: 'Tool-free latch from the shell onto the adhesive patch; absorbs shock.',
-      spec: 'TPU 95A, 1.2 mm cantilever root, 0.6 mm fillet, 0.30 mm clearance. Overall size: Estimate (here stretched to reach the curved arm).', io: 'Mechanical.', status: STATUS }, i === 1 ? 'Side clips' : null); // label the clip facing the camera
+      name: `Retention clip, ${side < 0 ? 'front' : 'back'}`, src: 'Spec', role: 'Tool-free latch from the shell onto the adhesive patch; absorbs shock.',
+      spec: 'TPU 95A, 1.2 mm cantilever root, 0.6 mm fillet, 0.30 mm clearance. Overall size: Estimate, here stretched to reach the curved arm.', io: 'Mechanical.', status: STATUS }, i === 0 ? 'Side clips' : null);
   });
   { const g = new THREE.Group(), m = std(0xB7A2E8, { roughness: 0.85 });
     g.add(box(2.4, SPEC.usbSlot[1] - 0.3, SPEC.usbSlot[0] - 0.3, m, 1.0)); g.add(at(box(1.0, 0.8, 9, m, 0.3), -1.0, -SPEC.usbSlot[1] / 2 - 0.6, 4));
@@ -1936,7 +2224,7 @@ async function start() {
       g.add(at(cyl(4.6, 4.6, hgt, metal(0xCDD0D5, 0.25), 32), dx, -hgt / 2, dz));
       g.add(at(rot(new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.5, 10, 32), metal(0x9EA2A8)), Math.PI / 2, 0, 0), dx, -hgt + 0.1, dz)); });
     [[13.5, -9], [13.5, 0], [13.5, 9]].forEach(([dx, dz]) => g.add(at(cyl(2.0, 2.4, EST.myoStud, metal(0xCDD0D5, 0.25), 24), dx, EST.pcb + EST.myoStud / 2, dz)));
-    g.add(at(box(1.8, 0.2, 1.8, std(0xC9A44C, { metalness: 0.8, roughness: 0.3 })), 13.5, EST.pcb + 0.1, 15.2)); // RAW pad
+    g.add(at(box(1.8, 0.2, 1.8, std(0xC9A44C, { metalness: 0.8, roughness: 0.3 })), 13.5, EST.pcb + 0.1, 15.2));
     g.add(at(cyl(1.6, 1.6, 1.0, std(0xEDEDED), 16), -6, EST.pcb + 0.5, 12));
     g.add(at(smd(14, 20, 18, 3.1), -2, EST.pcb, -2)); g.add(at(chip(4, 4, 1.0), 2, EST.pcb, 4));
     [[-14, 13, 0x2ecc71], [-11, 13, 0xe74c3c]].forEach(([x, z, c]) => g.add(at(box(1.6, 0.6, 0.8, std(c, { emissive: c, emissiveIntensity: 0.3 })), x, EST.pcb + 0.3, z)));
@@ -1963,13 +2251,13 @@ async function start() {
     const [ml, mw, mh] = EST.wroom, mx = esp.l / 2 - ml / 2 + 1.5;
     g.add(at(box(ml, 0.8, mw, std(0x1f2a24, { roughness: 0.5 })), mx, EST.pcb + 0.4, 0));
     const canTex = canvasTex(400, 640, (c, W, H) => { c.fillStyle = '#C4C8CD'; c.fillRect(0, 0, W, H); c.fillStyle = '#3a3d42'; c.font = '600 40px -apple-system, Helvetica, sans-serif'; c.save(); c.translate(W / 2, H / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText('ESP32-S3-WROOM-1', 0, -20); c.font = '500 30px -apple-system, Helvetica, sans-serif'; c.fillText('N8R8', 0, 30); c.restore(); });
-    const can = box(ml - 5.5, mh - 0.8, mw - 3, [metal(0xBFC3C8, 0.35), metal(0xBFC3C8, 0.35), std(0xffffff, { map: canTex, metalness: 0.7, roughness: 0.4 }), metal(0xBFC3C8, 0.35), metal(0xBFC3C8, 0.35), metal(0xBFC3C8, 0.35)]);
-    g.add(at(can, mx - 2.4, EST.pcb + 0.8 + (mh - 0.8) / 2, 0));
+    const canM = metal(0xBFC3C8, 0.35);
+    g.add(at(mesh(new THREE.BoxGeometry(ml - 5.5, mh - 0.8, mw - 3), [canM, canM, std(0xffffff, { map: canTex, metalness: 0.7, roughness: 0.4 }), canM, canM, canM]), mx - 2.4, EST.pcb + 0.8 + (mh - 0.8) / 2, 0));
     const ant = canvasTex(64, 256, (c) => { c.fillStyle = '#1f2a24'; c.fillRect(0, 0, 64, 256); c.strokeStyle = '#C9A44C'; c.lineWidth = 6; c.beginPath(); for (let y = 20; y < 240; y += 28) { c.moveTo(14, y); c.lineTo(50, y); c.lineTo(50, y + 14); c.lineTo(14, y + 14); } c.stroke(); });
     g.add(at(rot(mesh(new THREE.PlaneGeometry(5, mw - 1), std(0xffffff, { map: ant }), false), -Math.PI / 2, 0, 0), esp.l / 2 + 1.5 - 2.6, EST.pcb + 0.81, 0));
     g.add(at(usbC(-1), -esp.l / 2 + 3.4, EST.pcb, -6.2)); g.add(at(usbC(-1), -esp.l / 2 + 3.4, EST.pcb, 6.2));
     [[-esp.l / 2 + 13, 9], [-esp.l / 2 + 19, 9]].forEach(([x, z]) => { g.add(at(box(3.6, 1.6, 3.0, std(0xF2F2F2), 0.3), x, EST.pcb + 0.8, z)); g.add(at(cyl(0.8, 0.8, 0.6, std(0x333333), 12), x, EST.pcb + 1.9, z)); });
-    g.add(at(box(2.0, 0.9, 2.0, std(0xffffff, { emissive: 0x7a5cff, emissiveIntensity: 0.45 })), -esp.l / 2 + 26, EST.pcb + 0.45, 4));
+    g.add(at(box(2.0, 0.9, 2.0, std(0xffffff, { emissive: 0x7a5cff, emissiveIntensity: 0.4 })), -esp.l / 2 + 26, EST.pcb + 0.45, 4));
     g.add(at(chip(5, 5, 1.0), -esp.l / 2 + 12, EST.pcb, -4)); g.add(at(chip(3, 3, 1.1), -esp.l / 2 + 20, EST.pcb, -6));
     g.add(at(smd(18, 22, 16, 1.9), -6, EST.pcb, 0));
     addPart('esp32', 'processing', g, V(esp.x, espY0, esp.z), [0, 96, 0], {
@@ -2007,7 +2295,7 @@ async function start() {
     const tex = pcbTex('#17171b', [['TPS63031', 2.0, 3.6, 3], ['3V3 buck-boost', 1.4, 3.6, 6.4]], tps.l, tps.w, { pads: 'none' });
     g.add(at(pcb(tps.l, tps.w, 1.0, 0x17171b, tex), 0, 0.5, 0));
     g.add(at(box(4, 2.0, 4, std(0x3a3a3f, { roughness: 0.4 }), 0.4), 2, 2.0, 0)); g.add(at(chip(2.5, 3.0, 0.9), -3, 1.0, 0));
-    [-3.81, -1.27, 1.27, 3.81].forEach(z => g.add(at(cyl(0.7, 0.7, 1.04, std(0xC9A44C, { metalness: 0.8, roughness: 0.3 }), 12), -7.3, 0.5, z))); // SHDN, VIN, GND, VOUT
+    [-3.81, -1.27, 1.27, 3.81].forEach(z => g.add(at(cyl(0.7, 0.7, 1.04, std(0xC9A44C, { metalness: 0.8, roughness: 0.3 }), 12), -7.3, 0.5, z)));
     addPart('tps63031', 'power', g, V(tps.x, FLOOR, tps.z), [6, 32, 0], {
       name: 'TI TPS63031 regulator', src: 'Spec', role: 'Holds a clean 3.3 V rail as the battery voltage falls (buck-boost).',
       spec: '~11.0 × 17.0 × 3.0 mm (Spec; same size as Pololu S7V8F3, whose page does not name its IC). 1.8–5.5 V in, 3.3 V out, < 50 µA quiescent.',
@@ -2029,8 +2317,7 @@ async function start() {
   /* ---------- Connections (Spec pin map and power cascade; routing illustrative) ---------- */
   const KIND = { signal: 0x1F8A86, power: 0xC0702A, ground: 0x4A4A50, electrode: 0x5E44D6 };
   const KIND_LABEL = { signal: 'Signal', power: 'Power', ground: 'Ground', electrode: 'Electrode snap' };
-  const UP = V(0, 1, 0), DOWN = V(0, -1, 0), OUTX = V(1, 0, 0), INX = V(-1, 0, 0), OUTZ = V(0, 0, 1), INZ = V(0, 0, -1);
-  const espPin = (dx, side) => ({ part: 'esp32', local: V(dx, 0, side * (esp.w / 2 - 1.4)), n: DOWN, side }); // headers removed: wires soldered from below
+  const espPin = (dx, side) => ({ part: 'esp32', local: V(dx, 0, side * (esp.w / 2 - 1.4)), n: DOWN, side }); // headers removed: soldered from below
   const myoStud = dz => ({ part: 'myoware', local: V(13.5, EST.pcb + EST.myoStud, dz), n: UP });
   const bmiPad = dz => ({ part: 'bmi270', local: V(11.0, EST.pcb, dz), n: UP });
   const tpsPin = z => ({ part: 'tps63031', local: V(-7.3, 1.04, z), n: UP });
@@ -2040,12 +2327,12 @@ async function start() {
     { id: 'sda', kind: 'signal', name: 'I²C SDA, GPIO8', a: espPin(-14, -1), b: bmiPad(-2.5) },
     { id: 'scl', kind: 'signal', name: 'I²C SCL, GPIO9', a: espPin(-11.5, -1), b: bmiPad(0) },
     { id: 'int1', kind: 'signal', name: 'INT1 → GPIO10', a: bmiPad(2.5), b: espPin(-9, -1) },
-    { id: 'qwiic', kind: 'signal', name: 'I²C bus to MAX17048 (Qwiic/STEMMA QT)', a: { part: 'bmi270', local: V(-8.2, EST.pcb + 1.5, 9.6), n: OUTZ }, b: { part: 'max17048', local: V(-7.4, EST.pcb + 1.5, 0), n: INX } },
+    { id: 'qwiic', kind: 'signal', name: 'I²C bus to MAX17048 (Qwiic/STEMMA QT)', a: { part: 'bmi270', local: V(-8.2, EST.pcb + 1.45, 9.6 + 2.1), n: OUTZ, plug: 'jstsh' }, b: { part: 'max17048', local: V(-7.4 - 2.1, EST.pcb + 1.45, 0), n: INX, plug: 'jstsh' } },
     { id: 'cancel', kind: 'signal', name: 'Cancel switch → GPIO11', a: { part: 'tact', local: V(3.2, 0.2, 2.25), n: DOWN }, b: espPin(-4, 1) },
     { id: 'cancelGnd', kind: 'ground', name: 'Cancel switch GND', a: { part: 'tact', local: V(-3.2, 0.2, 2.25), n: DOWN }, b: espPin(16, 1) },
-    { id: 'bat', kind: 'power', name: 'LiPo → BQ24074 BAT (JST-PH)', a: { part: 'battery', local: V(18, 3.2, 3), n: OUTX }, b: { part: 'bq24074', local: V(bq.l / 2 - 2, EST.pcb + 2.2, -9), n: OUTX } },
-    { id: 'sense', kind: 'power', name: 'Battery node → MAX17048', a: { part: 'bq24074', local: V(bq.l / 2 - 2, EST.pcb + 1.2, -7.6), n: OUTX }, b: { part: 'max17048', local: V(0, EST.pcb + 3, -9.6), n: UP } },
-    { id: 'sys', kind: 'power', name: 'BQ24074 LOAD → TPS63031 VIN', a: { part: 'bq24074', local: V(bq.l / 2 - 2, EST.pcb + 2.2, 9), n: OUTX }, b: tpsPin(-1.27) },
+    { id: 'bat', kind: 'power', name: 'LiPo → BQ24074 BAT (JST-PH)', a: { part: 'battery', local: V(18, 3.2, 3), n: OUTX }, b: { part: 'bq24074', local: V(bq.l / 2 - 2, EST.pcb + 2.2, -9), n: OUTX, plug: 'jstph' } },
+    { id: 'sense', kind: 'power', name: 'Battery node → MAX17048', a: { part: 'bq24074', local: V(bq.l / 2 - 2, EST.pcb + 1.2, -7.6), n: OUTX }, b: { part: 'max17048', local: V(0, EST.pcb + 2.2, -9.6 - 2.25), n: V(0, 0, -1), plug: 'jstph' } }, // side entry: the board's 7.2 mm height leaves no room for upright plugs
+    { id: 'sys', kind: 'power', name: 'BQ24074 LOAD → TPS63031 VIN', a: { part: 'bq24074', local: V(bq.l / 2 - 2, EST.pcb + 2.2, 9), n: OUTX, plug: 'jstph' }, b: tpsPin(-1.27) },
     { id: 'v33esp', kind: 'power', name: '3.3 V → ESP32-S3', a: tpsPin(3.81), b: espPin(20, 1) },
     { id: 'v33myo', kind: 'power', name: '3.3 V → MyoWare 2.0 (+)', a: tpsPin(3.81), b: myoStud(-9) },
     { id: 'v33bmi', kind: 'power', name: '3.3 V → BMI270', a: tpsPin(3.81), b: bmiPad(-7.6) },
@@ -2054,35 +2341,41 @@ async function start() {
     { id: 'gndbmi', kind: 'ground', name: 'GND BMI270', a: tpsPin(1.27), b: bmiPad(-5.1) },
     ...snapRel.map(([dx, dz, n], i) => ({ id: `snap${i}`, kind: 'electrode', name: `Electrode ${n} → MyoWare ${n} snap`, a: { part: `electrode${i}`, local: V(0, 4.0, 0), n: UP }, b: { part: 'myoware', local: V(dx, -(myoY0 + SPEC.snapProud), dz), n: DOWN }, thin: true })),
   ];
+  const PLUG = { jstph: { w: 6.0, h: 4.6, d: 4.4, color: 0xF2EFE6 }, jstsh: { w: 4.2, h: 3.0, d: 3.0, color: 0x222226 } };
   const wireGroup = new THREE.Group(); scene.add(wireGroup);
-  const wireWorld = (end) => { const p = byId[end.part].group; p.updateMatrixWorld(); return p.localToWorld(end.local.clone()); };
-  WIRES.forEach(w => {
-    w.mat = new THREE.MeshStandardMaterial({ color: KIND[w.kind], roughness: 0.5, transparent: true, emissive: 0x000000 });
-    w.mesh = new THREE.Mesh(new THREE.BufferGeometry(), w.mat); w.mesh.castShadow = true; w.mesh.userData.wireId = w.id; wireGroup.add(w.mesh);
-    w.parts = [w.a.part, w.b.part];
-    // solder dots / connector caps at both ends
-    w.caps = [w.a, w.b].map(() => { const c = new THREE.Mesh(new THREE.SphereGeometry(w.thin ? 0.55 : 0.75, 12, 8), w.mat); wireGroup.add(c); return c; });
+  const q = new THREE.Quaternion();
+  function endWorld(end) { const g = byId[end.part].group; g.updateMatrixWorld(); const p = g.localToWorld(end.local.clone()); const n = end.n.clone().applyQuaternion(g.getWorldQuaternion(q)); return { p, n }; }
+  WIRES.forEach((w, i) => {
+    w.mat = new THREE.MeshStandardMaterial({ color: KIND[w.kind], roughness: 0.48, transparent: true, emissive: 0x000000 });
+    w.mesh = new THREE.Mesh(new THREE.BufferGeometry(), w.mat); w.mesh.castShadow = true; wireGroup.add(w.mesh);
+    w.parts = [w.a.part, w.b.part]; w.side = w.a.side || w.b.side || 0; w.lane = (i % 6) - 2.5;
+    w.ends = [w.a, w.b].map(end => {
+      if (end.plug) { const P = PLUG[end.plug], m = new THREE.Mesh(new RoundedBoxGeometry(P.w, P.h, P.d, 2, 0.35), new THREE.MeshStandardMaterial({ color: P.color, roughness: 0.65 })); m.castShadow = true; wireGroup.add(m); return m; }
+      const s = new THREE.Mesh(new THREE.SphereGeometry(w.thin ? 0.55 : 0.8, 12, 8), new THREE.MeshStandardMaterial({ color: 0xBFC3C8, metalness: 0.9, roughness: 0.35 })); wireGroup.add(s); return s; // solder joint
+    });
   });
-  WIRES.forEach((w, i) => { w.side = w.a.side || w.b.side || 0; w.lane = (i % 6) - 2.5; });
-  /** Short, same-layer links bend directly; links between layers run through a harness channel along the
-      pod wall (inside the cavity when assembled, moving outward as the pod explodes) instead of through parts. */
-  function wireCurve(w, a, b) {
+  /** Same-layer links bend directly. Links between layers run through a harness channel beside the stack
+      (along the cavity wall when assembled, moving outward as the pod explodes) instead of through parts. */
+  function wireCurve(w, a, na, b, nb) {
     const d = a.distanceTo(b);
-    if (w.thin || (Math.abs(a.y - b.y) < 6 && d < 34)) {
-      const k = Math.min(10, Math.max(1.5, d * 0.3));
-      return new THREE.CubicBezierCurve3(a, a.clone().addScaledVector(w.a.n, k), b.clone().addScaledVector(w.b.n, k), b);
-    }
+    if (w.thin || (Math.abs(a.y - b.y) < 6 && d < 34)) { const k = Math.min(10, Math.max(1.5, d * 0.3)); return new THREE.CubicBezierCurve3(a, a.clone().addScaledVector(na, k), b.clone().addScaledVector(nb, k), b); }
     const side = w.side || Math.sign(a.z + b.z) || 1, zc = side * (18.5 + (16 + w.lane * 2.2) * state.e), s = 2 + 4 * state.e;
-    const a1 = a.clone().addScaledVector(w.a.n, s), b1 = b.clone().addScaledVector(w.b.n, s);
+    const a1 = a.clone().addScaledVector(na, s), b1 = b.clone().addScaledVector(nb, s);
     return new THREE.CatmullRomCurve3([a, a1, V(a1.x, a1.y, zc), V(b1.x, b1.y, zc), b1, b], false, 'centripetal');
   }
   function rebuildWires() {
     for (const w of WIRES) {
-      const a = wireWorld(w.a), b = wireWorld(w.b), d = a.distanceTo(b);
-      w.caps[0].position.copy(a); w.caps[1].position.copy(b);
+      const A = endWorld(w.a), B = endWorld(w.b), ends = [[A, w.a], [B, w.b]];
+      // plugs sit on the connector; the cable leaves from the back of the plug
+      const pts = ends.map(([E, end], k) => {
+        const m = w.ends[k];
+        if (end.plug) { const P = PLUG[end.plug]; m.quaternion.setFromUnitVectors(UP, E.n); m.position.copy(E.p).addScaledVector(E.n, P.h / 2); return E.p.clone().addScaledVector(E.n, P.h); }
+        m.position.copy(E.p); return E.p.clone();
+      });
+      const d = pts[0].distanceTo(pts[1]);
       if (d < 0.6) { w.mesh.visible = false; continue; }
       w.mesh.geometry.dispose();
-      w.mesh.geometry = new THREE.TubeGeometry(wireCurve(w, a, b), Math.min(96, 24 + Math.round(d)), w.thin ? 0.35 : 0.5, 8, false);
+      w.mesh.geometry = new THREE.TubeGeometry(wireCurve(w, pts[0], A.n, pts[1], B.n), Math.min(110, 28 + Math.round(d)), w.thin ? 0.35 : 0.5, 8, false);
       w.mesh.visible = w.on !== false;
     }
   }
@@ -2091,13 +2384,11 @@ async function start() {
 
   /* ---------- Fit check ---------- */
   const fit = { cavityTop: CAV_TOP, need: espTop, over: espTop - CAV_TOP, layers: { A: Math.max(...layerA), chassis: chassisY0 + EST.chassis, B: Math.max(...layerB), esp: espTop } };
-  const edgeGap = -EST.skin + EST.armR - Math.sqrt(EST.armR ** 2 - (SPEC.envelope[1] / 2) ** 2);
-  const overParts = ['esp32'].filter(() => fit.over > 0);
-  $('v3dFit').innerHTML = `<span><b>Fit check: does not fit as specified.</b> Footprints force four layers (MyoWare, BMI270 and regulator on the floor; chassis; battery, fuel gauge and charger; ESP32-S3). They need ${(fit.need - FLOOR).toFixed(1)} mm of internal height against the spec's ${SPEC.cavity[2].toFixed(1)} mm cavity: ${fit.over.toFixed(1)} mm too tall, so the ESP32 module pokes through the shell top. On a ${EST.armR} mm-radius arm (about ${Math.round(2 * Math.PI * EST.armR / 10)} cm circumference, assumed) the flat 48 mm baseplate also leaves about ${edgeGap.toFixed(1)} mm of gap at its long edges. Uses estimated thicknesses for the MyoWare studs, BMI270 connectors, chassis plate and ESP32 module; the charger's JST-PH and USB-C connectors (about 6 mm, Estimate) sit above the spec's 2.0 mm figure and would add more.</span>`;
+  const edgeGap = Math.max(-skinY(0, SPEC.envelope[1] / 2), -skinY(0, -SPEC.envelope[1] / 2));
+  const overParts = fit.over > 0 ? ['esp32'] : [];
 
   /* ---------- State, appearance ---------- */
-  const state = { e: 0, mode: 'onbody', xray: false, labels: true, wires: true, isolate: false, fit: false, filter: 'all', selected: null, hover: null };
-  let dirtyWires = true, dirtyLabels = true;
+  const state = { e: 0, mode: 'onbody', xray: false, labels: true, wires: true, isolate: false, fit: false, filter: 'all', selected: null, hover: null, sheet: false };
   function apply() {
     for (const p of parts) p.group.position.copy(p.home).addScaledVector(p.explode, state.e).add(p.drag);
     $('v3dExplodeVal').value = state.e.toFixed(3);
@@ -2117,29 +2408,62 @@ async function start() {
     for (const p of parts) {
       const related = sel && (p.id === sel || near.has(p.id));
       const filtered = state.filter !== 'all' && p.cat !== state.filter;
-      const hidden = (state.isolate && sel && !related);
-      p.group.visible = !hidden;
+      p.group.visible = !(state.isolate && sel && !related);
       const xr = state.xray && (p.id === 'shell' || p.id === 'chassis' || p.id === 'baseplate');
-      const dim = (sel && !related) || filtered;
-      const over = state.fit && overParts.includes(p.id);
-      const opts = { opacity: xr ? (p.id === 'shell' ? 0.12 : 0.22) : dim ? 0.2 : null,
+      const dim = (sel && !related) || filtered, over = state.fit && overParts.includes(p.id);
+      const opts = { opacity: xr ? (p.id === 'shell' ? 0.12 : 0.22) : dim ? 0.18 : null,
         emissive: over ? 0xB83A2A : p.id === sel ? 0x5E44D6 : (related || p.id === state.hover) ? 0x5E44D6 : null,
-        ei: over ? 0.55 : p.id === sel ? 0.2 : related ? 0.06 : 0.08 };
+        ei: over ? 0.55 : p.id === sel ? 0.14 : related ? 0.05 : 0.07 };
       allMats(p.group).forEach(m => look(m, opts));
     }
     for (const w of WIRES) {
       const rel = sel && w.parts.includes(sel);
       const filtered = state.filter !== 'all' && state.filter !== 'wiring' && !w.parts.some(id => byId[id].cat === state.filter);
       w.on = state.wires && !(state.isolate && sel && !rel);
-      w.mesh.visible = w.on; w.caps.forEach(c => { c.visible = w.on; });
-      w.mat.opacity = (sel && !rel) || filtered ? 0.15 : 1; w.mat.depthWrite = w.mat.opacity > 0.6;
+      w.mesh.visible = w.on; w.ends.forEach(c => { c.visible = w.on; });
+      const op = (sel && !rel) || filtered ? 0.15 : 1;
+      w.mat.opacity = op; w.mat.depthWrite = op > 0.6;
+      w.ends.forEach(c => { c.material.transparent = op < 1; c.material.opacity = op; });
       w.mat.emissive.setHex(rel ? KIND[w.kind] : 0x000000); w.mat.emissiveIntensity = rel ? 0.35 : 0;
       w.hot = !!rel;
     }
     dirtyWires = dirtyLabels = true;
   }
 
-  /* ---------- Labels with leader lines ---------- */
+  /* ---------- Camera framing: fit a box to the canvas for a given view direction ---------- */
+  const DIRS = { onbody: V(0.05, 0.84, -0.54).normalize(), exploded: V(0.2, 0.62, -0.76).normalize() }; // 3/4 on the pod face; oblique teardown so every board face shows
+  let BOXES = null;
+  function computeBoxes() {
+    const save = state.e, armBand = (x0, x1, yTop) => new THREE.Box3(V(x0, ARM_Y - 52, -56), V(x1, yTop, 56));
+    const union = (ids, b0) => { const b = b0.clone(); ids.forEach(id => b.union(new THREE.Box3().setFromObject(byId[id].group))); return b; };
+    const podIds = parts.map(p => p.id);
+    state.e = 0; apply();
+    const onbody = union(['shell', 'patch', 'clip0', 'clip1'], armBand(-135, 100, 24)); // shoulder to mid upper arm
+    const heroOnbody = union(['shell', 'patch', 'clip0', 'clip1'], armBand(-90, 80, 24));
+    state.e = 1; apply();
+    const exploded = union(podIds, armBand(-95, 95, 0)), heroExploded = union(podIds, armBand(-55, 55, 0));
+    state.e = save; apply();
+    BOXES = { onbody, exploded, heroOnbody, heroExploded }; // hero* frame the site's product images
+  }
+  function sheetInset() { const p = $('v3dPanel'); return getComputedStyle(p).position === 'absolute' ? p.querySelector('.sheet-handle').offsetHeight + 8 : 0; }
+  function fitPose(box, dir) {
+    const target = box.getCenter(new THREE.Vector3()), fwd = dir.clone().negate();
+    const right = new THREE.Vector3().crossVectors(fwd, camera.up).normalize(), up = new THREE.Vector3().crossVectors(right, fwd).normalize();
+    const H = host.clientHeight || 1, inset = sheetInset(), tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (H - inset) / H, tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect, m = 0.86;
+    const corners = [...Array(8)].map((_, i) => V(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
+    let d = 0;
+    for (let iter = 0; iter < 3; iter++) { // distance that fits every corner, then re-centre on the projected bounds
+      d = 0;
+      for (const c of corners) { const v = c.clone().sub(target), along = v.dot(fwd); d = Math.max(d, Math.abs(v.dot(right)) / (tanH * m) - along, Math.abs(v.dot(up)) / (tanV * m) - along); }
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const c of corners) { const v = c.clone().sub(target), z = d + v.dot(fwd), sx = v.dot(right) / z, sy = v.dot(up) / z; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
+      target.addScaledVector(right, (x0 + x1) / 2 * d).addScaledVector(up, (y0 + y1) / 2 * d);
+    }
+    return { pos: target.clone().addScaledVector(dir, d), target };
+  }
+  const pose = mode => fitPose(BOXES[mode], DIRS[mode]);
+
+  /* ---------- Labels: collision-aware placement with leader lines ---------- */
   const labelLayer = $('v3dLabels'), leaders = $('v3dLeaders');
   const labelled = parts.filter(p => p.label);
   labelled.forEach(p => {
@@ -2148,63 +2472,94 @@ async function start() {
     const bb = new THREE.Box3().setFromObject(p.group); p.anchorLocal = bb.getCenter(new THREE.Vector3()).sub(p.group.position); p.anchorLocal.y = bb.max.y - p.group.position.y;
     if (p.anchorOverride) p.anchorLocal = p.anchorOverride;
   });
-  const internal = new Set(['esp32', 'myoware', 'bmi270', 'battery', 'bq24074', 'tps63031', 'max17048', 'chassis', 'tact', 'baseplate', 'electrode0']);
+  const exterior = new Set(['shell', 'patch', 'clip0']);
+  const OFFS = [[1, -1], [1, 1], [-1, -1], [-1, 1], [0, -1.5], [0, 1.5], [1.4, 0], [-1.4, 0]];
   function layoutLabels() {
-    const W = host.clientWidth, H = host.clientHeight, infoW = (state.selected && W > 760) ? 336 : 0;
-    const show = state.labels, v = new THREE.Vector3(), items = [];
+    const W = host.clientWidth, H = host.clientHeight - sheetInset(), v = new THREE.Vector3(), items = [];
     for (const p of labelled) {
-      const hiddenInside = internal.has(p.id) && state.e < 0.12 && !state.xray;
-      const visible = show && p.group.visible && !hiddenInside && !(state.filter !== 'all' && p.cat !== state.filter);
-      p.labelEl.hidden = !visible; if (!visible) continue;
+      const insideHidden = !exterior.has(p.id) && state.e < 0.12 && !state.xray;
+      const show = state.labels && p.group.visible && !insideHidden && !(state.filter !== 'all' && p.cat !== state.filter);
+      if (!show) { p.labelEl.hidden = true; continue; }
       v.copy(p.anchorLocal).add(p.group.position).project(camera);
-      if (v.z > 1) { p.labelEl.hidden = true; continue; }
-      const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
-      const w = p.labelEl.offsetWidth || 90;
-      items.push({ p, ax: x, ay: y, w, side: x < (W - infoW) / 2 ? -1 : 1 });
+      if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) { p.labelEl.hidden = true; continue; }
+      p.labelEl.hidden = false;
+      items.push({ p, ax: (v.x * 0.5 + 0.5) * W, ay: (-v.y * 0.5 + 0.5) * (host.clientHeight), w: p.labelEl.offsetWidth || 90, h: p.labelEl.offsetHeight || 24 });
     }
-    const placed = [];
-    for (const side of [-1, 1]) {
-      const col = items.filter(i => i.side === side).sort((a, b) => a.ay - b.ay);
-      let last = (side < 0 ? 112 : 58) - 26; // below the identity block (left) and the view toolbar (right)
-      for (const it of col) { it.y = Math.max(it.ay - 11, last + 26); last = it.y; }
-      const overflow = last + 22 - (H - bottomInset() - 8); // keep clear of the bottom panel
-      if (overflow > 0) col.forEach(it => { it.y -= overflow; });
-      col.forEach(it => { it.x = side < 0 ? Math.max(8, it.ax - 64 - it.w) : Math.min(W - infoW - it.w - 8, it.ax + 64); placed.push(it); });
+    if (!items.length) { leaders.innerHTML = ''; return; }
+    const cx = items.reduce((s, i) => s + i.ax, 0) / items.length, cy = items.reduce((s, i) => s + i.ay, 0) / items.length;
+    items.sort((a, b) => (b.p.id === state.selected) - (a.p.id === state.selected) || a.ay - b.ay);
+    const placed = [], dots = items.map(i => ({ x: i.ax - 5, y: i.ay - 5, w: 10, h: 10 }));
+    const inter = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    for (const it of items) {
+      let best = null, bestCost = Infinity;
+      for (const ring of [1, 1.8, 2.8]) for (const [dx, dy] of OFFS) {
+        const r = { x: it.ax + dx * 46 * ring - (dx < 0 ? it.w : dx === 0 ? it.w / 2 : 0), y: it.ay + dy * 24 * ring - it.h / 2, w: it.w, h: it.h };
+        if (r.x < 6 || r.y < 6 || r.x + r.w > W - 6 || r.y + r.h > H - 6) continue;
+        let overlap = 0; for (const o of placed) overlap += inter({ x: r.x - 4, y: r.y - 3, w: r.w + 8, h: r.h + 6 }, o);
+        for (const d of dots) overlap += inter(r, d) * 0.5;
+        const away = ((r.x + r.w / 2 - it.ax) * (it.ax - cx) + (r.y + r.h / 2 - it.ay) * (it.ay - cy)) < 0 ? 60 : 0; // prefer the side away from the model
+        const cost = overlap * 50 + away + Math.hypot(r.x + r.w / 2 - it.ax, r.y + r.h / 2 - it.ay);
+        if (cost < bestCost) { bestCost = cost; best = r; }
+      }
+      if (!best) best = { x: Math.min(Math.max(6, it.ax + 20), W - it.w - 6), y: Math.min(Math.max(6, it.ay - it.h / 2), H - it.h - 6), w: it.w, h: it.h };
+      placed.push(best); it.r = best;
     }
     let svg = '';
-    for (const it of placed) {
-      it.p.labelEl.style.transform = `translate(${it.x.toFixed(1)}px, ${it.y.toFixed(1)}px)`;
+    for (const it of items) {
+      const r = it.r; it.p.labelEl.style.transform = `translate(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px)`;
       it.p.labelEl.classList.toggle('on', state.selected === it.p.id);
-      const lx = it.side < 0 ? it.x + it.w : it.x, ly = it.y + 11;
-      svg += `<line x1="${it.ax.toFixed(1)}" y1="${it.ay.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}"/><circle cx="${it.ax.toFixed(1)}" cy="${it.ay.toFixed(1)}" r="2.2"/>`;
+      it.p.labelEl.classList.toggle('dim', !!state.selected && it.p.id !== state.selected && !neighbours(state.selected).has(it.p.id));
+      const lx = Math.min(Math.max(it.ax, r.x), r.x + r.w), ly = Math.min(Math.max(it.ay, r.y), r.y + r.h);
+      svg += `<line x1="${it.ax.toFixed(1)}" y1="${it.ay.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}"/><circle cx="${it.ax.toFixed(1)}" cy="${it.ay.toFixed(1)}" r="2.4"/>`;
     }
     leaders.innerHTML = svg;
   }
 
-  /* ---------- Inspector ---------- */
+  /* ---------- Side panel / bottom sheet ---------- */
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const info = $('v3dInfo');
-  function renderInfo() {
+  const hex = n => `#${n.toString(16).padStart(6, '0')}`;
+  const info = $('v3dInfo'), sheetBtn = $('v3dSheet');
+  const legendHtml = `<div class="v3d-legend">${Object.entries(KIND_LABEL).map(([k, v]) => `<span><i style="background:${hex(KIND[k])}"></i>${v}</span>`).join('')}</div>`;
+  const fitHtml = () => `<div class="fit-card"><div class="fit-head"><b>Fit check</b><button type="button" class="tog" id="v3dFitBtn" aria-pressed="${state.fit}">${state.fit ? 'Hide' : 'Show'}</button></div>
+    <p><b>Does not fit as specified.</b> The parts need ${(fit.need - FLOOR).toFixed(1)} mm of internal height; the spec's cavity is ${SPEC.cavity[2].toFixed(1)} mm, so the stack is ${fit.over.toFixed(1)} mm too tall and the ESP32-S3 pokes through the shell top. The charger's connectors (~6 mm, Estimate) would add more.</p>
+    <p>On this arm the flat 48 mm baseplate also stands about ${edgeGap.toFixed(1)} mm off the skin at its long edges; a contoured base is a design decision still open.</p></div>`;
+  function renderPanel() {
     const id = state.selected;
-    info.hidden = !id;
-    if (!id) return;
-    const p = byId[id], i = p.info, est = /Estimate/.test(i.src + i.spec);
-    const links = wiresOf(id).map(w => `<li><i style="background:#${KIND[w.kind].toString(16).padStart(6, '0')}"></i>${esc(w.name)}</li>`).join('');
-    info.innerHTML = `<div class="v3d-info-head"><span class="status-chip ${est ? 'plan' : 'built'}">${esc(i.src)}${est && !/Estimate/.test(i.src) ? ' + estimates' : ''}</span><button class="v3d-x" type="button" aria-label="Close details">×</button></div>
-      <h3>${esc(i.name)}</h3><p class="v3d-role">${esc(i.role)}</p>
-      <dl class="kv"><dt>Specs</dt><dd>${esc(i.spec)}</dd><dt>Connections</dt><dd>${esc(i.io)}</dd><dt>Status</dt><dd>${esc(i.status)}</dd><dt>Group</dt><dd>${esc(CATS[p.cat])}</dd></dl>
-      ${links ? `<ul class="v3d-links">${links}</ul>` : ''}`;
-    info.querySelector('.v3d-x').addEventListener('click', () => select(null));
+    if (!id) {
+      sheetBtn.querySelector('.t').textContent = 'Components';
+      const groups = Object.entries(CATS).filter(([k]) => k !== 'wiring').map(([k, v]) => {
+        const items = parts.filter(p => p.cat === k && (p.label || k === 'enclosure')).map(p => `<li><button type="button" data-pick="${p.id}"><span>${esc(p.info.name)}</span></button></li>`).join('');
+        return items ? `<div class="pgroup"><h4>${v}</h4><ul>${items}</ul></div>` : '';
+      }).join('');
+      info.innerHTML = `<p class="panel-intro">Select a part in the model, a label, or a name below.</p>${groups}<div class="pgroup"><h4>Connections</h4>${legendHtml}<p class="small muted">${WIRES.length} links from the spec's pin table and power chain. Colours mark the link type, not real wire colours. Routing is illustrative.</p></div>${fitHtml()}
+        <p class="small muted">Simulated arm: about ${Math.round(ARM_INFO.circumference / 10)} cm around mid upper arm and ${Math.round(ARM_INFO.length / 10)} cm shoulder to elbow (typical adult values, assumed). Proposed hardware only; nothing here is assembled.</p>`;
+    } else {
+      const p = byId[id], i = p.info, est = /Estimate/.test(i.src + i.spec);
+      sheetBtn.querySelector('.t').textContent = i.name;
+      const links = wiresOf(id).map(w => `<li><i style="background:${hex(KIND[w.kind])}"></i>${esc(w.name)}</li>`).join('');
+      info.innerHTML = `<div class="v3d-info-head"><span class="cat">${esc(CATS[p.cat])}</span><span class="status-chip ${est ? 'plan' : 'built'}">${esc(i.src)}${est && !/Estimate/.test(i.src) ? ' + estimates' : ''}</span></div>
+        <h3>${esc(i.name)}</h3><p class="v3d-role">${esc(i.role)}</p>
+        <div class="panel-actions"><button type="button" class="tog" data-act="focus">Focus</button><button type="button" class="tog" data-act="isolate" aria-pressed="${state.isolate}">Isolate</button><button type="button" class="tog" data-act="back">All parts</button></div>
+        <dl class="kv"><dt>Specs</dt><dd>${esc(i.spec)}</dd><dt>Connections</dt><dd>${esc(i.io)}</dd><dt>Status</dt><dd>${esc(i.status)}</dd></dl>
+        ${links ? `<h4 class="links-h">Wiring</h4><ul class="v3d-links">${links}</ul>` : ''}`;
+    }
   }
+  info.addEventListener('click', e => {
+    const pick = e.target.closest('[data-pick]'); if (pick) { select(pick.dataset.pick, true); return; }
+    const act = e.target.closest('[data-act]'); if (act) { if (act.dataset.act === 'focus') focusOn(state.selected); if (act.dataset.act === 'isolate') setToggle('isolate', !state.isolate); if (act.dataset.act === 'back') select(null); return; }
+    if (e.target.closest('#v3dFitBtn')) { setToggle('fit', !state.fit); if (state.fit) { setToggle('xray', true); setMode('onbody'); } }
+  });
+  function setSheet(open) { state.sheet = open; $('v3dPanel').classList.toggle('open', open); sheetBtn.setAttribute('aria-expanded', String(open)); }
+  sheetBtn.addEventListener('click', () => setSheet(!state.sheet));
   function select(id, focus = false) {
-    state.selected = id; paint(); renderInfo();
-    $('v3dIsolate').disabled = !id; if (!id && state.isolate) setToggle('isolate', false);
+    state.selected = id; if (!id && state.isolate) state.isolate = false;
+    paint(); renderPanel(); if (id) setSheet(true);
     if (focus && id) focusOn(id);
   }
   function focusOn(id) {
-    const bb = new THREE.Box3().setFromObject(byId[id].group), c = bb.getCenter(new THREE.Vector3()), r = Math.max(14, bb.getSize(new THREE.Vector3()).length() / 2);
-    const dir = camera.position.clone().sub(controls.target).normalize(), to = c.clone().addScaledVector(dir, r * 4.2 + 30);
-    moveCamera(to, c, 0.9);
+    const bb = new THREE.Box3().setFromObject(byId[id].group); bb.expandByScalar(6);
+    const dir = camera.position.clone().sub(controls.target).normalize(), p = fitPose(bb, dir);
+    moveCamera(p.pos, p.target, 0.9);
   }
   function moveCamera(pos, target, dur = 1.1) {
     if (reduce) { camera.position.copy(pos); controls.target.copy(target); dirtyLabels = true; return; }
@@ -2212,54 +2567,47 @@ async function start() {
     gsap.to(controls.target, { x: target.x, y: target.y, z: target.z, duration: dur, ease: 'power2.inOut', onUpdate: () => { dirtyLabels = true; } });
   }
 
-  /* ---------- Explode, modes, toggles ---------- */
+  /* ---------- Modes and toggles ---------- */
   function setExplode(target, dur = 1.5) {
     gsap.killTweensOf(state);
-    if (reduce) { state.e = target; apply(); syncExplodeUi(); return; }
-    gsap.to(state, { e: target, duration: dur, ease: 'power3.inOut', onUpdate: apply, onComplete: syncExplodeUi });
-    syncExplodeUi(target);
+    if (reduce) { state.e = target; apply(); syncModeUi(target); return; }
+    gsap.to(state, { e: target, duration: dur, ease: 'power3.inOut', onUpdate: apply });
+    syncModeUi(target);
   }
-  function syncExplodeUi(target = state.e) {
-    const open = target > 0.5;
-    $('v3dExplode').textContent = open ? 'Assemble' : 'Explode'; $('v3dExplode').setAttribute('aria-pressed', String(open));
-    state.mode = open ? 'exploded' : 'onbody';
+  function syncModeUi(target = state.e) {
+    const open = target > 0.5; state.mode = open ? 'exploded' : 'onbody';
     $('v3dModeOnbody').setAttribute('aria-pressed', String(!open)); $('v3dModeExploded').setAttribute('aria-pressed', String(open));
     $('v3dModeName').textContent = open ? 'Exploded view' : 'On body';
   }
   function resetDrags(dur = 0.9) { parts.forEach(p => { if (p.drag.lengthSq() === 0) return; if (reduce) { p.drag.set(0, 0, 0); return; } gsap.to(p.drag, { x: 0, y: 0, z: 0, duration: dur, ease: 'power2.inOut', onUpdate: apply }); }); if (reduce) apply(); }
   function setMode(mode) {
-    if (mode === 'exploded') { setExplode(1); moveCamera(POSES.exploded.pos, POSES.exploded.target, 1.5); }
-    else { resetDrags(); setExplode(0); moveCamera(POSES.onbody.pos, POSES.onbody.target, 1.5); }
+    if (mode === 'onbody') resetDrags();
+    setExplode(mode === 'exploded' ? 1 : 0);
+    const p = pose(mode); moveCamera(p.pos, p.target, 1.5); userMoved = false;
   }
   function setToggle(key, on) {
-    state[key] = on; const btn = { xray: 'v3dXray', labels: 'v3dLabelsBtn', wires: 'v3dWires', isolate: 'v3dIsolate', fit: 'v3dFitBtn' }[key];
-    $(btn).setAttribute('aria-pressed', String(on));
+    state[key] = on;
+    const btn = { xray: 'v3dXray', labels: 'v3dLabelsBtn', wires: 'v3dWires' }[key]; if (btn) $(btn).setAttribute('aria-pressed', String(on));
     labelLayer.hidden = !state.labels; leaders.style.display = state.labels ? '' : 'none';
-    paint();
+    paint(); if (key === 'fit' || key === 'isolate') renderPanel();
   }
+  function setFilter(f) { state.filter = f; $('v3dFilters').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === f))); paint(); }
   $('v3dModeOnbody').addEventListener('click', () => setMode('onbody'));
   $('v3dModeExploded').addEventListener('click', () => setMode('exploded'));
-  $('v3dExplode').addEventListener('click', () => setMode(state.e > 0.5 ? 'onbody' : 'exploded'));
-  $('v3dExplodeVal').addEventListener('input', e => { gsap.killTweensOf(state); state.e = Number(e.target.value); apply(); syncExplodeUi(); });
+  $('v3dExplodeVal').addEventListener('input', e => { gsap.killTweensOf(state); state.e = Number(e.target.value); apply(); syncModeUi(); });
   $('v3dXray').addEventListener('click', () => setToggle('xray', !state.xray));
   $('v3dLabelsBtn').addEventListener('click', () => setToggle('labels', !state.labels));
   $('v3dWires').addEventListener('click', () => setToggle('wires', !state.wires));
-  $('v3dIsolate').addEventListener('click', () => { if (state.selected) setToggle('isolate', !state.isolate); });
-  $('v3dFitBtn').addEventListener('click', () => { setToggle('fit', !state.fit); if (state.fit) { setToggle('xray', true); setMode('onbody'); } });
-  $('v3dReset').addEventListener('click', () => { select(null); setToggle('isolate', false); setFilter('all'); setMode('onbody'); });
-  function setFilter(f) { state.filter = f; $('v3dFilters').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === f))); paint(); }
+  $('v3dReset').addEventListener('click', () => { select(null); state.isolate = false; setToggle('fit', false); setToggle('xray', false); setFilter('all'); setSheet(false); setMode('onbody'); });
   $('v3dFilters').innerHTML = [['all', 'All'], ...Object.entries(CATS)].map(([k, v]) => `<button type="button" data-filter="${k}" aria-pressed="${k === 'all'}">${v}</button>`).join('');
   $('v3dFilters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFilter(b.dataset.filter); });
-  $('v3dLegend').innerHTML = Object.entries(KIND_LABEL).map(([k, v]) => `<span><i style="background:#${KIND[k].toString(16).padStart(6, '0')}"></i>${v}</span>`).join('');
 
   /* ---------- Pointer: orbit on empty space, select on click, drag parts when exploded ---------- */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tip = $('v3dTip');
+  function setNdc(ev) { const r = renderer.domElement.getBoundingClientRect(); ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); }
   function hit(ev) {
-    const r = renderer.domElement.getBoundingClientRect();
-    ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    const objs = parts.filter(p => p.group.visible).map(p => p.group);
-    for (const h of ray.intersectObjects(objs, true)) {
+    setNdc(ev);
+    for (const h of ray.intersectObjects(parts.filter(p => p.group.visible).map(p => p.group), true)) {
       if (!h.object.visible) continue;
       const m = Array.isArray(h.object.material) ? h.object.material[0] : h.object.material;
       if (m.transparent && m.opacity < 0.3) continue;
@@ -2269,22 +2617,20 @@ async function start() {
   }
   let drag = null, down = null;
   const plane = new THREE.Plane(), tmp = new THREE.Vector3();
+  const draggable = id => state.e > 0.35 && byId[id].cat !== 'electrode';
   renderer.domElement.addEventListener('pointerdown', ev => {
-    down = { x: ev.clientX, y: ev.clientY, t: performance.now() };
+    down = { x: ev.clientX, y: ev.clientY };
     const h = hit(ev);
-    if (h && state.e > 0.35 && byId[h.id].cat !== 'electrode') { // drag-to-inspect, only when exploded
-      controls.enabled = false;
-      const p = byId[h.id];
+    if (h && draggable(h.id)) {
+      controls.enabled = false; // dragging a part must not orbit the scene
       plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(tmp).negate(), h.point);
-      drag = { p, start: h.point.clone(), base: p.drag.clone(), moved: false };
+      drag = { p: byId[h.id], start: h.point.clone(), base: byId[h.id].drag.clone(), moved: false };
       renderer.domElement.setPointerCapture(ev.pointerId);
     }
   }, { capture: true });
   renderer.domElement.addEventListener('pointermove', ev => {
     if (drag) {
-      const r = renderer.domElement.getBoundingClientRect();
-      ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
-      ray.setFromCamera(ndc, camera);
+      setNdc(ev);
       if (ray.ray.intersectPlane(plane, tmp)) {
         drag.p.drag.copy(drag.base).add(tmp.sub(drag.start));
         if (!drag.moved && drag.p.drag.distanceTo(drag.base) > 0.5) { drag.moved = true; if (state.selected !== drag.p.id) select(drag.p.id); }
@@ -2292,52 +2638,62 @@ async function start() {
       }
       tip.hidden = true; return;
     }
-    if (ev.buttons) { tip.hidden = true; return; }
+    if (ev.buttons || ev.pointerType === 'touch') { tip.hidden = true; return; }
     const h = hit(ev), id = h ? h.id : null;
     if (id !== state.hover) { state.hover = id; paint(); }
-    renderer.domElement.style.cursor = id ? (state.e > 0.35 && byId[id].cat !== 'electrode' ? 'move' : 'pointer') : 'grab';
+    renderer.domElement.style.cursor = id ? (draggable(id) ? 'move' : 'pointer') : 'grab';
     if (!id) { tip.hidden = true; return; }
     const r = host.getBoundingClientRect(); tip.hidden = false; tip.textContent = byId[id].info.name;
-    tip.style.left = `${Math.min(ev.clientX - r.left + 14, r.width - 220)}px`; tip.style.top = `${ev.clientY - r.top + 14}px`;
+    tip.style.left = `${Math.min(ev.clientX - r.left + 14, r.width - 230)}px`; tip.style.top = `${ev.clientY - r.top + 14}px`;
   });
   renderer.domElement.addEventListener('pointerup', ev => {
-    const click = down && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 5;
-    if (drag) { controls.enabled = true; const moved = drag.moved; drag = null; if (moved) return; }
+    const click = down && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 6;
+    if (drag) { controls.enabled = true; const moved = drag.moved; drag = null; if (moved) { down = null; return; } }
     if (click) { const h = hit(ev); select(h ? h.id : null); }
     down = null;
   });
   renderer.domElement.addEventListener('dblclick', ev => { const h = hit(ev); if (h) select(h.id, true); });
   renderer.domElement.addEventListener('pointerleave', () => { tip.hidden = true; if (state.hover) { state.hover = null; paint(); } });
 
-  /* ---------- Loop: render only while the panel is open and on screen ---------- */
-  function bottomInset() {
-    const panelEl = document.querySelector('.ov-bottom'), modes = document.querySelector('.ov-modes');
-    const overPanel = getComputedStyle(panelEl).position === 'absolute' ? panelEl.offsetHeight + 12 : 0;
-    const overModes = getComputedStyle(modes).bottom !== 'auto' && getComputedStyle(modes).top === 'auto' ? modes.offsetHeight + 10 : 0;
-    return Math.max(overPanel, overModes);
-  }
+  /* ---------- Size and loop ---------- */
   function resize() {
-    const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
-    camera.setViewOffset(w, h, 0, Math.round(bottomInset() / 2), w, h); // centre the model in the area above the bottom controls
+    const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    const inset = sheetInset(); camera.setViewOffset(w, h, 0, Math.round(inset / 2), w, h); // centre above a collapsed mobile sheet
     camera.updateProjectionMatrix(); dirtyLabels = true;
+    if (BOXES && !userMoved) { const p = pose(state.mode); camera.position.copy(p.pos); controls.target.copy(p.target); }
   }
-  new ResizeObserver(resize).observe(host); resize();
-  let onScreen = true, clock = 0;
-  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; refreshRunning(); }).observe(host);
+  new ResizeObserver(resize).observe(host);
+  let clock = 0;
   function render(t) {
     controls.update();
     if (dirtyWires) { rebuildWires(); dirtyWires = false; }
-    // gentle pulse on the selected part's connections
     clock = t / 1000;
     for (const w of WIRES) if (w.hot) w.mat.emissiveIntensity = reduce ? 0.35 : 0.25 + 0.15 * Math.sin(clock * 3);
     renderer.render(scene, camera);
     if (dirtyLabels) { layoutLabels(); dirtyLabels = false; }
   }
-  function refreshRunning() { renderer.setAnimationLoop(panel.open && onScreen ? render : null); }
+  function refreshRunning() { const on = !view.hidden && document.visibilityState === 'visible'; renderer.setAnimationLoop(on ? render : null); if (on) resize(); }
+  document.addEventListener('visibilitychange', refreshRunning);
+
+  computeBoxes(); resize();
+  { const p = pose('onbody'); camera.position.copy(p.pos); controls.target.copy(p.target); }
   statusEl.hidden = true;
-  apply(); paint(); renderInfo(); syncExplodeUi(); setToggle('labels', true);
+  apply(); paint(); renderPanel(); syncModeUi(); setToggle('labels', true); setSheet(false);
   refreshRunning();
-  const api = { refreshRunning, state, fit, parts: parts.map(p => p.id), wires: WIRES.map(w => w.id), setExplode, setMode, select, setFilter, setToggle, camera, controls, apply, byId, wiresOf };
+  /** Render a still with a transparent background (used to make the site's product images). */
+  function snapshot({ mode = 'onbody', frame = mode, w = 1600, h = 1200, wires = true } = {}) {
+    gsap.killTweensOf(state); state.e = mode === 'exploded' ? 1 : 0; apply(); state.wires = wires; paint(); rebuildWires(); dirtyWires = false;
+    const ow = host.clientWidth, oh = host.clientHeight;
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.clearViewOffset(); camera.updateProjectionMatrix();
+    const H0 = host.clientHeight; Object.defineProperty(host, 'clientHeight', { configurable: true, get: () => h }); Object.defineProperty(host, 'clientWidth', { configurable: true, get: () => w });
+    const p = fitPose(BOXES[frame], DIRS[mode]); delete host.clientHeight; delete host.clientWidth; void H0;
+    camera.position.copy(p.pos); controls.target.copy(p.target); camera.lookAt(p.target); camera.updateMatrixWorld();
+    renderer.render(scene, camera); const url = renderer.domElement.toDataURL('image/png');
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(ow, oh, false); state.wires = true; paint(); resize();
+    return url;
+  }
+  const api = { refreshRunning, state, fit, edgeGap, arm: ARM_INFO, parts: parts.map(p => p.id), wires: WIRES.map(w => w.id), setExplode, setMode, select, setFilter, setToggle, camera, controls, apply, byId, wiresOf, pose, snapshot };
   window.__pod3d = api;
   return api;
 }
