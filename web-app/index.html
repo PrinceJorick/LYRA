@@ -165,22 +165,59 @@ section { padding: 72px 0; border-bottom: 1px solid var(--hair); scroll-margin-t
 .model3d > summary::after { content: ""; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; flex: none; margin-left: 4px; }
 .model3d[open] > summary::after { transform: rotate(-135deg); }
 .model3d > summary > span:first-child { flex: 1; }
-.viewer { padding: 16px; display: grid; gap: 14px; }
-.viewer-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.viewer-bar .btn { min-height: 40px; font-size: var(--step--1); }
-.viewer-bar .slider { flex: 1 1 140px; display: flex; align-items: center; }
-.viewer-bar .slider input { width: 100%; accent-color: var(--violet); }
-.layer-chips { justify-self: start; }
-.viewer-main { display: grid; gap: 14px; }
-@media (min-width: 980px) { .viewer-main { grid-template-columns: minmax(0, 1fr) 320px; } }
-.viewer-canvas { position: relative; height: 560px; border-radius: var(--radius-m); background: radial-gradient(120% 90% at 50% 20%, #FFFFFF 0%, #F3F1F7 60%, #ECE9F2 100%); border: 1px solid var(--hair); overflow: hidden; touch-action: none; }
-@media (max-width: 640px) { .viewer-canvas { height: 420px; } }
-.viewer-canvas canvas { width: 100% !important; height: 100% !important; display: block; cursor: grab; }
-.v3d-status[hidden] { display: none; }
-.v3d-status { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); font-size: var(--step--1); }
-.v3d-tip { position: absolute; pointer-events: none; background: rgba(29,29,31,0.88); color: #fff; font-size: 0.78rem; padding: 5px 9px; border-radius: 6px; max-width: 220px; }
-.v3d-info h3 { font-size: var(--step-1); }
+.viewer { padding: 16px; display: grid; gap: 12px; }
+.stage { position: relative; }
+.viewer-canvas { position: relative; height: 660px; border-radius: var(--radius-m); background: radial-gradient(120% 90% at 50% 12%, #FFFFFF 0%, #F2F0F6 58%, #E8E5EE 100%); border: 1px solid var(--hair); overflow: hidden; touch-action: none; }
+.viewer-canvas canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; cursor: grab; }
+.v3d-leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.v3d-leaders line { stroke: rgba(29,29,31,0.32); stroke-width: 1; }
+.v3d-leaders circle { fill: #1D1D1F; }
+.v3d-labels { position: absolute; inset: 0; pointer-events: none; }
+.v3d-labels[hidden] { display: none; }
+.v3d-label { position: absolute; left: 0; top: 0; pointer-events: auto; font: 600 11.5px var(--font); padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,0.94); border: 1px solid var(--hair-2); color: var(--ink); cursor: pointer; white-space: nowrap; transition: background .15s, color .15s, border-color .15s; }
+.v3d-label[hidden] { display: none; }
+.v3d-label:hover, .v3d-label.on { background: var(--violet); color: #fff; border-color: var(--violet); }
+.ov { position: absolute; z-index: 2; }
+.ov-id { left: 16px; top: 14px; max-width: 290px; pointer-events: none; }
+.ov-id b { font-size: 1.05rem; letter-spacing: -0.01em; display: block; }
+.ov-id .mode { color: var(--violet-ink); font-weight: 600; font-size: var(--step--1); }
+.ov-id p { font-size: 0.78rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.ov-modes { right: 12px; top: 12px; display: flex; gap: 2px; padding: 3px; background: rgba(255,255,255,0.88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--hair); border-radius: 12px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 24px); }
+.ov-modes button { border: 0; background: transparent; font: 500 0.78rem var(--font); padding: 7px 10px; border-radius: 9px; cursor: pointer; color: var(--ink-2); min-height: 32px; }
+.ov-modes button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.ov-modes button:disabled { opacity: 0.4; cursor: default; }
+.ov-modes .sep { width: 1px; background: var(--hair); margin: 4px 2px; }
+.ov-info { right: 12px; top: 64px; width: 320px; max-height: calc(100% - 64px - 170px); overflow: auto; background: rgba(255,255,255,0.97); border: 1px solid var(--hair); border-radius: var(--radius-m); padding: 16px; box-shadow: 0 12px 32px -20px rgba(40,30,80,0.4); }
+.ov-info[hidden] { display: none; }
+.v3d-info-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.v3d-x { border: 0; background: #EFEDE8; width: 28px; height: 28px; border-radius: 99px; cursor: pointer; font-size: 16px; line-height: 1; }
+.ov-info h3 { font-size: var(--step-1); margin-top: 10px; }
+.v3d-role { font-size: var(--step--1); color: var(--ink-2); margin-top: 4px; }
+.ov-info .kv { margin-top: 12px; grid-template-columns: 84px 1fr; }
+.v3d-links { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.78rem; color: var(--ink-2); }
+.v3d-links i, .v3d-legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.ov-bottom { left: 50%; bottom: 12px; transform: translateX(-50%); width: min(940px, calc(100% - 24px)); background: rgba(255,255,255,0.93); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--hair); border-radius: 16px; padding: 10px 12px; display: grid; gap: 8px; box-shadow: 0 12px 32px -22px rgba(40,30,80,0.4); }
+.ov-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ov-row .btn { min-height: 36px; font-size: var(--step--1); padding: 0 14px; }
+.ov-row input[type=range] { flex: 1 1 160px; accent-color: var(--violet); min-width: 120px; }
+.v3d-filters { display: flex; gap: 4px; flex-wrap: wrap; }
+.v3d-filters button { border: 1px solid var(--hair-2); background: var(--surface); font: 500 0.75rem var(--font); padding: 5px 10px; border-radius: 999px; cursor: pointer; color: var(--ink-2); }
+.v3d-filters button[aria-pressed="true"] { background: var(--violet-soft); border-color: var(--violet); color: var(--violet-ink); }
+.v3d-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.72rem; color: var(--muted); }
+.v3d-hint { font-size: 0.72rem; color: var(--muted); margin-left: auto; }
 .fit-note { font-size: var(--step--1); }
+.v3d-status[hidden] { display: none; }
+.v3d-status { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); font-size: var(--step--1); z-index: 1; }
+.v3d-tip { position: absolute; z-index: 3; pointer-events: none; background: rgba(29,29,31,0.88); color: #fff; font-size: 0.78rem; padding: 5px 9px; border-radius: 6px; max-width: 220px; }
+.v3d-tip[hidden] { display: none; }
+@media (max-width: 760px) {
+  .viewer { padding: 10px; }
+  .viewer-canvas { height: 460px; }
+  .ov-info, .ov-bottom { position: static; transform: none; width: auto; max-height: none; margin-top: 10px; box-shadow: none; }
+  .ov-id p { display: none; }
+  .ov-modes { top: auto; bottom: 10px; left: 10px; right: 10px; justify-content: center; max-width: none; }
+  .v3d-hint { margin-left: 0; }
+}
 .model3d-stage { margin: 16px; display: grid; place-items: center; text-align: center; min-height: 360px; border: 1.5px dashed var(--hair-2); border-radius: var(--radius-m); background: repeating-linear-gradient(135deg, transparent 0 10px, rgba(0,0,0,0.018) 10px 20px); padding: 20px; }
 .model3d-stage strong { letter-spacing: 0.08em; font-size: var(--step--1); }
 
@@ -470,22 +507,40 @@ footer .wrap { display: grid; gap: 14px; }
       </aside>
     </div>
     <details class="card model3d" id="model3d">
-      <summary><span>3D hardware model</span><span class="muted small">Exploded view, proposed design</span></summary>
+      <summary><span>3D hardware model</span><span class="muted small">On-body and exploded view, proposed design</span></summary>
       <div class="viewer">
-        <div class="viewer-bar">
-          <button class="btn" id="v3dExplode" aria-pressed="false">Explode</button>
-          <label class="slider"><span class="sr">Explode amount</span><input type="range" id="v3dExplodeVal" min="0" max="1" step="0.01" value="0"></label>
-          <button class="btn" id="v3dXray" aria-pressed="false">X-ray shell</button>
-          <button class="btn" id="v3dFitBtn" aria-pressed="false">Fit check</button>
-          <button class="btn" id="v3dReset">Reset view</button>
-        </div>
-        <div class="seg layer-chips" id="v3dLayers" role="group" aria-label="Show layers"></div>
-        <div class="viewer-main">
-          <div class="viewer-canvas" id="v3d"><div class="v3d-status" id="v3dStatus">Loading the 3D viewer…</div><div class="v3d-tip" id="v3dTip" hidden></div></div>
-          <aside class="v3d-info card pad" id="v3dInfo" aria-live="polite"></aside>
+        <div class="stage">
+          <div class="viewer-canvas" id="v3d">
+            <svg class="v3d-leaders" id="v3dLeaders" aria-hidden="true"></svg>
+            <div class="v3d-labels" id="v3dLabels"></div>
+            <div class="v3d-status" id="v3dStatus">Loading the 3D viewer…</div>
+            <div class="v3d-tip" id="v3dTip" hidden></div>
+            <div class="ov ov-id"><b>LYRA pod</b><span class="mode" id="v3dModeName">On body</span><p>Proposed hardware on a simulated upper arm. Not assembled. Sizes from the LYRA hardware spec; estimates are marked.</p></div>
+            <div class="ov ov-modes" role="toolbar" aria-label="View">
+              <button type="button" id="v3dModeOnbody" aria-pressed="true">On body</button>
+              <button type="button" id="v3dModeExploded" aria-pressed="false">Exploded</button>
+              <span class="sep" aria-hidden="true"></span>
+              <button type="button" id="v3dXray" aria-pressed="false">X-ray</button>
+              <button type="button" id="v3dLabelsBtn" aria-pressed="true">Labels</button>
+              <button type="button" id="v3dWires" aria-pressed="true">Connections</button>
+              <button type="button" id="v3dIsolate" aria-pressed="false" disabled>Isolate</button>
+            </div>
+          </div>
+          <aside class="ov ov-info" id="v3dInfo" aria-live="polite" hidden></aside>
+          <div class="ov ov-bottom">
+            <div class="ov-row">
+              <button type="button" class="btn primary" id="v3dExplode" aria-pressed="false">Explode</button>
+              <label class="sr" for="v3dExplodeVal">Explode amount</label>
+              <input type="range" id="v3dExplodeVal" min="0" max="1" step="0.001" value="0">
+              <button type="button" class="btn" id="v3dFitBtn" aria-pressed="false">Fit check</button>
+              <button type="button" class="btn" id="v3dReset">Reset</button>
+            </div>
+            <div class="ov-row"><div class="v3d-filters" id="v3dFilters" role="group" aria-label="Highlight a group"></div></div>
+            <div class="ov-row"><div class="v3d-legend" id="v3dLegend"></div><span class="v3d-hint">Drag to orbit, scroll or pinch to zoom. Click a part or label to inspect, double-click to focus. When exploded, drag a part to pull it out.</span></div>
+          </div>
         </div>
         <div class="notice fit-note" id="v3dFit" role="note">Computing the fit check…</div>
-        <p class="small muted">Proposed pod, built in the browser from the LYRA Hardware &amp; 3D Printing Specification. Each part says whether its numbers come from the spec, a vendor page, or an estimate. Drag to orbit, scroll to zoom, select a part to inspect it. Loads Three.js 0.170 and GSAP 3.12 from jsDelivr when opened.</p>
+        <p class="small muted">A visualization of LYRA's proposed hardware, not a photograph or an assembled device. Wire colours mark signal, power, ground and electrode links, not real wire colours; GPIO numbers come from the spec's pin table and routing is illustrative. The arm is a simplified model with an assumed 50 mm radius. Loads Three.js 0.170 and GSAP 3.12 from jsDelivr when opened.</p>
         <img id="lyraMark" alt="" hidden src="data:image/png;base64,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">
       </div>
     </details>
@@ -1602,11 +1657,11 @@ boot();
 </script>
 <script type="module">
 /* ====================================================================
-   3D exploded view of the proposed LYRA pod.
-   Every dimension comes from the LYRA Hardware & 3D Printing Specification
-   (source "Spec"), a vendor product page ("Vendor"), or is marked "Estimate".
-   Units: millimetres. Axes: x = pod length (74), z = width (48), y = up (skin at y = 0).
-   Three.js and GSAP load from the CDN only when the panel is first opened.
+   LYRA pod, 3D exploded view on a simulated upper arm.
+   Dimensions: LYRA Hardware & 3D Printing Specification ("Spec"), vendor
+   product pages ("Vendor"), or marked "Estimate". Units: mm.
+   Axes: x = arm axis and pod length (74), z = pod width (48), y = away from skin.
+   Three.js 0.170 and GSAP 3.12 load from jsDelivr when the panel first opens.
    ==================================================================== */
 const panel = document.getElementById('model3d');
 const host = document.getElementById('v3d');
@@ -1620,7 +1675,7 @@ panel.addEventListener('toggle', () => {
       statusEl.textContent = `The 3D viewer could not load (${err.message}). It needs an internet connection to fetch Three.js and GSAP.`;
     });
   }
-  if (viewer) viewer.setRunning(panel.open);
+  if (viewer) viewer.refreshRunning();
 });
 
 async function start() {
@@ -1629,39 +1684,45 @@ async function start() {
   const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
   const { gsap } = await import('https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
 
-  /* ---------- Spec values (LYRA Hardware & 3D Printing Specification) ---------- */
+  /* ---------- Spec values ---------- */
   const SPEC = {
     envelope: [74.0, 48.0, 22.0], cavity: [66.0, 40.0, 16.0], wall: 2.0, top: 1.8, floor: 1.8,
     fillet: 3.75, usbSlot: [9.5, 3.8], plunger: 6.0, plungerRecess: 0.4, ledPipe: 2.5,
     snapHole: 10.5, pcbPocket: 0.8, snapProud: 0.4, electrode: 24, bay: [37.0, 30.0, 6.2],
   };
-  // Thicknesses the spec does not give. Shown as estimates in the inspector and the fit check.
-  const EST = { pcb: 1.6, myoStud: 3.0, qwiic: 2.9, chassis: 1.2, boss: 1.0, gap: 0.3, wroom: [18.0, 25.5, 3.1], usbc: [8.9, 7.4, 3.2] };
+  // Not in the spec: estimates, flagged in the inspector and the fit check.
+  const EST = { pcb: 1.6, myoStud: 3.0, qwiic: 2.9, chassis: 1.2, boss: 1.0, gap: 0.3, wroom: [18.0, 25.5, 3.1], usbc: [8.9, 7.4, 3.2], armR: 50, skin: -2.2 };
   const FLOOR = SPEC.floor, CAV_TOP = SPEC.floor + SPEC.cavity[2];
 
   /* ---------- Renderer, scene, camera ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  host.appendChild(renderer.domElement);
+  host.prepend(renderer.domElement);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, 1, 1, 3000);
+  const camera = new THREE.PerspectiveCamera(30, 1, 1, 4000);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true; controls.minDistance = 60; controls.maxDistance = 600;
-  const HOME = { pos: new THREE.Vector3(165, 135, 195), target: new THREE.Vector3(0, 34, 0) };
-  camera.position.copy(HOME.pos); controls.target.copy(HOME.target);
+  Object.assign(controls, { enableDamping: true, dampingFactor: 0.09, minDistance: 45, maxDistance: 700, minPolarAngle: 0.12, maxPolarAngle: 1.62, screenSpacePanning: true, zoomToCursor: false });
+  const POSES = {
+    onbody: { pos: new THREE.Vector3(105, 115, 205), target: new THREE.Vector3(0, -6, 0) },
+    exploded: { pos: new THREE.Vector3(243, 236, 374), target: new THREE.Vector3(0, 88, 0) },
+  };
+  camera.position.copy(POSES.onbody.pos); controls.target.copy(POSES.onbody.target);
+  const PAN_BOX = new THREE.Box3(new THREE.Vector3(-160, -70, -120), new THREE.Vector3(160, 200, 120));
+  controls.addEventListener('change', () => { controls.target.clamp(PAN_BOX.min, PAN_BOX.max); dirtyLabels = true; });
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d2e6, 1.15));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.3);
-  sun.position.set(70, 170, 90); sun.castShadow = true;
-  Object.assign(sun.shadow.camera, { left: -130, right: 130, top: 130, bottom: -130, near: 10, far: 500 });
-  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d3e6, 1.05));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+  sun.position.set(90, 220, 140); sun.castShadow = true;
+  Object.assign(sun.shadow.camera, { left: -200, right: 200, top: 220, bottom: -160, near: 20, far: 700 });
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.8;
   scene.add(sun);
-  const fill = new THREE.DirectionalLight(0xEDE7FF, 0.7); fill.position.set(-120, 60, -60); scene.add(fill);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShadowMaterial({ opacity: 0.14 }));
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -44; ground.receiveShadow = true; scene.add(ground);
+  const rim = new THREE.DirectionalLight(0xEEE8FF, 0.9); rim.position.set(-160, 80, -120); scene.add(rim);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.ShadowMaterial({ opacity: 0.12 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -EST.armR - 70; ground.receiveShadow = true; scene.add(ground);
 
   /* ---------- Materials and textures ---------- */
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...o });
@@ -1671,21 +1732,20 @@ async function start() {
     draw(c.getContext('2d'), w, h);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
   }
-  /** Top-side PCB texture: board colour, solder-mask outline, castellated pads, silkscreen label. */
-  function pcbTex(color, lines, wMM, dMM, { pads = 'long', silk = '#F4F4F4' } = {}) {
+  /** PCB top: solder mask, edge outline, plated holes (headers removed per Spec) or pads, silkscreen. */
+  function pcbTex(color, lines, wMM, dMM, { pads = 'long' } = {}) {
     const s = 16, W = Math.round(wMM * s), H = Math.round(dMM * s);
     return canvasTex(W, H, (g) => {
       g.fillStyle = color; g.fillRect(0, 0, W, H);
-      g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 3; g.strokeRect(10, 10, W - 20, H - 20);
-      g.fillStyle = '#C9A44C';
-      if (pads === 'long') for (let x = 2.54 * s; x < W - 2 * s; x += 2.54 * s) { g.fillRect(x - 10, 6, 20, 24); g.fillRect(x - 10, H - 30, 20, 24); }
-      if (pads === 'short') for (let y = 2.54 * s; y < H - 2 * s; y += 2.54 * s) g.fillRect(W - 30, y - 10, 24, 20);
-      g.fillStyle = silk; g.textBaseline = 'middle';
+      g.strokeStyle = 'rgba(255,255,255,0.32)'; g.lineWidth = 3; g.strokeRect(10, 10, W - 20, H - 20);
+      const hole = (x, y) => { g.fillStyle = '#C9A44C'; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill(); g.fillStyle = '#0d0d0f'; g.beginPath(); g.arc(x, y, 6.5, 0, 7); g.fill(); };
+      if (pads === 'long') for (let x = 2.54 * s; x < W - 2 * s; x += 2.54 * s) { hole(x, 22); hole(x, H - 22); }
+      if (pads === 'short') for (let y = 2.54 * s; y < H - 2 * s; y += 2.54 * s) hole(W - 22, y);
+      g.fillStyle = '#F2F2F2'; g.textBaseline = 'middle';
       lines.forEach(([txt, size, x, y, align = 'left']) => { g.font = `600 ${size * s}px -apple-system, Helvetica, Arial, sans-serif`; g.textAlign = align; g.fillText(txt, x * s, y * s); });
     });
   }
-  const logoTex = new THREE.TextureLoader().load(document.getElementById('lyraMark').src);
-  logoTex.colorSpace = THREE.SRGBColorSpace;
+  const logoTex = new THREE.TextureLoader().load($('lyraMark').src); logoTex.colorSpace = THREE.SRGBColorSpace;
 
   /* ---------- Geometry helpers ---------- */
   function rrShape(w, d, r) {
@@ -1695,333 +1755,590 @@ async function start() {
     s.lineTo(x + r, y + d); s.quadraticCurveTo(x, y + d, x, y + d - r);
     s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
   }
-  function circlePath(cx, cy, r) { const p = new THREE.Path(); p.absarc(cx, cy, r, 0, Math.PI * 2, true); return p; }
-  /** Extrude a plan shape (x, z) upward by h; bottom at y = 0. */
-  function slab(shape, h, bevel) {
-    const g = new THREE.ExtrudeGeometry(shape, { depth: h, curveSegments: 24, bevelEnabled: !!bevel, ...(bevel || {}) });
-    g.rotateX(-Math.PI / 2); return g;
-  }
+  const circlePath = (cx, cy, r) => { const p = new THREE.Path(); p.absarc(cx, cy, r, 0, Math.PI * 2, true); return p; };
+  /** Extrude a plan shape (x, -z) upward by h; bottom at y = 0. */
+  function slab(shape, h, bevel) { const g = new THREE.ExtrudeGeometry(shape, { depth: h, curveSegments: 24, bevelEnabled: !!bevel, ...(bevel || {}) }); g.rotateX(-Math.PI / 2); return g; }
   const mesh = (geo, mat, cast = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; return m; };
   const box = (w, h, d, mat, r = 0) => { r = Math.min(r, Math.min(w, h, d) / 2 - 0.01); return mesh(r > 0.02 ? new RoundedBoxGeometry(w, h, d, 3, r) : new THREE.BoxGeometry(w, h, d), mat); };
   const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
+  const rot = (o, x, y, z) => { o.rotation.set(x, y, z); return o; };
   const cyl = (rTop, rBot, h, mat, seg = 32) => mesh(new THREE.CylinderGeometry(rTop, rBot, h, seg), mat);
-  /** A PCB: box with a textured top face; returned with its top at y = t. */
-  function pcb(w, d, t, color, tex) {
-    const side = std(color, { roughness: 0.55 });
-    const top = std(0xffffff, { map: tex, roughness: 0.5 });
-    return mesh(new THREE.BoxGeometry(w, t, d), [side, side, top, side, side, side]);
-  }
-  function usbC(dir = 1) { // USB-C receptacle, 8.9 x 7.4 x 3.2 mm (typical; Estimate)
-    const g = new THREE.Group(); const [l, w, h] = EST.usbc;
-    const shell = box(l, h, w, metal(0xB9BDC4, 0.28), 1.2); shell.position.y = h / 2; g.add(shell);
-    const mouth = box(0.6, h * 0.6, w * 0.82, std(0x1b1b1f), 0.25); mouth.position.set(dir * l / 2, h / 2, 0); g.add(mouth);
-    return g;
-  }
-  function jstPH(color = 0xF2EFE6, pins = 2) { // JST-PH socket ~ (2 mm pitch) 6.0 x 4.5 x 6.0 (Estimate)
-    const g = new THREE.Group(); const b = box(2 * pins + 2, 5.5, 4.5, std(color, { roughness: 0.7 }), 0.4); b.position.y = 2.75; g.add(b); return g;
-  }
-  function qwiic() { const g = new THREE.Group(); const b = box(6.0, EST.qwiic, 4.25, std(0x2a2a2a, { roughness: 0.7 }), 0.3); b.position.y = EST.qwiic / 2; g.add(b); return g; }
-  function chip(w, d, h, color = 0x1d1d22) { const c = box(w, h, d, std(color, { roughness: 0.45 }), Math.min(0.3, h / 3)); c.position.y = h / 2; return c; }
-  function smd(n, spanX, spanZ, rnd) { // scattered passives, deterministic
+  function pcb(w, d, t, color, tex) { const side = std(color, { roughness: 0.55 }); return mesh(new THREE.BoxGeometry(w, t, d), [side, side, std(0xffffff, { map: tex, roughness: 0.5 }), side, side, side]); }
+  function usbC(dir = 1) { const g = new THREE.Group(); const [l, w, h] = EST.usbc; g.add(at(box(l, h, w, metal(0xB9BDC4, 0.28), 1.2), 0, h / 2, 0)); g.add(at(box(0.6, h * 0.6, w * 0.82, std(0x1b1b1f), 0.25), dir * l / 2, h / 2, 0)); return g; }
+  function jstPH(color = 0xF2EFE6, pins = 2) { const g = new THREE.Group(); g.add(at(box(2 * pins + 2, 5.5, 4.5, std(color, { roughness: 0.7 }), 0.4), 0, 2.75, 0)); return g; }
+  function qwiic() { const g = new THREE.Group(); g.add(at(box(6.0, EST.qwiic, 4.25, std(0x2a2a2a, { roughness: 0.7 }), 0.3), 0, EST.qwiic / 2, 0)); return g; }
+  function chip(w, d, h, color = 0x1d1d22) { return at(box(w, h, d, std(color, { roughness: 0.45 }), Math.min(0.3, h / 3)), 0, h / 2, 0); }
+  function smd(n, spanX, spanZ, rnd) {
     const g = new THREE.Group(); const m = std(0x8a6b4a, { roughness: 0.5 });
     for (let i = 0; i < n; i++) { const a = Math.sin(i * 91.7 + rnd) * 0.5 + 0.5, b = Math.sin(i * 47.3 + rnd * 3) * 0.5 + 0.5;
       const p = box(1.6, 0.55, 0.8, m); p.position.set((a - 0.5) * spanX, 0.28, (b - 0.5) * spanZ); p.rotation.y = (i % 2) * Math.PI / 2; g.add(p); }
     return g;
   }
 
-  /* ---------- Parts ---------- */
-  const parts = []; const byId = {};
-  const LAYERS = { enclosure: 'Enclosure', electronics: 'Electronics', power: 'Power', skin: 'Skin interface', wiring: 'Wiring' };
-  function addPart(id, layer, group, home, explode, info) {
+  /* ---------- Simulated upper arm (assumed 50 mm radius, ~31 cm circumference) ---------- */
+  const ARM_PROFILE = [[-185, 0], [-182, 22], [-172, 38], [-140, 41], [-90, 44.5], [-40, 48.2], [0, 50], [45, 52.4], [95, 53.2], [130, 50.5], [152, 44], [168, 32], [178, 16], [182, 0]];
+  const armR = x => { // radius along the arm axis, linear between profile points
+    for (let i = 1; i < ARM_PROFILE.length; i++) { const [x0, r0] = ARM_PROFILE[i - 1], [x1, r1] = ARM_PROFILE[i]; if (x <= x1) return r0 + (r1 - r0) * (x - x0) / (x1 - x0); }
+    return 0;
+  };
+  const ARM_Y = EST.skin - EST.armR; // arm axis height: skin top at y = -2.2 under the pod centre
+  const skinY = (x, z) => ARM_Y + Math.sqrt(Math.max(0, armR(x) ** 2 - z * z));
+  { const pts = new THREE.SplineCurve(ARM_PROFILE.map(([x, r]) => new THREE.Vector2(r, x))).getPoints(90);
+    const geo = new THREE.LatheGeometry(pts, 128); geo.rotateZ(-Math.PI / 2); geo.translate(0, ARM_Y, 0);
+    const skinMat = new THREE.MeshPhysicalMaterial({ color: 0xD2A285, roughness: 0.62, sheen: 0.35, sheenRoughness: 0.8, sheenColor: 0xF3D2C0, clearcoat: 0.05 });
+    const arm = mesh(geo, skinMat); arm.userData.isArm = true; scene.add(arm); }
+
+  /* ---------- Parts registry ---------- */
+  const parts = [], byId = {};
+  const CATS = { sensors: 'Sensors', processing: 'Processing', power: 'Power', enclosure: 'Enclosure', wiring: 'Wiring', electrode: 'Electrode system' };
+  function addPart(id, cat, group, home, explode, info, label) {
     group.position.copy(home); group.userData.partId = id;
     group.traverse(o => { if (o.isMesh) { o.userData.partId = id; o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); } });
     scene.add(group);
-    const p = { id, layer, group, home: home.clone(), explode: new THREE.Vector3(...explode), info };
+    const p = { id, cat, group, home: home.clone(), explode: new THREE.Vector3(...explode), drag: new THREE.Vector3(), info, label };
     parts.push(p); byId[id] = p; return p;
   }
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  // Layout: computed bottom-up so the fit check uses real stack heights.
+  /* ---------- Layout (bottom-up, so the fit check uses real stack heights) ---------- */
   const myo = { w: 37.57, d: 35.90, x: -33 + 37.57 / 2 + 0.6, z: 0 };
-  const snapRel = [[-13, -8, 'END'], [13, -8, 'MID'], [0, 13, 'REF']]; // Estimate: pattern not published in the sources read
+  const snapRel = [[-13, -8, 'END'], [13, -8, 'MID'], [0, 13, 'REF']]; // Estimate: not published in the sources read
   const snapsXZ = snapRel.map(([dx, dz, n]) => [myo.x + dx, myo.z + dz, n]);
   const bmi = { s: 25.40, x: 33 - 12.7 - 1.2, z: -20 + 12.7 + 0.6 };
   const tps = { l: 17.0, w: 11.0, h: 3.0, x: 33 - 8.5 - 1.2, z: bmi.z + 12.7 + 1.0 + 5.5 };
-  const myoY0 = FLOOR - SPEC.pcbPocket;                                         // PCB sits in the 0.8 mm pocket
+  const myoY0 = FLOOR - SPEC.pcbPocket;
   const layerA = [myoY0 + EST.pcb + EST.myoStud, FLOOR + EST.boss + EST.pcb + EST.qwiic, FLOOR + tps.h];
-  const chassisY0 = Math.max(...layerA) + EST.gap;
-  const bedY = chassisY0 + EST.chassis;                                           // battery bay floor
+  const chassisY0 = Math.max(...layerA) + EST.gap, bedY = chassisY0 + EST.chassis;
   const bay = { x: -33 + SPEC.bay[0] / 2 + 1.8, z: 0 };
-  const max = { l: 20.3, w: 25.7, h: 7.2, x: 33 - 10.15 - 1.0, z: 0 };           // rotated 90 deg to share the layer
-  const bqY0 = bedY + SPEC.bay[2];                                                // rests on the bay walls
+  const max = { l: 20.3, w: 25.7, h: 7.2, x: 33 - 10.15 - 1.0, z: 0 };
+  const bqY0 = bedY + SPEC.bay[2];
   const bq = { l: 41.0, w: 33.0, h: 2.0, x: bay.x + 2.0, z: 0 };
   const layerB = [bqY0 + bq.h, bedY + max.h];
   const espY0 = Math.max(...layerB) + EST.gap;
   const esp = { l: 62.74, w: 25.40, x: 0, z: 6.5 };
   const espTop = espY0 + EST.pcb + EST.wroom[2];
+  const STATUS = 'Proposed. Selected in the spec, not assembled or tested.';
 
-  // Skin side: adhesive carrier patch and electrodes
-  { const g = new THREE.Group();
-    const patch = mesh(slab((() => { const s = rrShape(104, 78, 30); snapsXZ.forEach(([x, z]) => s.holes.push(circlePath(x, -z, 5.5))); return s; })(), 0.45), std(0xEFE8DC, { roughness: 0.95 }));
-    g.add(patch);
-    const tab = mesh(slab((() => { const s = new THREE.Shape(); s.moveTo(40, -28); s.lineTo(58, -44); s.lineTo(50, -50); s.lineTo(32, -34); return s; })(), 0.3), std(0xF7F3EC, { roughness: 0.95 }));
-    g.add(tab);
-    addPart('patch', 'skin', g, V(0, -0.45, 0), [0, -22, 0], { name: 'Adhesive carrier patch', src: 'Estimate', size: 'About 104 × 78 mm (not in the spec: "custom die-cut patch")', mat: 'Hypoallergenic adhesive', role: 'Holds the pod and electrodes on the upper arm; the side clips latch onto it.' }); }
+  /* ---------- Electrode system ---------- */
+  { // adhesive carrier patch, conforming to the arm (alpha-masked plane, holes at the snaps)
+    const PW = 104, PD = 78, geo = new THREE.PlaneGeometry(PW, PD, 64, 48); geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setY(i, skinY(pos.getX(i), pos.getZ(i)) + 0.25 - EST.skin);
+    geo.computeVertexNormals();
+    const mask = canvasTex(832, 624, (g, W, H) => {
+      g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff';
+      const r = 30 * W / PW; g.beginPath(); g.roundRect(4, 4, W - 8, H - 8, r); g.fill();
+      g.globalCompositeOperation = 'destination-out';
+      snapsXZ.forEach(([x, z]) => { g.beginPath(); g.arc((x + PW / 2) / PW * W, (z + PD / 2) / PD * H, 12.5 * W / PW, 0, 7); g.fill(); });
+    });
+    mask.colorSpace = THREE.NoColorSpace;
+    const m = mesh(geo, std(0xEFE8DC, { roughness: 0.95, alphaMap: mask, alphaTest: 0.5, side: THREE.DoubleSide }));
+    const g = new THREE.Group(); g.add(m);
+    const patchPart = addPart('patch', 'electrode', g, V(0, EST.skin, 0), [0, 0, 0], {
+      name: 'Adhesive carrier patch', src: 'Estimate', role: 'Holds the pod and electrodes on the skin; the TPU side clips latch onto it.',
+      spec: 'Hypoallergenic adhesive, custom die-cut (Spec). About 104 × 78 mm here (Estimate).', io: 'Mechanical only.', status: STATUS }, 'Adhesive patch');
+    patchPart.anchorOverride = V(40, skinY(40, 30) + 0.25 - EST.skin, 30); // a corner the camera can see
+  }
   snapsXZ.forEach(([x, z, n], i) => {
     const g = new THREE.Group();
-    const foam = cyl(12, 12, 0.9, std(0xF4F4F2, { roughness: 0.9 }), 48); foam.position.y = 0.45 + 0.9; g.add(foam);
-    const gel = cyl(9.5, 9.5, 0.9, std(0x9FB7C2, { roughness: 0.18, transparent: true, opacity: 0.85 }), 48); gel.position.y = 0.45; g.add(gel);
-    const stud = cyl(1.9, 1.9, 2.2, metal(0xC9CCD1)); stud.position.y = 2.4 + 1.1; g.add(stud);
-    addPart(`electrode${i}`, 'skin', g, V(x, -2.7, z), [0, -36, 0], { name: `Electrode, ${n}`, src: 'Spec', size: 'Ø 24 mm Ag/AgCl hydrogel snap pad', mat: 'Foam backing, conductive hydrogel, metal snap stud', role: `${n === 'REF' ? 'Reference' : n === 'MID' ? 'Mid-muscle' : 'End-of-muscle'} electrode. Snaps onto the MyoWare 2.0 female snap through the baseplate. Snap position is an estimate.` });
+    g.add(at(cyl(9.5, 9.5, 0.9, std(0x9FB7C2, { roughness: 0.18, transparent: true, opacity: 0.88 }), 48), 0, 0.45, 0));
+    g.add(at(cyl(12, 12, 0.9, std(0xF4F4F2, { roughness: 0.9 }), 48), 0, 1.35, 0));
+    g.add(at(cyl(1.9, 1.9, 2.2, metal(0xC9CCD1)), 0, 2.9, 0));
+    const tilt = Math.asin(Math.max(-1, Math.min(1, z / armR(x))));
+    g.rotation.x = tilt; // sit flush on the curved skin
+    const p = addPart(`electrode${i}`, 'electrode', g, V(x, skinY(x, z), z), [0, 0, 0], {
+      name: `Electrode ${n}`, src: 'Spec', role: `${n === 'REF' ? 'Reference' : n === 'MID' ? 'Mid-muscle' : 'End-of-muscle'} sEMG electrode on the deltoid.`,
+      spec: 'Ø 24 mm Ag/AgCl hydrogel snap pad (Spec). Snap position under the board is an Estimate.',
+      io: `Snaps directly onto the MyoWare 2.0 ${n} snap. No cable: MyoWare 2.0 electrodes attach to the board.`, status: STATUS }, i === 0 ? 'Electrodes ×3' : null);
+    p.snapName = n;
   });
 
-  // Enclosure: baseplate, chassis, shell, clips, plug, plunger, LED pipe
+  /* ---------- Enclosure ---------- */
   { const s = rrShape(SPEC.envelope[0], SPEC.envelope[1], 14);
     snapsXZ.forEach(([x, z]) => s.holes.push(circlePath(x, -z, SPEC.snapHole / 2)));
-    const g = new THREE.Group(); g.add(mesh(slab(s, SPEC.floor), std(0xF5F2F9, { roughness: 0.45 })));
-    const pocket = mesh(slab(rrShape(myo.w + 0.4, myo.d + 0.4, 4), 0.02), std(0xE4DDF0)); pocket.position.set(myo.x, SPEC.floor - 0.01, myo.z); g.add(pocket);
-    addPart('baseplate', 'enclosure', g, V(0, 0, 0), [0, -10, 0], { name: 'Skin-side electrode baseplate', src: 'Spec', size: '74.0 × 48.0 mm plan, 1.8 mm floor, 3 × Ø 10.5 mm snap holes, 0.8 mm PCB pocket', mat: 'Biocompatible SLA resin (ISO 10993-5/-10) or virgin PETG', role: 'Skin-facing floor. MyoWare snaps pass through and sit 0.3–0.5 mm proud. Plan corner radius is an estimate.' }); }
+    const g = new THREE.Group(); g.add(mesh(slab(s, SPEC.floor), std(0xF2EEF7, { roughness: 0.5 })));
+    g.add(at(mesh(slab(rrShape(myo.w + 0.4, myo.d + 0.4, 4), 0.02), std(0xE2DBEE)), myo.x, SPEC.floor - 0.01, myo.z));
+    const lip = rrShape(SPEC.envelope[0] - 2 * SPEC.wall - 0.4, SPEC.envelope[1] - 2 * SPEC.wall - 0.4, 12); lip.holes.push(rrShape(SPEC.envelope[0] - 2 * SPEC.wall - 2.4, SPEC.envelope[1] - 2 * SPEC.wall - 2.4, 11));
+    g.add(at(mesh(slab(lip, 1.4), std(0xE9E3F2, { roughness: 0.5 })), 0, SPEC.floor, 0)); // locating lip, 0.20 mm radial fit to the shell
+    addPart('baseplate', 'enclosure', g, V(0, 0, 0), [0, 16, 0], {
+      name: 'Skin-side baseplate', src: 'Spec', role: 'Skin-facing floor. MyoWare snaps pass through and sit 0.3–0.5 mm proud.',
+      spec: '74.0 × 48.0 mm, 1.8 mm floor, 3 × Ø 10.5 mm snap holes, 0.8 mm PCB pocket, 0.20 mm shell fit. Biocompatible SLA resin or virgin PETG. Flat floor.', io: 'Mechanical.', status: STATUS }, 'Baseplate');
+  }
   { const g = new THREE.Group();
-    const plate = mesh(slab(rrShape(SPEC.cavity[0] - 0.4, SPEC.cavity[1] - 0.4, 10), EST.chassis), std(0xE9E4F4, { roughness: 0.7 }));
-    g.add(plate);
-    const t = 1.2, [bl, bw, bh] = SPEC.bay, wallM = std(0xDCD4EC, { roughness: 0.7 });
-    [[0, (bw + t) / 2, bl + 2 * t, t], [0, -(bw + t) / 2, bl + 2 * t, t], [(bl + t) / 2, 0, t, bw], [-(bl + t) / 2, 0, t, bw]].forEach(([x, z, w, d]) => {
-      const wall = box(w, bh, d, wallM); wall.position.set(bay.x + x, EST.chassis + bh / 2, bay.z + z); g.add(wall); });
-    const kapton = box(bl - 0.2, 0.06, bw - 0.2, std(0xD98A2B, { roughness: 0.3, transparent: true, opacity: 0.85 })); kapton.position.set(bay.x, EST.chassis + 0.05, bay.z); g.add(kapton);
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { // M2 heat-set inserts under the BMI270 (Spec), seen through the plate
-      const ins = cyl(1.6, 1.6, 3.0, metal(0xC8A24A, 0.35), 16); ins.position.set(bmi.x + sx * 10.2, -1.5 + 0.01, bmi.z + sz * 10.2); g.add(ins); });
-    addPart('chassis', 'enclosure', g, V(0, chassisY0, 0), [0, 14, 0], { name: 'Internal electronics chassis', src: 'Spec', size: `Battery bay 37.0 × 30.0 × 6.2 mm (walled), Kapton liner; plate ${EST.chassis} mm (estimate)`, mat: 'PETG (or ASA), 0.16 mm layers, 4 perimeters, 30% gyroid', role: 'Rigid frame: isolates the LiPo from solder joints and holds the BMI270 on M2 × 3 mm brass heat-set inserts to avoid vibration artifacts.' }); }
-  { const g = new THREE.Group(), shellM = std(0xFCFBFE, { roughness: 0.42 }); shellM.userData.xray = true;
+    g.add(mesh(slab(rrShape(SPEC.cavity[0] - 0.4, SPEC.cavity[1] - 0.4, 10), EST.chassis), std(0xE6E0F1, { roughness: 0.7 })));
+    const t = 1.2, [bl, bw, bh] = SPEC.bay, wallM = std(0xD9D0EA, { roughness: 0.7 });
+    [[0, (bw + t) / 2, bl + 2 * t, t], [0, -(bw + t) / 2, bl + 2 * t, t], [(bl + t) / 2, 0, t, bw], [-(bl + t) / 2, 0, t, bw]].forEach(([x, z, w, d]) => g.add(at(box(w, bh, d, wallM), bay.x + x, EST.chassis + bh / 2, bay.z + z)));
+    g.add(at(box(bl - 0.2, 0.06, bw - 0.2, std(0xD98A2B, { roughness: 0.3, transparent: true, opacity: 0.85 })), bay.x, EST.chassis + 0.05, bay.z));
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { // M2 × 3 heat-set inserts in bosses under the BMI270 (Spec)
+      g.add(at(cyl(2.6, 2.6, chassisY0 - FLOOR, std(0xE6E0F1, { roughness: 0.7 }), 20), bmi.x + sx * 10.2, -(chassisY0 - FLOOR) / 2, bmi.z + sz * 10.2));
+      g.add(at(cyl(1.6, 1.6, 3.0, metal(0xC8A24A, 0.35), 16), bmi.x + sx * 10.2, -(chassisY0 - FLOOR) + 1.5, bmi.z + sz * 10.2)); });
+    addPart('chassis', 'enclosure', g, V(0, chassisY0, 0), [0, 46, 0], {
+      name: 'Internal chassis', src: 'Spec', role: 'Rigid frame: walls the LiPo off from solder joints, holds the BMI270 on brass inserts against vibration.',
+      spec: `Battery bay 37.0 × 30.0 × 6.2 mm with Kapton liner, M2 × 3 heat-set inserts. PETG, 4 perimeters, 30% gyroid. Plate ${EST.chassis} mm (Estimate).`, io: 'Mechanical.', status: STATUS }, 'Chassis');
+  }
+  { const g = new THREE.Group(), shellM = std(0xFBFAFD, { roughness: 0.38 }), recess = std(0x2b2733, { roughness: 0.6 });
     const wallH = SPEC.cavity[2];
     const ring = rrShape(SPEC.envelope[0], SPEC.envelope[1], 14); ring.holes.push(rrShape(SPEC.envelope[0] - 2 * SPEC.wall, SPEC.envelope[1] - 2 * SPEC.wall, 12));
-    const walls = mesh(slab(ring, wallH), shellM); g.add(walls);
+    g.add(mesh(slab(ring, wallH), shellM));
     const b = SPEC.fillet, capH = SPEC.top, bevelT = SPEC.envelope[2] - SPEC.floor - wallH - capH;
-    const cap = mesh(slab(rrShape(SPEC.envelope[0] - 2 * b, SPEC.envelope[1] - 2 * b, 14 - b), capH, { bevelThickness: bevelT, bevelSize: b, bevelSegments: 8 }), shellM);
-    cap.position.y = wallH; g.add(cap);
+    g.add(at(mesh(slab(rrShape(SPEC.envelope[0] - 2 * b, SPEC.envelope[1] - 2 * b, 14 - b), capH, { bevelThickness: bevelT, bevelSize: b, bevelSegments: 8 }), shellM), 0, wallH, 0));
     const topY = wallH + capH + bevelT;
+    const seamLine = mesh(slab((() => { const s = rrShape(SPEC.envelope[0] + 0.1, SPEC.envelope[1] + 0.1, 14.05); s.holes.push(rrShape(SPEC.envelope[0] - 0.3, SPEC.envelope[1] - 0.3, 13.8)); return s; })(), 0.35), std(0xC9C1D8, { roughness: 0.7 }), false);
+    seamLine.position.y = -0.05; g.add(seamLine); // shell-to-baseplate parting line
     const logo = mesh(new THREE.PlaneGeometry(10.8, 14), new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, alphaTest: 0.1, depthWrite: false, roughness: 0.6 }), false);
     logo.rotation.x = -Math.PI / 2; logo.position.set(-18, topY + 0.03, 0); g.add(logo);
-    const slot = box(1.2, SPEC.usbSlot[1], SPEC.usbSlot[0], std(0x2b2733), 1.2); slot.position.set(-SPEC.envelope[0] / 2 + 0.5, bqY0 + 1.0 - FLOOR, bq.z); g.add(slot);
-    addPart('shell', 'enclosure', g, V(0, FLOOR, 0), [0, 80, 0], { name: 'Upper protective dome shell', src: 'Spec', size: '74.0 × 48.0 × 22.0 mm envelope; 2.0 mm walls, 1.8 mm top, 3.5–4.0 mm edge fillets; 9.5 × 3.8 mm USB-C slot', mat: 'Medical/food-grade PETG (or ASA)', role: 'Impact protection during convulsive events. Plan corner radius is an estimate. The USB-C slot is drawn where the charger connector lands in this layout.' });
-    parts.at(-1).topY = FLOOR + topY; }
+    const btnRing = mesh(new THREE.RingGeometry(SPEC.plunger / 2 + 0.05, SPEC.plunger / 2 + 0.6, 40), recess, false); btnRing.rotation.x = -Math.PI / 2; btnRing.position.set(4, topY + 0.02, 0); g.add(btnRing);
+    const ledRing = mesh(new THREE.RingGeometry(SPEC.ledPipe / 2, SPEC.ledPipe / 2 + 0.35, 24), recess, false); ledRing.rotation.x = -Math.PI / 2; ledRing.position.set(24, topY + 0.02, 0); g.add(ledRing);
+    g.add(at(box(1.2, SPEC.usbSlot[1], SPEC.usbSlot[0], recess, 1.2), -SPEC.envelope[0] / 2 + 0.5, bqY0 + 1.0 - FLOOR, bq.z));
+    [-1, 1].forEach(side => g.add(at(box(15, 3, 0.8, recess, 0.3), 0, 4, side * (SPEC.envelope[1] / 2 - 0.3)))); // latch pockets for the side clips
+    addPart('shell', 'enclosure', g, V(0, FLOOR, 0), [0, 136, 0], {
+      name: 'Upper dome shell', src: 'Spec', role: 'Impact protection during convulsive events; carries the cancel plunger, LED pipe and USB-C slot.',
+      spec: '74.0 × 48.0 × 22.0 mm envelope, 2.0 mm walls (2.4 mm at latch pockets), 1.8 mm top, 3.5–4.0 mm fillets, 9.5 × 3.8 mm USB-C slot. PETG or ASA. Plan corner radius: Estimate.', io: 'Mechanical. No screws: snap fit with 0.20 mm radial clearance.', status: STATUS }, 'Shell');
+    parts.at(-1).topY = FLOOR + topY;
+  }
   const shellTop = byId.shell.topY;
+  { const g = new THREE.Group(); g.add(at(cyl(SPEC.plunger / 2, SPEC.plunger / 2, 3.0, std(0xC8B8EE, { roughness: 0.75 }), 40), 0, -1.5, 0));
+    addPart('plunger', 'enclosure', g, V(4, shellTop - SPEC.plungerRecess, 0), [0, 154, 0], {
+      name: 'Cancel plunger', src: 'Spec', role: 'Presses the tactile switch to cancel an alert. Recessed against accidental presses.',
+      spec: 'Ø 6.0 mm captive plunger, 0.4 mm below the shell surface.', io: 'Pushes the 6 × 6 mm tactile switch.', status: STATUS }, null); }
   { const g = new THREE.Group();
-    const plunger = cyl(SPEC.plunger / 2, SPEC.plunger / 2, 3.0, std(0xC8B8EE, { roughness: 0.75 }), 40); plunger.position.y = -1.5; g.add(plunger);
-    addPart('plunger', 'enclosure', g, V(4, shellTop - SPEC.plungerRecess, 0), [0, 96, 0], { name: 'Cancel plunger', src: 'Spec', size: 'Ø 6.0 mm, captive, recessed 0.4 mm below the shell', mat: 'Printed with the shell set (material not stated)', role: 'Presses the 6 × 6 mm tactile switch (GPIO11, active-low) to cancel an alert. Recessed to prevent accidental triggers.' }); }
+    g.add(at(box(6, 3.5, 6, std(0x2a2a30), 0.4), 0, 1.75, 0)); g.add(at(cyl(1.75, 1.75, 1.2, std(0x1a1a1a), 20), 0, 4.1, 0));
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => g.add(at(box(0.6, 0.4, 1.4, metal(0xC9CCD1)), sx * 3.2, 0.2, sz * 2.25)));
+    addPart('tact', 'enclosure', g, V(4, shellTop - SPEC.top - 2.2 - 4.7, 0), [0, 112, 0], {
+      name: 'Cancel switch', src: 'Spec', role: 'Wearer cancels a possible-event alert from the pod (same logic as the phone button).',
+      spec: '6 × 6 mm momentary tactile switch, active-low to GND. Height 3.5 mm and mounting under the plunger: Estimate.', io: 'Out: GPIO11 on the ESP32-S3 (Spec), GND.', status: STATUS }, 'Cancel switch'); }
   { const g = new THREE.Group();
-    const sw = box(6, 3.5, 6, std(0x2a2a30), 0.4); sw.position.y = 1.75; g.add(sw);
-    const act = cyl(1.75, 1.75, 1.2, std(0x1a1a1a), 20); act.position.y = 3.5 + 0.6; g.add(act);
-    addPart('tact', 'enclosure', g, V(4, shellTop - SPEC.top - 2.2 - 4.7, 0), [0, 66, 0], { name: 'Tactile switch', src: 'Spec', size: '6 × 6 mm footprint; height 3.5 mm (estimate)', mat: 'Momentary switch to GND', role: 'Wired to GPIO11. Mounting under the plunger is an assumption; the spec does not say where it is fixed.' }); }
-  { const g = new THREE.Group();
-    const pipe = cyl(SPEC.ledPipe / 2, SPEC.ledPipe / 2, 5.0, new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transmission: 0.9, thickness: 2, ior: 1.57 }), 24); pipe.position.y = -2.5; g.add(pipe);
-    const glow = cyl(SPEC.ledPipe / 2 + 0.05, SPEC.ledPipe / 2 + 0.05, 0.15, std(0x3CC3E6, { emissive: 0x3CC3E6, emissiveIntensity: 0.8 }), 24); glow.position.y = 0.02; g.add(glow);
-    addPart('ledpipe', 'enclosure', g, V(24, shellTop, 0), [0, 92, 0], { name: 'Status LED light pipe', src: 'Spec', size: 'Ø 2.5 mm', mat: 'Clear PETG', role: 'Carries the status LED (GPIO48 or GPIO12) to the top of the shell.' }); }
+    g.add(at(cyl(SPEC.ledPipe / 2, SPEC.ledPipe / 2, 5.0, new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transmission: 0.9, thickness: 2, ior: 1.57 }), 24), 0, -2.5, 0));
+    g.add(at(cyl(SPEC.ledPipe / 2 + 0.05, SPEC.ledPipe / 2 + 0.05, 0.15, std(0x3CC3E6, { emissive: 0x3CC3E6, emissiveIntensity: 0.5 }), 24), 0, 0.02, 0));
+    addPart('ledpipe', 'enclosure', g, V(24, shellTop, 0), [0, 150, 0], {
+      name: 'Status LED pipe', src: 'Spec', role: 'Brings the status LED to the shell surface.', spec: 'Ø 2.5 mm clear PETG.', io: 'Light from the LED on GPIO48 (or GPIO12).', status: STATUS }, null); }
   [-1, 1].forEach((side, i) => {
     const g = new THREE.Group(), m = std(0xB7A2E8, { roughness: 0.85 });
-    const arm = box(22, 10, 3.2, m, 1.2); arm.position.y = 5; g.add(arm);
-    const hook = box(22, 1.6, 4.4, m, 0.6); hook.position.set(0, 0.8, side * -1.6); g.add(hook);
-    addPart(`clip${i}`, 'enclosure', g, V(0, 1.2, side * (SPEC.envelope[1] / 2 + 1.6)), [0, 6, side * 22], { name: `Retention clip, ${side < 0 ? 'left' : 'right'}`, src: 'Spec', size: 'Cantilever root 1.2 mm with 0.6 mm fillet, 0.30 mm clearance; overall size is an estimate', mat: 'TPU 95A, 0.20 mm layers, 100% concentric', role: 'Tool-free snap latch onto the adhesive carrier patch; absorbs shock.' });
+    const reach = 10 - (skinY(0, side * (SPEC.envelope[1] / 2 + 1.6)) - 0); // down to the patch on the curved arm
+    g.add(at(box(14, reach, 2.4, m, 1.0), 0, 10 - reach / 2, 0));
+    g.add(at(box(14, 1.4, 4.2, m, 0.6), 0, 10 - reach + 0.7, side * 1.2)); // foot that hooks the patch
+    g.add(at(box(14, 1.6, 2.2, m, 0.6), 0, 4.0, -side * 2.0)); // latch nose into the shell pocket
+    addPart(`clip${i}`, 'enclosure', g, V(0, 0, side * (SPEC.envelope[1] / 2 + 1.6)), [0, 16, side * 30], {
+      name: `Retention clip, ${side < 0 ? 'left' : 'right'}`, src: 'Spec', role: 'Tool-free latch from the shell onto the adhesive patch; absorbs shock.',
+      spec: 'TPU 95A, 1.2 mm cantilever root, 0.6 mm fillet, 0.30 mm clearance. Overall size: Estimate (here stretched to reach the curved arm).', io: 'Mechanical.', status: STATUS }, i === 1 ? 'Side clips' : null); // label the clip facing the camera
   });
   { const g = new THREE.Group(), m = std(0xB7A2E8, { roughness: 0.85 });
-    const plug = box(2.4, SPEC.usbSlot[1] - 0.3, SPEC.usbSlot[0] - 0.3, m, 1.0); g.add(plug);
-    const tether = box(1.0, 0.8, 9, m, 0.3); tether.position.set(-1.0, -SPEC.usbSlot[1] / 2 - 0.6, 4); g.add(tether);
-    addPart('usbplug', 'enclosure', g, V(-SPEC.envelope[0] / 2 - 1.0, bqY0 + 1.0, bq.z), [-18, 0, 0], { name: 'USB-C friction plug', src: 'Spec', size: 'Fits the 9.5 × 3.8 mm slot, 0.15 mm interference', mat: 'TPU 95A', role: 'Tethered plug that seals the charging port against sweat.' }); }
+    g.add(box(2.4, SPEC.usbSlot[1] - 0.3, SPEC.usbSlot[0] - 0.3, m, 1.0)); g.add(at(box(1.0, 0.8, 9, m, 0.3), -1.0, -SPEC.usbSlot[1] / 2 - 0.6, 4));
+    addPart('usbplug', 'enclosure', g, V(-SPEC.envelope[0] / 2 - 1.0, bqY0 + 1.0, bq.z), [-26, 78, 0], {
+      name: 'USB-C plug', src: 'Spec', role: 'Tethered plug that seals the charging port against sweat.', spec: 'TPU 95A, 0.15 mm interference fit in the 9.5 × 3.8 mm slot.', io: 'Mechanical.', status: STATUS }, null); }
 
-  // Electronics
+  /* ---------- Sensors and processing ---------- */
   { const g = new THREE.Group();
-    const tex = pcbTex('#26262b', [['MyoWare 2.0', 3.2, 3, 4], ['Muscle Sensor', 2.2, 3, 8], ['v2.0.4', 2.0, 3, 11.4]], myo.w, myo.d, { pads: 'none' });
-    const outline = rrShape(myo.w, myo.d, 4);
-    const board = mesh(slab(outline, EST.pcb), [std(0x26262b), std(0x26262b)]); g.add(board);
-    const top = mesh(new THREE.PlaneGeometry(myo.w - 0.2, myo.d - 0.2), std(0xffffff, { map: tex }), false); top.rotation.x = -Math.PI / 2; top.position.y = EST.pcb + 0.01; g.add(top);
-    snapRel.forEach(([dx, dz]) => { // female snaps on the BOTTOM (Vendor), protrude through the baseplate
-      const s = cyl(4.6, 4.6, myoY0 + SPEC.snapProud, metal(0xCDD0D5, 0.25), 32); s.position.set(dx, -(myoY0 + SPEC.snapProud) / 2, dz); g.add(s);
-      const ringT = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.5, 10, 32), metal(0x9EA2A8)); ringT.rotation.x = Math.PI / 2; ringT.position.set(dx, -(myoY0 + SPEC.snapProud) + 0.1, dz); g.add(ringT); });
-    [[13.5, -9, '+'], [13.5, 0, '−'], [13.5, 9, 'ENV']].forEach(([dx, dz]) => { // shield studs on the TOP (Vendor): power and envelope output
-      const s = cyl(2.0, 2.4, EST.myoStud, metal(0xCDD0D5, 0.25), 24); s.position.set(dx, EST.pcb + EST.myoStud / 2, dz); g.add(s); });
-    const pot = cyl(1.6, 1.6, 1.0, std(0xEDEDED), 16); pot.position.set(-6, EST.pcb + 0.5, 10); g.add(pot); // gain adjust (Vendor: adjustable gain); position estimated
-    const smdG = smd(14, 20, 18, 3.1); smdG.position.set(-2, EST.pcb, -2); g.add(smdG);
-    const ic = chip(4, 4, 1.0); ic.position.set(2, EST.pcb, 4); g.add(ic);
-    [[-14, 13, 0x2ecc71], [-11, 13, 0xe74c3c]].forEach(([x, z, c]) => { const l = box(1.6, 0.6, 0.8, std(c, { emissive: c, emissiveIntensity: 0.4 })); l.position.set(x, EST.pcb + 0.3, z); g.add(l); });
-    addPart('myoware', 'electronics', g, V(myo.x, myoY0, myo.z), [0, 4, 0], { name: 'MyoWare 2.0 muscle sensor (v2.0.4)', src: 'Spec + Vendor', size: '37.57 × 35.90 mm (Spec; matches the SparkFun listing). PCB 1.6 mm and 3.0 mm top studs are estimates', mat: 'PCB with metal snaps', role: 'sEMG front end: 3 female electrode snaps on the bottom (END, MID, REF), topside studs for power and the envelope output. ENV to GPIO4 (ADC1_CH3), optional RAW to GPIO5. 3.3 V supply. Outline, snap coordinates and colour are not published in the sources read and are estimated here.' }); }
+    const tex = pcbTex('#26262b', [['MyoWare 2.0', 3.2, 3, 4], ['Muscle Sensor', 2.2, 3, 8], ['v2.0.4', 2.0, 3, 11.4], ['+', 2.4, 28.6, 8.9, 'center'], ['−', 2.4, 28.6, 17.9, 'center'], ['ENV', 1.8, 28.6, 26.9, 'center'], ['RAW', 1.6, 26.8, 32.9, 'center'], ['GAIN', 1.5, 12.7, 31.5, 'center']], myo.w, myo.d, { pads: 'none' });
+    g.add(mesh(slab(rrShape(myo.w, myo.d, 4), EST.pcb), [std(0x26262b), std(0x26262b)]));
+    g.add(at(rot(mesh(new THREE.PlaneGeometry(myo.w - 0.2, myo.d - 0.2), std(0xffffff, { map: tex }), false), -Math.PI / 2, 0, 0), 0, EST.pcb + 0.01, 0));
+    snapRel.forEach(([dx, dz]) => { const hgt = myoY0 + SPEC.snapProud;
+      g.add(at(cyl(4.6, 4.6, hgt, metal(0xCDD0D5, 0.25), 32), dx, -hgt / 2, dz));
+      g.add(at(rot(new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.5, 10, 32), metal(0x9EA2A8)), Math.PI / 2, 0, 0), dx, -hgt + 0.1, dz)); });
+    [[13.5, -9], [13.5, 0], [13.5, 9]].forEach(([dx, dz]) => g.add(at(cyl(2.0, 2.4, EST.myoStud, metal(0xCDD0D5, 0.25), 24), dx, EST.pcb + EST.myoStud / 2, dz)));
+    g.add(at(box(1.8, 0.2, 1.8, std(0xC9A44C, { metalness: 0.8, roughness: 0.3 })), 13.5, EST.pcb + 0.1, 15.2)); // RAW pad
+    g.add(at(cyl(1.6, 1.6, 1.0, std(0xEDEDED), 16), -6, EST.pcb + 0.5, 12));
+    g.add(at(smd(14, 20, 18, 3.1), -2, EST.pcb, -2)); g.add(at(chip(4, 4, 1.0), 2, EST.pcb, 4));
+    [[-14, 13, 0x2ecc71], [-11, 13, 0xe74c3c]].forEach(([x, z, c]) => g.add(at(box(1.6, 0.6, 0.8, std(c, { emissive: c, emissiveIntensity: 0.3 })), x, EST.pcb + 0.3, z)));
+    addPart('myoware', 'sensors', g, V(myo.x, myoY0, myo.z), [-6, 28, 0], {
+      name: 'MyoWare 2.0 muscle sensor', src: 'Spec + Vendor', role: 'sEMG front end: turns deltoid muscle activity into an envelope (ENV) the ESP32-S3 samples at 50 Hz.',
+      spec: '37.57 × 35.90 mm (Spec; matches SparkFun). 3.3 V, 140 dB CMRR, ~20.8–498.4 Hz band (Spec). Snaps on the bottom, power/ENV studs on top (Vendor). Outline, snap coordinates, 1.6 mm PCB and 3.0 mm studs: Estimate.',
+      io: 'In: 3 electrodes (END, MID, REF), 3.3 V from the TPS63031. Out: ENV to GPIO4 (ADC1_CH3), optional RAW to GPIO5 (ADC1_CH4) (Spec).', status: STATUS }, 'MyoWare 2.0');
+  }
   { const g = new THREE.Group();
     const tex = pcbTex('#C8312B', [['6DoF IMU', 2.4, 2.4, 5], ['BMI270', 3.2, 2.4, 9.4], ['Qwiic', 2.0, 2.4, 21]], bmi.s, bmi.s, { pads: 'short' });
-    const b = pcb(bmi.s, bmi.s, EST.pcb, 0xC8312B, tex); b.position.y = EST.pcb / 2; g.add(b);
-    const ic = chip(3.0, 2.5, 0.83, 0x222226); ic.position.set(0, EST.pcb, 0); g.add(ic);
-    const q1 = qwiic(); q1.position.set(-8.2, EST.pcb, -9.6); g.add(q1);
-    const q2 = qwiic(); q2.position.set(-8.2, EST.pcb, 9.6); g.add(q2);
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { const h = cyl(1.3, 1.3, EST.pcb + 0.04, std(0xC9A44C, { metalness: 0.8, roughness: 0.3 }), 16); h.position.set(sx * 10.2, EST.pcb / 2, sz * 10.2); g.add(h); });
+    g.add(at(pcb(bmi.s, bmi.s, EST.pcb, 0xC8312B, tex), 0, EST.pcb / 2, 0));
+    g.add(at(chip(3.0, 2.5, 0.83, 0x222226), 0, EST.pcb, 0));
+    g.add(at(qwiic(), -8.2, EST.pcb, -9.6)); g.add(at(qwiic(), -8.2, EST.pcb, 9.6));
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => g.add(at(cyl(1.3, 1.3, EST.pcb + 0.04, std(0xC9A44C, { metalness: 0.8, roughness: 0.3 }), 16), sx * 10.2, EST.pcb / 2, sz * 10.2)));
     g.add(at(smd(6, 12, 8, 7.7), 4, EST.pcb, 4));
-    addPart('bmi270', 'electronics', g, V(bmi.x, FLOOR + EST.boss, bmi.z), [0, 9, 0], { name: 'Bosch BMI270 6-axis IMU breakout', src: 'Spec + Vendor', size: '25.40 × 25.40 mm (Spec). SparkFun SEN-22397 lists 1.0 × 1.0 in with 2 horizontal Qwiic connectors. Connector height 2.9 mm is an estimate', mat: 'PCB, BMI270 LGA (2.5 × 3.0 × 0.83 mm)', role: 'Accelerometer + gyroscope on I²C (0x68), INT1 to GPIO10 for sample sync. Bolted rigid with M2 heat-set inserts. Board colour shown as SparkFun red (not stated on the page).' }); }
+    addPart('bmi270', 'sensors', g, V(bmi.x, FLOOR + EST.boss, bmi.z), [6, 32, 0], {
+      name: 'Bosch BMI270 IMU', src: 'Spec + Vendor', role: 'Measures arm acceleration and rotation at 25 Hz for the motion features.',
+      spec: '25.40 × 25.40 mm (Spec). 16-bit accel ±2–16 g, gyro ±125–2000 dps; LYRA uses ±8 g, ±1000 dps. SparkFun SEN-22397: 2 Qwiic connectors (Vendor). Connector height, colour: Estimate.',
+      io: 'Out: I²C SDA GPIO8, SCL GPIO9 (0x68), INT1 to GPIO10. In: 3.3 V (Spec).', status: STATUS }, 'BMI270 IMU');
+  }
   { const g = new THREE.Group();
     const tex = pcbTex('#18181c', [['ESP32-S3-DevKitC-1', 2.6, 24, 6.2], ['N8R8', 2.4, 24, 9.6], ['BOOT', 1.7, 7.2, 20.6, 'center'], ['RST', 1.7, 13.2, 20.6, 'center'], ['RGB', 1.6, 20.5, 16.4, 'center']], esp.l, esp.w);
-    const b = pcb(esp.l, esp.w, EST.pcb, 0x18181c, tex); b.position.y = EST.pcb / 2; g.add(b);
-    const [ml, mw, mh] = EST.wroom; // ESP32-S3-WROOM-1 module at the far end, metal can + antenna area
-    const mod = box(ml, 0.8, mw, std(0x1f2a24, { roughness: 0.5 })); mod.position.set(esp.l / 2 - ml / 2 + 1.5, EST.pcb + 0.4, 0); g.add(mod);
-    const can = box(ml - 5.5, mh - 0.8, mw - 3, metal(0xBFC3C8, 0.35), 0.4); can.position.set(esp.l / 2 - ml / 2 + 1.5 - 2.4, EST.pcb + 0.8 + (mh - 0.8) / 2, 0); g.add(can);
+    g.add(at(pcb(esp.l, esp.w, EST.pcb, 0x18181c, tex), 0, EST.pcb / 2, 0));
+    const [ml, mw, mh] = EST.wroom, mx = esp.l / 2 - ml / 2 + 1.5;
+    g.add(at(box(ml, 0.8, mw, std(0x1f2a24, { roughness: 0.5 })), mx, EST.pcb + 0.4, 0));
+    const canTex = canvasTex(400, 640, (c, W, H) => { c.fillStyle = '#C4C8CD'; c.fillRect(0, 0, W, H); c.fillStyle = '#3a3d42'; c.font = '600 40px -apple-system, Helvetica, sans-serif'; c.save(); c.translate(W / 2, H / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText('ESP32-S3-WROOM-1', 0, -20); c.font = '500 30px -apple-system, Helvetica, sans-serif'; c.fillText('N8R8', 0, 30); c.restore(); });
+    const can = box(ml - 5.5, mh - 0.8, mw - 3, [metal(0xBFC3C8, 0.35), metal(0xBFC3C8, 0.35), std(0xffffff, { map: canTex, metalness: 0.7, roughness: 0.4 }), metal(0xBFC3C8, 0.35), metal(0xBFC3C8, 0.35), metal(0xBFC3C8, 0.35)]);
+    g.add(at(can, mx - 2.4, EST.pcb + 0.8 + (mh - 0.8) / 2, 0));
     const ant = canvasTex(64, 256, (c) => { c.fillStyle = '#1f2a24'; c.fillRect(0, 0, 64, 256); c.strokeStyle = '#C9A44C'; c.lineWidth = 6; c.beginPath(); for (let y = 20; y < 240; y += 28) { c.moveTo(14, y); c.lineTo(50, y); c.lineTo(50, y + 14); c.lineTo(14, y + 14); } c.stroke(); });
-    const antP = mesh(new THREE.PlaneGeometry(5, mw - 1), std(0xffffff, { map: ant }), false); antP.rotation.x = -Math.PI / 2; antP.position.set(esp.l / 2 + 1.5 - 2.6, EST.pcb + 0.81, 0); g.add(antP);
-    const u1 = usbC(-1); u1.position.set(-esp.l / 2 + 3.4, EST.pcb, -6.2); g.add(u1);
-    const u2 = usbC(-1); u2.position.set(-esp.l / 2 + 3.4, EST.pcb, 6.2); g.add(u2);
-    [[-esp.l / 2 + 13, 9], [-esp.l / 2 + 19, 9]].forEach(([x, z]) => { const bt = box(3.6, 1.6, 3.0, std(0xF2F2F2), 0.3); bt.position.set(x, EST.pcb + 0.8, z); g.add(bt); const k = cyl(0.8, 0.8, 0.6, std(0x333333), 12); k.position.set(x, EST.pcb + 1.9, z); g.add(k); });
-    const rgb = box(2.0, 0.9, 2.0, std(0xffffff, { emissive: 0x7a5cff, emissiveIntensity: 0.6 })); rgb.position.set(-esp.l / 2 + 26, EST.pcb + 0.45, 4); g.add(rgb);
-    const uart = chip(5, 5, 1.0); uart.position.set(-esp.l / 2 + 12, EST.pcb, -4); g.add(uart);
-    const ldo = chip(3, 3, 1.1); ldo.position.set(-esp.l / 2 + 20, EST.pcb, -6); g.add(ldo);
+    g.add(at(rot(mesh(new THREE.PlaneGeometry(5, mw - 1), std(0xffffff, { map: ant }), false), -Math.PI / 2, 0, 0), esp.l / 2 + 1.5 - 2.6, EST.pcb + 0.81, 0));
+    g.add(at(usbC(-1), -esp.l / 2 + 3.4, EST.pcb, -6.2)); g.add(at(usbC(-1), -esp.l / 2 + 3.4, EST.pcb, 6.2));
+    [[-esp.l / 2 + 13, 9], [-esp.l / 2 + 19, 9]].forEach(([x, z]) => { g.add(at(box(3.6, 1.6, 3.0, std(0xF2F2F2), 0.3), x, EST.pcb + 0.8, z)); g.add(at(cyl(0.8, 0.8, 0.6, std(0x333333), 12), x, EST.pcb + 1.9, z)); });
+    g.add(at(box(2.0, 0.9, 2.0, std(0xffffff, { emissive: 0x7a5cff, emissiveIntensity: 0.45 })), -esp.l / 2 + 26, EST.pcb + 0.45, 4));
+    g.add(at(chip(5, 5, 1.0), -esp.l / 2 + 12, EST.pcb, -4)); g.add(at(chip(3, 3, 1.1), -esp.l / 2 + 20, EST.pcb, -6));
     g.add(at(smd(18, 22, 16, 1.9), -6, EST.pcb, 0));
-    addPart('esp32', 'electronics', g, V(esp.x, espY0, esp.z), [0, 40, 0], { name: 'ESP32-S3-DevKitC-1-N8R8', src: 'Spec', size: '62.74 × 25.40 mm board (Spec). WROOM-1 module 18 × 25.5 × 3.1 mm, USB connector type and component positions are estimates (Espressif pages could not be read)', mat: 'PCB, ESP32-S3-WROOM-1 module (8 MB flash, 8 MB PSRAM)', role: 'Samples ENV on ADC1 (GPIO4), I²C on GPIO8/9, INT1 on GPIO10, cancel on GPIO11, status LED on GPIO48. Pin headers removed and wires soldered directly (Spec). Runs the detector and BLE.' }); }
+    addPart('esp32', 'processing', g, V(esp.x, espY0, esp.z), [0, 96, 0], {
+      name: 'ESP32-S3-DevKitC-1-N8R8', src: 'Spec', role: 'Main embedded processing unit: samples both sensors on one clock, runs the quality gate, 22 features, the random forest and the confirmation logic, and sends events over BLE.',
+      spec: '62.74 × 25.40 mm (Spec). Dual-core LX7 240 MHz, 8 MB flash, 8 MB PSRAM, Wi-Fi/BLE 5. Pin headers removed, wires soldered (Spec). Module 18 × 25.5 × 3.1 mm, USB connectors and parts layout: Estimate (Espressif pages unreadable).',
+      io: 'In: ENV GPIO4, RAW GPIO5, I²C GPIO8/9, INT1 GPIO10, cancel GPIO11, 3.3 V. Out: status LED GPIO48 (or GPIO12), BLE to the phone (Spec).', status: 'Proposed. Detector C code parity-tested on a computer; board not assembled.' }, 'ESP32-S3');
+  }
 
-  // Power
-  { const g = new THREE.Group();
-    const [bl, bw, bh] = [36.0, 29.0, 4.75];
-    const pouch = box(bl - 4, bh, bw, metal(0xC9CDD3, 0.38), 1.6); pouch.position.set(-2, bh / 2, 0); g.add(pouch); // PCM folded at one end, inside the 36 mm length
+  /* ---------- Power ---------- */
+  { const g = new THREE.Group(), [bl, bw, bh] = [36.0, 29.0, 4.75];
+    g.add(at(box(bl - 4, bh, bw, metal(0xC9CDD3, 0.38), 1.6), -2, bh / 2, 0));
     const lab = canvasTex(576, 464, (c, W, H) => { c.fillStyle = '#E9E6F2'; c.fillRect(0, 0, W, H); c.fillStyle = '#2b2b33'; c.font = '700 64px -apple-system, Helvetica, sans-serif'; c.fillText('3.7 V  500 mAh', 40, 120); c.font = '500 40px -apple-system, Helvetica, sans-serif'; c.fillText('Li-Polymer, protected', 40, 190); c.fillText('1.85 Wh', 40, 250); c.fillStyle = '#b83a2a'; c.fillText('Do not puncture', 40, 400); });
-    const label = mesh(new THREE.PlaneGeometry(bl - 10, bw - 5), std(0xffffff, { map: lab, roughness: 0.8 }), false); label.rotation.x = -Math.PI / 2; label.position.set(-2, bh + 0.02, 0); g.add(label);
-    const pcm = box(3.6, 3.2, bw - 4, std(0x2a5d3a, { roughness: 0.5 }), 0.3); pcm.position.set(bl / 2 - 1.8, 1.8, 0); g.add(pcm);
-    const tape = box(3.8, 3.4, bw - 6, std(0xD98A2B, { roughness: 0.3, transparent: true, opacity: 0.7 })); tape.position.set(bl / 2 - 1.8, 1.8, 0); g.add(tape);
-    addPart('battery', 'power', g, V(bay.x, bedY + 0.05, bay.z), [0, 24, 0], { name: '3.7 V 500 mAh protected LiPo', src: 'Spec', size: '~29.0 × 36.0 × 4.75 mm, in a 37.0 × 30.0 × 6.2 mm bay with 0.5 mm swelling margin', mat: 'Pouch cell with integrated PCM protection, JST-PH 2.0 mm lead', role: '3.7 V nominal (4.2 V full, 2.75 V cutoff), ~1.85 Wh. Isolated from solder joints by the bay walls and a Kapton liner.' }); }
+    g.add(at(rot(mesh(new THREE.PlaneGeometry(bl - 10, bw - 5), std(0xffffff, { map: lab, roughness: 0.8 }), false), -Math.PI / 2, 0, 0), -2, bh + 0.02, 0));
+    g.add(at(box(3.6, 3.2, bw - 4, std(0x2a5d3a, { roughness: 0.5 }), 0.3), bl / 2 - 1.8, 1.8, 0));
+    g.add(at(box(3.8, 3.4, bw - 6, std(0xD98A2B, { roughness: 0.3, transparent: true, opacity: 0.7 })), bl / 2 - 1.8, 1.8, 0));
+    addPart('battery', 'power', g, V(bay.x, bedY + 0.05, bay.z), [-6, 60, 0], {
+      name: 'LiPo battery, 500 mAh', src: 'Spec', role: 'Powers the pod. Electrodes on skin must never share a circuit with mains power.',
+      spec: '~29.0 × 36.0 × 4.75 mm, 3.7 V nominal (4.2 V full, 2.75 V cutoff), ~1.85 Wh, PCM protection, JST-PH 2.0 lead (Spec). Bay 37.0 × 30.0 × 6.2 mm, 0.5 mm swelling margin.',
+      io: 'Out: to the BQ24074 BAT connector; sensed by the MAX17048.', status: STATUS }, 'LiPo 500 mAh');
+  }
   { const g = new THREE.Group();
-    const tex = pcbTex('#17171b', [['BQ24074', 3.0, 14, 6], ['USB / DC / Solar', 2.0, 14, 10], ['LiPo charger', 2.0, 14, 13.2], ['CHG', 1.6, 34, 24, 'center'], ['PGOOD', 1.6, 34, 28, 'center']], bq.l, bq.w, { pads: 'none' });
-    const b = pcb(bq.l, bq.w, EST.pcb, 0x17171b, tex); b.position.y = EST.pcb / 2; g.add(b);
-    const u = usbC(-1); u.position.set(-bq.l / 2 + 3.8, EST.pcb, 0); g.add(u);
-    const j1 = jstPH(0xF2EFE6); j1.position.set(bq.l / 2 - 5, EST.pcb, -9); g.add(j1);
-    const j2 = jstPH(0xF2EFE6); j2.position.set(bq.l / 2 - 5, EST.pcb, 9); g.add(j2);
-    const ic = chip(3.0, 3.0, 0.9); ic.position.set(2, EST.pcb, 0); g.add(ic);
-    [[11, 7, 0xff8a1e], [11, 11, 0x2ecc71]].forEach(([x, z, c]) => { const l = box(1.6, 0.6, 0.8, std(c, { emissive: c, emissiveIntensity: 0.5 })); l.position.set(x, EST.pcb + 0.3, z); g.add(l); });
+    const tex = pcbTex('#17171b', [['BQ24074', 3.0, 14, 6], ['USB / DC / Solar', 2.0, 14, 10], ['LiPo charger', 2.0, 14, 13.2], ['CHG', 1.6, 34, 24, 'center'], ['PGOOD', 1.6, 34, 28, 'center'], ['BAT', 1.6, 36, 3.6, 'center'], ['LOAD', 1.6, 36, 31, 'center']], bq.l, bq.w, { pads: 'none' });
+    g.add(at(pcb(bq.l, bq.w, EST.pcb, 0x17171b, tex), 0, EST.pcb / 2, 0));
+    g.add(at(usbC(-1), -bq.l / 2 + 3.8, EST.pcb, 0));
+    g.add(at(jstPH(0xF2EFE6), bq.l / 2 - 5, EST.pcb, -9)); g.add(at(jstPH(0xF2EFE6), bq.l / 2 - 5, EST.pcb, 9));
+    g.add(at(chip(3.0, 3.0, 0.9), 2, EST.pcb, 0));
+    [[11, 7, 0xff8a1e], [11, 11, 0x2ecc71]].forEach(([x, z, c]) => g.add(at(box(1.6, 0.6, 0.8, std(c, { emissive: c, emissiveIntensity: 0.35 })), x, EST.pcb + 0.3, z)));
     g.add(at(smd(10, 14, 12, 5.5), -4, EST.pcb, -6));
-    addPart('bq24074', 'power', g, V(bq.x, bqY0, bq.z), [0, 32, 0], { name: 'TI BQ24074 charger breakout', src: 'Spec + Vendor', size: '~41.0 × 33.0 × 2.0 mm (Spec). The Adafruit 4755 page lists USB-C, a DC barrel jack and 2 JST-PH sockets but no dimensions', mat: 'PCB, BQ24074 power-path charger', role: 'USB-C in (5–10 V), charges the LiPo at 1 A default and feeds the system rail (≤ 4.4 V). The DC barrel jack on the Adafruit board is not modelled and would not fit a 2.0 mm height.' }); }
+    addPart('bq24074', 'power', g, V(bq.x, bqY0, bq.z), [0, 78, 0], {
+      name: 'TI BQ24074 charger', src: 'Spec + Vendor', role: 'Charges the LiPo from USB-C and powers the system while charging (power path).',
+      spec: '~41.0 × 33.0 × 2.0 mm (Spec). 5–10 V USB-C in, 1 A default charge, ≤ 4.4 V system rail. Its JST-PH and USB-C connectors (~6 mm, Estimate) stand above that 2.0 mm. Adafruit 4755 also has a DC barrel jack (Vendor), not modelled.',
+      io: 'In: USB-C 5 V, LiPo (BAT). Out: system rail to the TPS63031 (LOAD); battery node to the MAX17048 (Spec cascade).', status: STATUS }, 'BQ24074 charger');
+  }
   { const g = new THREE.Group();
-    const tex = pcbTex('#17171b', [['TPS63031', 2.0, 1.2, 3], ['3V3', 2.0, 1.2, 6.4]], tps.l, tps.w, { pads: 'none' });
-    const b = pcb(tps.l, tps.w, 1.0, 0x17171b, tex); b.position.y = 0.5; g.add(b);
-    const ind = box(4, 2.0, 4, std(0x3a3a3f, { roughness: 0.4 }), 0.4); ind.position.set(2, 1.0 + 1.0, 0); g.add(ind);
-    const ic = chip(2.5, 3.0, 0.9); ic.position.set(-3, 1.0, 0); g.add(ic);
-    [-1.5, 1.5].forEach(z => { const p = box(1.2, 0.04, 1.8, std(0xC9A44C, { metalness: 0.8, roughness: 0.3 })); p.position.set(-7.4, 1.02, z * 2); g.add(p); });
-    addPart('tps63031', 'power', g, V(tps.x, FLOOR, tps.z), [0, 7, 0], { name: 'TI TPS63031 3.3 V buck-boost module', src: 'Spec', size: '~11.0 × 17.0 × 3.0 mm (Spec; same size as Pololu S7V8F3, whose page does not name its IC)', mat: 'PCB, buck-boost IC, inductor', role: '1.8–5.5 V in, fixed 3.3 V out for the ESP32-S3, MyoWare 2.0 and BMI270. Quiescent current < 50 µA.' }); }
+    const tex = pcbTex('#17171b', [['TPS63031', 2.0, 3.6, 3], ['3V3 buck-boost', 1.4, 3.6, 6.4]], tps.l, tps.w, { pads: 'none' });
+    g.add(at(pcb(tps.l, tps.w, 1.0, 0x17171b, tex), 0, 0.5, 0));
+    g.add(at(box(4, 2.0, 4, std(0x3a3a3f, { roughness: 0.4 }), 0.4), 2, 2.0, 0)); g.add(at(chip(2.5, 3.0, 0.9), -3, 1.0, 0));
+    [-3.81, -1.27, 1.27, 3.81].forEach(z => g.add(at(cyl(0.7, 0.7, 1.04, std(0xC9A44C, { metalness: 0.8, roughness: 0.3 }), 12), -7.3, 0.5, z))); // SHDN, VIN, GND, VOUT
+    addPart('tps63031', 'power', g, V(tps.x, FLOOR, tps.z), [6, 32, 0], {
+      name: 'TI TPS63031 regulator', src: 'Spec', role: 'Holds a clean 3.3 V rail as the battery voltage falls (buck-boost).',
+      spec: '~11.0 × 17.0 × 3.0 mm (Spec; same size as Pololu S7V8F3, whose page does not name its IC). 1.8–5.5 V in, 3.3 V out, < 50 µA quiescent.',
+      io: 'In: system rail from the BQ24074. Out: 3.3 V to the ESP32-S3, MyoWare 2.0 and BMI270 (Spec).', status: STATUS }, 'TPS63031 3.3 V');
+  }
   { const g = new THREE.Group();
     const tex = pcbTex('#141417', [['MAX17048', 2.4, 1.6, 4], ['Fuel Gauge', 1.8, 1.6, 7.4], ['STEMMA QT', 1.5, 1.6, 22]], max.l, max.w, { pads: 'none' });
-    const b = pcb(max.l, max.w, EST.pcb, 0x141417, tex); b.position.y = EST.pcb / 2; g.add(b);
-    const ic = chip(2.0, 2.0, 0.9); ic.position.set(0, EST.pcb, 0); g.add(ic);
-    const j1 = jstPH(0x1c1c1c); j1.position.set(0, EST.pcb, -9.6); g.add(j1);
-    const j2 = jstPH(0xF2EFE6); j2.position.set(0, EST.pcb, 9.6); g.add(j2);
-    const q1 = qwiic(); q1.rotation.y = Math.PI / 2; q1.position.set(-7.4, EST.pcb, 0); g.add(q1);
-    const q2 = qwiic(); q2.rotation.y = Math.PI / 2; q2.position.set(7.4, EST.pcb, 0); g.add(q2);
-    addPart('max17048', 'power', g, V(max.x, bedY, max.z), [0, 18, 0], { name: 'Maxim MAX17048 fuel gauge breakout', src: 'Spec + Vendor', size: '25.70 × 20.30 × 7.20 mm (Spec; matches Adafruit 5580)', mat: 'Black PCB, 2 × STEMMA QT, 2 × JST-PH (Adafruit 5580)', role: 'Measures LiPo state of charge and voltage on I²C (0x36). Today the app shows a mock battery value.' }); }
+    g.add(at(pcb(max.l, max.w, EST.pcb, 0x141417, tex), 0, EST.pcb / 2, 0));
+    g.add(at(chip(2.0, 2.0, 0.9), 0, EST.pcb, 0));
+    g.add(at(jstPH(0x1c1c1c), 0, EST.pcb, -9.6)); g.add(at(jstPH(0xF2EFE6), 0, EST.pcb, 9.6));
+    const q1 = qwiic(); q1.rotation.y = Math.PI / 2; g.add(at(q1, -7.4, EST.pcb, 0));
+    const q2 = qwiic(); q2.rotation.y = Math.PI / 2; g.add(at(q2, 7.4, EST.pcb, 0));
+    addPart('max17048', 'power', g, V(max.x, bedY, max.z), [6, 62, 0], {
+      name: 'MAX17048 fuel gauge', src: 'Spec + Vendor', role: 'Estimates battery charge so the app can show battery level (mock today).',
+      spec: '25.70 × 20.30 × 7.20 mm (Spec; matches Adafruit 5580). Black PCB, 2 × STEMMA QT, 2 × JST-PH (Vendor).',
+      io: 'In: battery sense. Out: I²C to the ESP32-S3 (0x36) on the shared GPIO8/9 bus (Spec).', status: STATUS }, 'MAX17048 gauge');
+  }
 
-  /* ---------- Wiring (assembled positions; fades out when exploded) ---------- */
+  /* ---------- Connections (Spec pin map and power cascade; routing illustrative) ---------- */
+  const KIND = { signal: 0x1F8A86, power: 0xC0702A, ground: 0x4A4A50, electrode: 0x5E44D6 };
+  const KIND_LABEL = { signal: 'Signal', power: 'Power', ground: 'Ground', electrode: 'Electrode snap' };
+  const UP = V(0, 1, 0), DOWN = V(0, -1, 0), OUTX = V(1, 0, 0), INX = V(-1, 0, 0), OUTZ = V(0, 0, 1), INZ = V(0, 0, -1);
+  const espPin = (dx, side) => ({ part: 'esp32', local: V(dx, 0, side * (esp.w / 2 - 1.4)), n: DOWN, side }); // headers removed: wires soldered from below
+  const myoStud = dz => ({ part: 'myoware', local: V(13.5, EST.pcb + EST.myoStud, dz), n: UP });
+  const bmiPad = dz => ({ part: 'bmi270', local: V(11.0, EST.pcb, dz), n: UP });
+  const tpsPin = z => ({ part: 'tps63031', local: V(-7.3, 1.04, z), n: UP });
+  const WIRES = [
+    { id: 'env', kind: 'signal', name: 'ENV → GPIO4 (ADC1_CH3)', a: myoStud(9), b: espPin(-24, -1) },
+    { id: 'raw', kind: 'signal', name: 'RAW → GPIO5 (optional)', a: { part: 'myoware', local: V(13.5, EST.pcb + 0.2, 15.2), n: UP }, b: espPin(-21.5, -1) },
+    { id: 'sda', kind: 'signal', name: 'I²C SDA, GPIO8', a: espPin(-14, -1), b: bmiPad(-2.5) },
+    { id: 'scl', kind: 'signal', name: 'I²C SCL, GPIO9', a: espPin(-11.5, -1), b: bmiPad(0) },
+    { id: 'int1', kind: 'signal', name: 'INT1 → GPIO10', a: bmiPad(2.5), b: espPin(-9, -1) },
+    { id: 'qwiic', kind: 'signal', name: 'I²C bus to MAX17048 (Qwiic/STEMMA QT)', a: { part: 'bmi270', local: V(-8.2, EST.pcb + 1.5, 9.6), n: OUTZ }, b: { part: 'max17048', local: V(-7.4, EST.pcb + 1.5, 0), n: INX } },
+    { id: 'cancel', kind: 'signal', name: 'Cancel switch → GPIO11', a: { part: 'tact', local: V(3.2, 0.2, 2.25), n: DOWN }, b: espPin(-4, 1) },
+    { id: 'cancelGnd', kind: 'ground', name: 'Cancel switch GND', a: { part: 'tact', local: V(-3.2, 0.2, 2.25), n: DOWN }, b: espPin(16, 1) },
+    { id: 'bat', kind: 'power', name: 'LiPo → BQ24074 BAT (JST-PH)', a: { part: 'battery', local: V(18, 3.2, 3), n: OUTX }, b: { part: 'bq24074', local: V(bq.l / 2 - 2, EST.pcb + 2.2, -9), n: OUTX } },
+    { id: 'sense', kind: 'power', name: 'Battery node → MAX17048', a: { part: 'bq24074', local: V(bq.l / 2 - 2, EST.pcb + 1.2, -7.6), n: OUTX }, b: { part: 'max17048', local: V(0, EST.pcb + 3, -9.6), n: UP } },
+    { id: 'sys', kind: 'power', name: 'BQ24074 LOAD → TPS63031 VIN', a: { part: 'bq24074', local: V(bq.l / 2 - 2, EST.pcb + 2.2, 9), n: OUTX }, b: tpsPin(-1.27) },
+    { id: 'v33esp', kind: 'power', name: '3.3 V → ESP32-S3', a: tpsPin(3.81), b: espPin(20, 1) },
+    { id: 'v33myo', kind: 'power', name: '3.3 V → MyoWare 2.0 (+)', a: tpsPin(3.81), b: myoStud(-9) },
+    { id: 'v33bmi', kind: 'power', name: '3.3 V → BMI270', a: tpsPin(3.81), b: bmiPad(-7.6) },
+    { id: 'gndesp', kind: 'ground', name: 'GND ESP32-S3', a: tpsPin(1.27), b: espPin(22.5, 1) },
+    { id: 'gndmyo', kind: 'ground', name: 'GND MyoWare 2.0 (−)', a: tpsPin(1.27), b: myoStud(0) },
+    { id: 'gndbmi', kind: 'ground', name: 'GND BMI270', a: tpsPin(1.27), b: bmiPad(-5.1) },
+    ...snapRel.map(([dx, dz, n], i) => ({ id: `snap${i}`, kind: 'electrode', name: `Electrode ${n} → MyoWare ${n} snap`, a: { part: `electrode${i}`, local: V(0, 4.0, 0), n: UP }, b: { part: 'myoware', local: V(dx, -(myoY0 + SPEC.snapProud), dz), n: DOWN }, thin: true })),
+  ];
   const wireGroup = new THREE.Group(); scene.add(wireGroup);
-  const W = (name, color, pts) => {
-    const curve = new THREE.CatmullRomCurve3(pts.map(p => V(...p)), false, 'catmullrom', 0.3);
-    const m = mesh(new THREE.TubeGeometry(curve, 64, 0.42, 8, false), std(color, { roughness: 0.55, transparent: true }));
-    m.userData.partId = 'wiring'; wireGroup.add(m);
-  };
-  const espPad = (dx, side) => [esp.x + dx, espY0 + 0.2, esp.z + side * (esp.w / 2 - 1.2)];
-  const myoStud = dz => [myo.x + 13.5, myoY0 + EST.pcb + EST.myoStud, myo.z + dz];
-  const bmiPad = dz => [bmi.x + 11.4, FLOOR + EST.boss + EST.pcb, bmi.z + dz];
-  const mid = (a, b, lift) => [(a[0] + b[0]) / 2, Math.max(a[1], b[1]) + lift, (a[2] + b[2]) / 2];
-  const run = (a, b, lift = 3) => [a, [a[0], a[1] + 1.5, a[2]], mid(a, b, lift), [b[0], b[1] + 1.5, b[2]], b];
-  const tpsOut = [tps.x - 7.4, FLOOR + 1.1, tps.z + 3], tpsGnd = [tps.x - 7.4, FLOOR + 1.1, tps.z - 3];
-  W('ENV', 0x2e9e5b, run(myoStud(9), espPad(-24, -1), 4));
-  W('3V3 MyoWare', 0xd23b2f, run(myoStud(-9), tpsOut, 2));
-  W('GND MyoWare', 0x26262b, run(myoStud(0), tpsGnd, 2.5));
-  W('3V3 ESP32', 0xd23b2f, run(tpsOut, espPad(18, 1), 3));
-  W('SDA', 0xE8C31A, run(espPad(-14, -1), bmiPad(-3), 3));
-  W('SCL', 0x2D6A9F, run(espPad(-11, -1), bmiPad(3), 3.6));
-  W('SDA MAX', 0xE8C31A, run(bmiPad(-3), [max.x - 7.4, bedY + EST.pcb, max.z - 2], 2));
-  W('INT1', 0xF2F2F2, run(espPad(-8, -1), bmiPad(8), 4.2));
-  W('BAT', 0xd23b2f, run([bay.x + 20, bedY + 1.2, 6], [bq.x + bq.l / 2 - 5, bqY0 + 3, 9], 1));
-  W('BAT-', 0x26262b, run([bay.x + 20, bedY + 1.2, 3], [bq.x + bq.l / 2 - 5, bqY0 + 3, 7], 1.4));
-  W('SYS', 0xd23b2f, run([bq.x + bq.l / 2 - 5, bqY0 + 3, -9], [tps.x - 7.4, FLOOR + 1.1, tps.z + 3.5], 2));
-  W('CANCEL', 0xF08A24, run(espPad(-4, 1), [4, shellTop - 8, 0], 1));
-  parts.push({ id: 'wiring', layer: 'wiring', group: wireGroup, home: V(0, 0, 0), explode: V(0, 0, 0), info: { name: 'Wiring', src: 'Spec + Estimate', size: 'Silicone-insulated wire, soldered directly (pin headers removed)', mat: 'Red 3V3/BAT, black GND, green ENV, yellow SDA, blue SCL, white INT1, orange cancel', role: 'Pin map from the spec: ENV GPIO4, SDA GPIO8, SCL GPIO9, INT1 GPIO10, cancel GPIO11. Routing and pad positions are illustrative.' } });
-  byId.wiring = parts.at(-1);
-
-  /* ---------- Fit check against the spec cavity ---------- */
-  const fit = { cavityTop: CAV_TOP, need: espTop, over: espTop - CAV_TOP, layers: { A: Math.max(...layerA), chassis: chassisY0 + EST.chassis, B: Math.max(...layerB), esp: espTop } };
-  const overParts = ['esp32', 'bq24074'].filter(id => (id === 'esp32' ? espTop : bqY0 + bq.h) > CAV_TOP + 1e-6);
-  document.getElementById('v3dFit').innerHTML = fit.over > 0
-    ? `<b>Fit check: does not fit as specified.</b> In this layer arrangement the parts need ${(fit.need - FLOOR).toFixed(1)} mm of internal height; the spec's cavity is ${SPEC.cavity[2].toFixed(1)} mm, so the stack is ${fit.over.toFixed(1)} mm too tall. Footprints force four layers: MyoWare + BMI270 + regulator on the floor, chassis, battery + fuel gauge with the charger on the bay walls, then the ESP32-S3 board. Uses estimated thicknesses for the MyoWare studs, BMI270 connectors, chassis plate and ESP32 module. Toggle "Fit check" to see the parts above the cavity in red.`
-    : `<b>Fit check: fits.</b> Stack height ${(fit.need - FLOOR).toFixed(1)} mm within the ${SPEC.cavity[2]} mm cavity.`;
-
-  /* ---------- Interaction ---------- */
-  const state = { e: 0, xray: false, fit: false, selected: null };
-  function apply() {
-    for (const p of parts) p.group.position.copy(p.home).addScaledVector(p.explode, state.e);
-    const wireAlpha = Math.max(0, 1 - state.e * 5);
-    wireGroup.children.forEach(m => { m.material.opacity = wireAlpha; m.visible = wireAlpha > 0.01; });
-    document.getElementById('v3dExplodeVal').value = state.e.toFixed(2);
+  const wireWorld = (end) => { const p = byId[end.part].group; p.updateMatrixWorld(); return p.localToWorld(end.local.clone()); };
+  WIRES.forEach(w => {
+    w.mat = new THREE.MeshStandardMaterial({ color: KIND[w.kind], roughness: 0.5, transparent: true, emissive: 0x000000 });
+    w.mesh = new THREE.Mesh(new THREE.BufferGeometry(), w.mat); w.mesh.castShadow = true; w.mesh.userData.wireId = w.id; wireGroup.add(w.mesh);
+    w.parts = [w.a.part, w.b.part];
+    // solder dots / connector caps at both ends
+    w.caps = [w.a, w.b].map(() => { const c = new THREE.Mesh(new THREE.SphereGeometry(w.thin ? 0.55 : 0.75, 12, 8), w.mat); wireGroup.add(c); return c; });
+  });
+  WIRES.forEach((w, i) => { w.side = w.a.side || w.b.side || 0; w.lane = (i % 6) - 2.5; });
+  /** Short, same-layer links bend directly; links between layers run through a harness channel along the
+      pod wall (inside the cavity when assembled, moving outward as the pod explodes) instead of through parts. */
+  function wireCurve(w, a, b) {
+    const d = a.distanceTo(b);
+    if (w.thin || (Math.abs(a.y - b.y) < 6 && d < 34)) {
+      const k = Math.min(10, Math.max(1.5, d * 0.3));
+      return new THREE.CubicBezierCurve3(a, a.clone().addScaledVector(w.a.n, k), b.clone().addScaledVector(w.b.n, k), b);
+    }
+    const side = w.side || Math.sign(a.z + b.z) || 1, zc = side * (18.5 + (16 + w.lane * 2.2) * state.e), s = 2 + 4 * state.e;
+    const a1 = a.clone().addScaledVector(w.a.n, s), b1 = b.clone().addScaledVector(w.b.n, s);
+    return new THREE.CatmullRomCurve3([a, a1, V(a1.x, a1.y, zc), V(b1.x, b1.y, zc), b1, b], false, 'centripetal');
   }
-  function setExplode(target, dur = 1.4) {
-    gsap.killTweensOf(state);
-    if (reduce) { state.e = target; apply(); return; }
-    gsap.to(state, { e: target, duration: dur, ease: 'power3.inOut', onUpdate: apply });
-  }
-  function eachMat(p, fn) { p.group.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(fn); }); }
-  function paint() {
-    for (const p of parts) {
-      const over = state.fit && overParts.includes(p.id), sel = state.selected === p.id;
-      eachMat(p, m => { if (!m.emissive || m.userData.keepEmissive) return;
-        if (m.userData.baseEmissive === undefined) { m.userData.baseEmissive = m.emissive.getHex(); m.userData.baseEI = m.emissiveIntensity; }
-        if (over) { m.emissive.setHex(0xB83A2A); m.emissiveIntensity = 0.55; }
-        else if (sel) { m.emissive.setHex(0x5E44D6); m.emissiveIntensity = 0.28; }
-        else { m.emissive.setHex(m.userData.baseEmissive); m.emissiveIntensity = m.userData.baseEI; } });
-      const xr = state.xray && (p.id === 'shell' || p.id === 'chassis');
-      eachMat(p, m => { if (p.id !== 'shell' && p.id !== 'chassis') return; if (m.userData.baseT === undefined) { m.userData.baseT = m.transparent; m.userData.baseO = m.opacity; } m.transparent = xr || m.userData.baseT; m.opacity = xr ? 0.16 : m.userData.baseO; m.depthWrite = !xr && !m.userData.baseT; m.needsUpdate = true; });
+  function rebuildWires() {
+    for (const w of WIRES) {
+      const a = wireWorld(w.a), b = wireWorld(w.b), d = a.distanceTo(b);
+      w.caps[0].position.copy(a); w.caps[1].position.copy(b);
+      if (d < 0.6) { w.mesh.visible = false; continue; }
+      w.mesh.geometry.dispose();
+      w.mesh.geometry = new THREE.TubeGeometry(wireCurve(w, a, b), Math.min(96, 24 + Math.round(d)), w.thin ? 0.35 : 0.5, 8, false);
+      w.mesh.visible = w.on !== false;
     }
   }
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  function inspect(id) {
-    state.selected = id; paint();
-    const box = document.getElementById('v3dInfo');
-    if (!id) { box.innerHTML = '<p class="muted small">Select a part in the model to see its size, material, role and where each number comes from.</p>'; return; }
-    const i = byId[id].info, est = /Estimate/.test(i.src) || /estimate/.test(i.size);
-    box.innerHTML = `<span class="status-chip ${est ? 'plan' : 'built'}">${esc(i.src)}${est && !/Estimate/.test(i.src) ? ' · some estimates' : ''}</span>
-      <h3 style="margin-top:10px">${esc(i.name)}</h3>
-      <dl class="kv"><dt>Size</dt><dd>${esc(i.size)}</dd><dt>Material</dt><dd>${esc(i.mat)}</dd><dt>Role</dt><dd>${esc(i.role)}</dd><dt>Layer</dt><dd>${esc(LAYERS[byId[id].layer])}</dd></dl>`;
+  const wiresOf = id => WIRES.filter(w => w.parts.includes(id));
+  const neighbours = id => new Set(wiresOf(id).flatMap(w => w.parts));
+
+  /* ---------- Fit check ---------- */
+  const fit = { cavityTop: CAV_TOP, need: espTop, over: espTop - CAV_TOP, layers: { A: Math.max(...layerA), chassis: chassisY0 + EST.chassis, B: Math.max(...layerB), esp: espTop } };
+  const edgeGap = -EST.skin + EST.armR - Math.sqrt(EST.armR ** 2 - (SPEC.envelope[1] / 2) ** 2);
+  const overParts = ['esp32'].filter(() => fit.over > 0);
+  $('v3dFit').innerHTML = `<span><b>Fit check: does not fit as specified.</b> Footprints force four layers (MyoWare, BMI270 and regulator on the floor; chassis; battery, fuel gauge and charger; ESP32-S3). They need ${(fit.need - FLOOR).toFixed(1)} mm of internal height against the spec's ${SPEC.cavity[2].toFixed(1)} mm cavity: ${fit.over.toFixed(1)} mm too tall, so the ESP32 module pokes through the shell top. On a ${EST.armR} mm-radius arm (about ${Math.round(2 * Math.PI * EST.armR / 10)} cm circumference, assumed) the flat 48 mm baseplate also leaves about ${edgeGap.toFixed(1)} mm of gap at its long edges. Uses estimated thicknesses for the MyoWare studs, BMI270 connectors, chassis plate and ESP32 module; the charger's JST-PH and USB-C connectors (about 6 mm, Estimate) sit above the spec's 2.0 mm figure and would add more.</span>`;
+
+  /* ---------- State, appearance ---------- */
+  const state = { e: 0, mode: 'onbody', xray: false, labels: true, wires: true, isolate: false, fit: false, filter: 'all', selected: null, hover: null };
+  let dirtyWires = true, dirtyLabels = true;
+  function apply() {
+    for (const p of parts) p.group.position.copy(p.home).addScaledVector(p.explode, state.e).add(p.drag);
+    $('v3dExplodeVal').value = state.e.toFixed(3);
+    dirtyWires = dirtyLabels = true;
   }
-  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  function pick(ev) {
+  const allMats = o => { const out = []; o.traverse(m => { if (m.isMesh) (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => out.push(x)); }); return out; };
+  function remember(m) { if (m.userData.base) return; m.userData.base = { t: m.transparent, o: m.opacity, dw: m.depthWrite, e: m.emissive ? m.emissive.getHex() : 0, ei: m.emissiveIntensity ?? 0 }; }
+  function look(m, { opacity = null, emissive = null, ei = 0 }) {
+    remember(m); const b = m.userData.base;
+    const tr = opacity !== null ? true : b.t, op = opacity !== null ? opacity : b.o;
+    if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
+    m.opacity = op; m.depthWrite = opacity !== null ? opacity > 0.6 : b.dw;
+    if (m.emissive) { m.emissive.setHex(emissive ?? b.e); m.emissiveIntensity = emissive !== null ? ei : b.ei; }
+  }
+  function paint() {
+    const sel = state.selected, near = sel ? neighbours(sel) : null;
+    for (const p of parts) {
+      const related = sel && (p.id === sel || near.has(p.id));
+      const filtered = state.filter !== 'all' && p.cat !== state.filter;
+      const hidden = (state.isolate && sel && !related);
+      p.group.visible = !hidden;
+      const xr = state.xray && (p.id === 'shell' || p.id === 'chassis' || p.id === 'baseplate');
+      const dim = (sel && !related) || filtered;
+      const over = state.fit && overParts.includes(p.id);
+      const opts = { opacity: xr ? (p.id === 'shell' ? 0.12 : 0.22) : dim ? 0.2 : null,
+        emissive: over ? 0xB83A2A : p.id === sel ? 0x5E44D6 : (related || p.id === state.hover) ? 0x5E44D6 : null,
+        ei: over ? 0.55 : p.id === sel ? 0.2 : related ? 0.06 : 0.08 };
+      allMats(p.group).forEach(m => look(m, opts));
+    }
+    for (const w of WIRES) {
+      const rel = sel && w.parts.includes(sel);
+      const filtered = state.filter !== 'all' && state.filter !== 'wiring' && !w.parts.some(id => byId[id].cat === state.filter);
+      w.on = state.wires && !(state.isolate && sel && !rel);
+      w.mesh.visible = w.on; w.caps.forEach(c => { c.visible = w.on; });
+      w.mat.opacity = (sel && !rel) || filtered ? 0.15 : 1; w.mat.depthWrite = w.mat.opacity > 0.6;
+      w.mat.emissive.setHex(rel ? KIND[w.kind] : 0x000000); w.mat.emissiveIntensity = rel ? 0.35 : 0;
+      w.hot = !!rel;
+    }
+    dirtyWires = dirtyLabels = true;
+  }
+
+  /* ---------- Labels with leader lines ---------- */
+  const labelLayer = $('v3dLabels'), leaders = $('v3dLeaders');
+  const labelled = parts.filter(p => p.label);
+  labelled.forEach(p => {
+    const b = document.createElement('button'); b.className = 'v3d-label'; b.type = 'button'; b.textContent = p.label; b.dataset.id = p.id;
+    b.addEventListener('click', () => select(p.id, true)); labelLayer.appendChild(b); p.labelEl = b;
+    const bb = new THREE.Box3().setFromObject(p.group); p.anchorLocal = bb.getCenter(new THREE.Vector3()).sub(p.group.position); p.anchorLocal.y = bb.max.y - p.group.position.y;
+    if (p.anchorOverride) p.anchorLocal = p.anchorOverride;
+  });
+  const internal = new Set(['esp32', 'myoware', 'bmi270', 'battery', 'bq24074', 'tps63031', 'max17048', 'chassis', 'tact', 'baseplate', 'electrode0']);
+  function layoutLabels() {
+    const W = host.clientWidth, H = host.clientHeight, infoW = (state.selected && W > 760) ? 336 : 0;
+    const show = state.labels, v = new THREE.Vector3(), items = [];
+    for (const p of labelled) {
+      const hiddenInside = internal.has(p.id) && state.e < 0.12 && !state.xray;
+      const visible = show && p.group.visible && !hiddenInside && !(state.filter !== 'all' && p.cat !== state.filter);
+      p.labelEl.hidden = !visible; if (!visible) continue;
+      v.copy(p.anchorLocal).add(p.group.position).project(camera);
+      if (v.z > 1) { p.labelEl.hidden = true; continue; }
+      const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
+      const w = p.labelEl.offsetWidth || 90;
+      items.push({ p, ax: x, ay: y, w, side: x < (W - infoW) / 2 ? -1 : 1 });
+    }
+    const placed = [];
+    for (const side of [-1, 1]) {
+      const col = items.filter(i => i.side === side).sort((a, b) => a.ay - b.ay);
+      let last = (side < 0 ? 112 : 58) - 26; // below the identity block (left) and the view toolbar (right)
+      for (const it of col) { it.y = Math.max(it.ay - 11, last + 26); last = it.y; }
+      const overflow = last + 22 - (H - bottomInset() - 8); // keep clear of the bottom panel
+      if (overflow > 0) col.forEach(it => { it.y -= overflow; });
+      col.forEach(it => { it.x = side < 0 ? Math.max(8, it.ax - 64 - it.w) : Math.min(W - infoW - it.w - 8, it.ax + 64); placed.push(it); });
+    }
+    let svg = '';
+    for (const it of placed) {
+      it.p.labelEl.style.transform = `translate(${it.x.toFixed(1)}px, ${it.y.toFixed(1)}px)`;
+      it.p.labelEl.classList.toggle('on', state.selected === it.p.id);
+      const lx = it.side < 0 ? it.x + it.w : it.x, ly = it.y + 11;
+      svg += `<line x1="${it.ax.toFixed(1)}" y1="${it.ay.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}"/><circle cx="${it.ax.toFixed(1)}" cy="${it.ay.toFixed(1)}" r="2.2"/>`;
+    }
+    leaders.innerHTML = svg;
+  }
+
+  /* ---------- Inspector ---------- */
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const info = $('v3dInfo');
+  function renderInfo() {
+    const id = state.selected;
+    info.hidden = !id;
+    if (!id) return;
+    const p = byId[id], i = p.info, est = /Estimate/.test(i.src + i.spec);
+    const links = wiresOf(id).map(w => `<li><i style="background:#${KIND[w.kind].toString(16).padStart(6, '0')}"></i>${esc(w.name)}</li>`).join('');
+    info.innerHTML = `<div class="v3d-info-head"><span class="status-chip ${est ? 'plan' : 'built'}">${esc(i.src)}${est && !/Estimate/.test(i.src) ? ' + estimates' : ''}</span><button class="v3d-x" type="button" aria-label="Close details">×</button></div>
+      <h3>${esc(i.name)}</h3><p class="v3d-role">${esc(i.role)}</p>
+      <dl class="kv"><dt>Specs</dt><dd>${esc(i.spec)}</dd><dt>Connections</dt><dd>${esc(i.io)}</dd><dt>Status</dt><dd>${esc(i.status)}</dd><dt>Group</dt><dd>${esc(CATS[p.cat])}</dd></dl>
+      ${links ? `<ul class="v3d-links">${links}</ul>` : ''}`;
+    info.querySelector('.v3d-x').addEventListener('click', () => select(null));
+  }
+  function select(id, focus = false) {
+    state.selected = id; paint(); renderInfo();
+    $('v3dIsolate').disabled = !id; if (!id && state.isolate) setToggle('isolate', false);
+    if (focus && id) focusOn(id);
+  }
+  function focusOn(id) {
+    const bb = new THREE.Box3().setFromObject(byId[id].group), c = bb.getCenter(new THREE.Vector3()), r = Math.max(14, bb.getSize(new THREE.Vector3()).length() / 2);
+    const dir = camera.position.clone().sub(controls.target).normalize(), to = c.clone().addScaledVector(dir, r * 4.2 + 30);
+    moveCamera(to, c, 0.9);
+  }
+  function moveCamera(pos, target, dur = 1.1) {
+    if (reduce) { camera.position.copy(pos); controls.target.copy(target); dirtyLabels = true; return; }
+    gsap.to(camera.position, { x: pos.x, y: pos.y, z: pos.z, duration: dur, ease: 'power2.inOut' });
+    gsap.to(controls.target, { x: target.x, y: target.y, z: target.z, duration: dur, ease: 'power2.inOut', onUpdate: () => { dirtyLabels = true; } });
+  }
+
+  /* ---------- Explode, modes, toggles ---------- */
+  function setExplode(target, dur = 1.5) {
+    gsap.killTweensOf(state);
+    if (reduce) { state.e = target; apply(); syncExplodeUi(); return; }
+    gsap.to(state, { e: target, duration: dur, ease: 'power3.inOut', onUpdate: apply, onComplete: syncExplodeUi });
+    syncExplodeUi(target);
+  }
+  function syncExplodeUi(target = state.e) {
+    const open = target > 0.5;
+    $('v3dExplode').textContent = open ? 'Assemble' : 'Explode'; $('v3dExplode').setAttribute('aria-pressed', String(open));
+    state.mode = open ? 'exploded' : 'onbody';
+    $('v3dModeOnbody').setAttribute('aria-pressed', String(!open)); $('v3dModeExploded').setAttribute('aria-pressed', String(open));
+    $('v3dModeName').textContent = open ? 'Exploded view' : 'On body';
+  }
+  function resetDrags(dur = 0.9) { parts.forEach(p => { if (p.drag.lengthSq() === 0) return; if (reduce) { p.drag.set(0, 0, 0); return; } gsap.to(p.drag, { x: 0, y: 0, z: 0, duration: dur, ease: 'power2.inOut', onUpdate: apply }); }); if (reduce) apply(); }
+  function setMode(mode) {
+    if (mode === 'exploded') { setExplode(1); moveCamera(POSES.exploded.pos, POSES.exploded.target, 1.5); }
+    else { resetDrags(); setExplode(0); moveCamera(POSES.onbody.pos, POSES.onbody.target, 1.5); }
+  }
+  function setToggle(key, on) {
+    state[key] = on; const btn = { xray: 'v3dXray', labels: 'v3dLabelsBtn', wires: 'v3dWires', isolate: 'v3dIsolate', fit: 'v3dFitBtn' }[key];
+    $(btn).setAttribute('aria-pressed', String(on));
+    labelLayer.hidden = !state.labels; leaders.style.display = state.labels ? '' : 'none';
+    paint();
+  }
+  $('v3dModeOnbody').addEventListener('click', () => setMode('onbody'));
+  $('v3dModeExploded').addEventListener('click', () => setMode('exploded'));
+  $('v3dExplode').addEventListener('click', () => setMode(state.e > 0.5 ? 'onbody' : 'exploded'));
+  $('v3dExplodeVal').addEventListener('input', e => { gsap.killTweensOf(state); state.e = Number(e.target.value); apply(); syncExplodeUi(); });
+  $('v3dXray').addEventListener('click', () => setToggle('xray', !state.xray));
+  $('v3dLabelsBtn').addEventListener('click', () => setToggle('labels', !state.labels));
+  $('v3dWires').addEventListener('click', () => setToggle('wires', !state.wires));
+  $('v3dIsolate').addEventListener('click', () => { if (state.selected) setToggle('isolate', !state.isolate); });
+  $('v3dFitBtn').addEventListener('click', () => { setToggle('fit', !state.fit); if (state.fit) { setToggle('xray', true); setMode('onbody'); } });
+  $('v3dReset').addEventListener('click', () => { select(null); setToggle('isolate', false); setFilter('all'); setMode('onbody'); });
+  function setFilter(f) { state.filter = f; $('v3dFilters').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === f))); paint(); }
+  $('v3dFilters').innerHTML = [['all', 'All'], ...Object.entries(CATS)].map(([k, v]) => `<button type="button" data-filter="${k}" aria-pressed="${k === 'all'}">${v}</button>`).join('');
+  $('v3dFilters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFilter(b.dataset.filter); });
+  $('v3dLegend').innerHTML = Object.entries(KIND_LABEL).map(([k, v]) => `<span><i style="background:#${KIND[k].toString(16).padStart(6, '0')}"></i>${v}</span>`).join('');
+
+  /* ---------- Pointer: orbit on empty space, select on click, drag parts when exploded ---------- */
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tip = $('v3dTip');
+  function hit(ev) {
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects(parts.filter(p => p.group.visible).map(p => p.group), true).filter(h => h.object.visible && !(h.object.material.transparent && h.object.material.opacity < 0.2));
-    return hits.length ? hits[0].object.userData.partId : null;
+    const objs = parts.filter(p => p.group.visible).map(p => p.group);
+    for (const h of ray.intersectObjects(objs, true)) {
+      if (!h.object.visible) continue;
+      const m = Array.isArray(h.object.material) ? h.object.material[0] : h.object.material;
+      if (m.transparent && m.opacity < 0.3) continue;
+      return { id: h.object.userData.partId, point: h.point };
+    }
+    return null;
   }
-  const tip = document.getElementById('v3dTip');
-  let down = null;
-  renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
-  renderer.domElement.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) inspect(pick(e)); down = null; });
-  renderer.domElement.addEventListener('pointermove', e => {
-    if (e.buttons) { tip.hidden = true; return; }
-    const id = pick(e); if (!id) { tip.hidden = true; renderer.domElement.style.cursor = 'grab'; return; }
+  let drag = null, down = null;
+  const plane = new THREE.Plane(), tmp = new THREE.Vector3();
+  renderer.domElement.addEventListener('pointerdown', ev => {
+    down = { x: ev.clientX, y: ev.clientY, t: performance.now() };
+    const h = hit(ev);
+    if (h && state.e > 0.35 && byId[h.id].cat !== 'electrode') { // drag-to-inspect, only when exploded
+      controls.enabled = false;
+      const p = byId[h.id];
+      plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(tmp).negate(), h.point);
+      drag = { p, start: h.point.clone(), base: p.drag.clone(), moved: false };
+      renderer.domElement.setPointerCapture(ev.pointerId);
+    }
+  }, { capture: true });
+  renderer.domElement.addEventListener('pointermove', ev => {
+    if (drag) {
+      const r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      if (ray.ray.intersectPlane(plane, tmp)) {
+        drag.p.drag.copy(drag.base).add(tmp.sub(drag.start));
+        if (!drag.moved && drag.p.drag.distanceTo(drag.base) > 0.5) { drag.moved = true; if (state.selected !== drag.p.id) select(drag.p.id); }
+        apply();
+      }
+      tip.hidden = true; return;
+    }
+    if (ev.buttons) { tip.hidden = true; return; }
+    const h = hit(ev), id = h ? h.id : null;
+    if (id !== state.hover) { state.hover = id; paint(); }
+    renderer.domElement.style.cursor = id ? (state.e > 0.35 && byId[id].cat !== 'electrode' ? 'move' : 'pointer') : 'grab';
+    if (!id) { tip.hidden = true; return; }
     const r = host.getBoundingClientRect(); tip.hidden = false; tip.textContent = byId[id].info.name;
-    tip.style.left = `${Math.min(e.clientX - r.left + 14, r.width - 220)}px`; tip.style.top = `${e.clientY - r.top + 14}px`; renderer.domElement.style.cursor = 'pointer';
+    tip.style.left = `${Math.min(ev.clientX - r.left + 14, r.width - 220)}px`; tip.style.top = `${ev.clientY - r.top + 14}px`;
   });
-  renderer.domElement.addEventListener('pointerleave', () => { tip.hidden = true; });
-
-  const btnExplode = document.getElementById('v3dExplode');
-  btnExplode.addEventListener('click', () => { const to = state.e > 0.5 ? 0 : 1; setExplode(to); btnExplode.textContent = to ? 'Assemble' : 'Explode'; btnExplode.setAttribute('aria-pressed', String(!!to)); });
-  document.getElementById('v3dExplodeVal').addEventListener('input', e => { gsap.killTweensOf(state); state.e = Number(e.target.value); apply(); btnExplode.textContent = state.e > 0.5 ? 'Assemble' : 'Explode'; });
-  document.getElementById('v3dXray').addEventListener('click', e => { state.xray = !state.xray; e.currentTarget.setAttribute('aria-pressed', String(state.xray)); paint(); });
-  document.getElementById('v3dFitBtn').addEventListener('click', e => { state.fit = !state.fit; e.currentTarget.setAttribute('aria-pressed', String(state.fit)); paint(); if (state.fit) setExplode(0); btnExplode.textContent = 'Explode'; });
-  document.getElementById('v3dReset').addEventListener('click', () => {
-    if (reduce) { camera.position.copy(HOME.pos); controls.target.copy(HOME.target); return; }
-    gsap.to(camera.position, { x: HOME.pos.x, y: HOME.pos.y, z: HOME.pos.z, duration: 1.0, ease: 'power2.inOut' });
-    gsap.to(controls.target, { x: HOME.target.x, y: HOME.target.y, z: HOME.target.z, duration: 1.0, ease: 'power2.inOut' });
+  renderer.domElement.addEventListener('pointerup', ev => {
+    const click = down && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 5;
+    if (drag) { controls.enabled = true; const moved = drag.moved; drag = null; if (moved) return; }
+    if (click) { const h = hit(ev); select(h ? h.id : null); }
+    down = null;
   });
-  const chips = document.getElementById('v3dLayers');
-  chips.innerHTML = Object.entries(LAYERS).map(([k, v]) => `<button data-layer="${k}" aria-pressed="true">${v}</button>`).join('');
-  chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-    const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on));
-    parts.filter(p => p.layer === b.dataset.layer).forEach(p => { p.group.visible = on; }); });
+  renderer.domElement.addEventListener('dblclick', ev => { const h = hit(ev); if (h) select(h.id, true); });
+  renderer.domElement.addEventListener('pointerleave', () => { tip.hidden = true; if (state.hover) { state.hover = null; paint(); } });
 
-  /* ---------- Size, loop ---------- */
-  function resize() { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  /* ---------- Loop: render only while the panel is open and on screen ---------- */
+  function bottomInset() {
+    const panelEl = document.querySelector('.ov-bottom'), modes = document.querySelector('.ov-modes');
+    const overPanel = getComputedStyle(panelEl).position === 'absolute' ? panelEl.offsetHeight + 12 : 0;
+    const overModes = getComputedStyle(modes).bottom !== 'auto' && getComputedStyle(modes).top === 'auto' ? modes.offsetHeight + 10 : 0;
+    return Math.max(overPanel, overModes);
+  }
+  function resize() {
+    const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+    camera.setViewOffset(w, h, 0, Math.round(bottomInset() / 2), w, h); // centre the model in the area above the bottom controls
+    camera.updateProjectionMatrix(); dirtyLabels = true;
+  }
   new ResizeObserver(resize).observe(host); resize();
-  const render = () => { controls.update(); renderer.render(scene, camera); };
+  let onScreen = true, clock = 0;
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; refreshRunning(); }).observe(host);
+  function render(t) {
+    controls.update();
+    if (dirtyWires) { rebuildWires(); dirtyWires = false; }
+    // gentle pulse on the selected part's connections
+    clock = t / 1000;
+    for (const w of WIRES) if (w.hot) w.mat.emissiveIntensity = reduce ? 0.35 : 0.25 + 0.15 * Math.sin(clock * 3);
+    renderer.render(scene, camera);
+    if (dirtyLabels) { layoutLabels(); dirtyLabels = false; }
+  }
+  function refreshRunning() { renderer.setAnimationLoop(panel.open && onScreen ? render : null); }
   statusEl.hidden = true;
-  inspect(null); apply();
-  setExplode(1, 1.8); btnExplode.textContent = 'Assemble'; btnExplode.setAttribute('aria-pressed', 'true');
-  renderer.setAnimationLoop(render);
-  const api = { setRunning: on => renderer.setAnimationLoop(on ? render : null), state, fit, parts: parts.map(p => p.id), setExplode, inspect, renderer, camera, controls, apply };
-  window.__pod3d = api; // for automated checks
+  apply(); paint(); renderInfo(); syncExplodeUi(); setToggle('labels', true);
+  refreshRunning();
+  const api = { refreshRunning, state, fit, parts: parts.map(p => p.id), wires: WIRES.map(w => w.id), setExplode, setMode, select, setFilter, setToggle, camera, controls, apply, byId, wiresOf };
+  window.__pod3d = api;
   return api;
 }
 </script>
