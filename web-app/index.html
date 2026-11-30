@@ -1650,7 +1650,7 @@ async function start() {
   const camera = new THREE.PerspectiveCamera(32, 1, 1, 3000);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.minDistance = 60; controls.maxDistance = 600;
-  const HOME = { pos: new THREE.Vector3(150, 120, 175), target: new THREE.Vector3(0, 30, 0) };
+  const HOME = { pos: new THREE.Vector3(165, 135, 195), target: new THREE.Vector3(0, 34, 0) };
   camera.position.copy(HOME.pos); controls.target.copy(HOME.target);
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d2e6, 1.15));
@@ -1799,23 +1799,23 @@ async function start() {
     const cap = mesh(slab(rrShape(SPEC.envelope[0] - 2 * b, SPEC.envelope[1] - 2 * b, 14 - b), capH, { bevelThickness: bevelT, bevelSize: b, bevelSegments: 8 }), shellM);
     cap.position.y = wallH; g.add(cap);
     const topY = wallH + capH + bevelT;
-    const logo = mesh(new THREE.PlaneGeometry(10.8, 14), new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, roughness: 0.6 }), false);
+    const logo = mesh(new THREE.PlaneGeometry(10.8, 14), new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, alphaTest: 0.1, depthWrite: false, roughness: 0.6 }), false);
     logo.rotation.x = -Math.PI / 2; logo.position.set(-18, topY + 0.03, 0); g.add(logo);
     const slot = box(1.2, SPEC.usbSlot[1], SPEC.usbSlot[0], std(0x2b2733), 1.2); slot.position.set(-SPEC.envelope[0] / 2 + 0.5, bqY0 + 1.0 - FLOOR, bq.z); g.add(slot);
-    addPart('shell', 'enclosure', g, V(0, FLOOR, 0), [0, 62, 0], { name: 'Upper protective dome shell', src: 'Spec', size: '74.0 × 48.0 × 22.0 mm envelope; 2.0 mm walls, 1.8 mm top, 3.5–4.0 mm edge fillets; 9.5 × 3.8 mm USB-C slot', mat: 'Medical/food-grade PETG (or ASA)', role: 'Impact protection during convulsive events. Plan corner radius is an estimate. The USB-C slot is drawn where the charger connector lands in this layout.' });
+    addPart('shell', 'enclosure', g, V(0, FLOOR, 0), [0, 80, 0], { name: 'Upper protective dome shell', src: 'Spec', size: '74.0 × 48.0 × 22.0 mm envelope; 2.0 mm walls, 1.8 mm top, 3.5–4.0 mm edge fillets; 9.5 × 3.8 mm USB-C slot', mat: 'Medical/food-grade PETG (or ASA)', role: 'Impact protection during convulsive events. Plan corner radius is an estimate. The USB-C slot is drawn where the charger connector lands in this layout.' });
     parts.at(-1).topY = FLOOR + topY; }
   const shellTop = byId.shell.topY;
   { const g = new THREE.Group();
     const plunger = cyl(SPEC.plunger / 2, SPEC.plunger / 2, 3.0, std(0xC8B8EE, { roughness: 0.75 }), 40); plunger.position.y = -1.5; g.add(plunger);
-    addPart('plunger', 'enclosure', g, V(4, shellTop - SPEC.plungerRecess, 0), [0, 76, 0], { name: 'Cancel plunger', src: 'Spec', size: 'Ø 6.0 mm, captive, recessed 0.4 mm below the shell', mat: 'Printed with the shell set (material not stated)', role: 'Presses the 6 × 6 mm tactile switch (GPIO11, active-low) to cancel an alert. Recessed to prevent accidental triggers.' }); }
+    addPart('plunger', 'enclosure', g, V(4, shellTop - SPEC.plungerRecess, 0), [0, 96, 0], { name: 'Cancel plunger', src: 'Spec', size: 'Ø 6.0 mm, captive, recessed 0.4 mm below the shell', mat: 'Printed with the shell set (material not stated)', role: 'Presses the 6 × 6 mm tactile switch (GPIO11, active-low) to cancel an alert. Recessed to prevent accidental triggers.' }); }
   { const g = new THREE.Group();
     const sw = box(6, 3.5, 6, std(0x2a2a30), 0.4); sw.position.y = 1.75; g.add(sw);
     const act = cyl(1.75, 1.75, 1.2, std(0x1a1a1a), 20); act.position.y = 3.5 + 0.6; g.add(act);
-    addPart('tact', 'enclosure', g, V(4, shellTop - SPEC.top - 2.2 - 4.7, 0), [0, 54, 0], { name: 'Tactile switch', src: 'Spec', size: '6 × 6 mm footprint; height 3.5 mm (estimate)', mat: 'Momentary switch to GND', role: 'Wired to GPIO11. Mounting under the plunger is an assumption; the spec does not say where it is fixed.' }); }
+    addPart('tact', 'enclosure', g, V(4, shellTop - SPEC.top - 2.2 - 4.7, 0), [0, 66, 0], { name: 'Tactile switch', src: 'Spec', size: '6 × 6 mm footprint; height 3.5 mm (estimate)', mat: 'Momentary switch to GND', role: 'Wired to GPIO11. Mounting under the plunger is an assumption; the spec does not say where it is fixed.' }); }
   { const g = new THREE.Group();
     const pipe = cyl(SPEC.ledPipe / 2, SPEC.ledPipe / 2, 5.0, new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transmission: 0.9, thickness: 2, ior: 1.57 }), 24); pipe.position.y = -2.5; g.add(pipe);
     const glow = cyl(SPEC.ledPipe / 2 + 0.05, SPEC.ledPipe / 2 + 0.05, 0.15, std(0x3CC3E6, { emissive: 0x3CC3E6, emissiveIntensity: 0.8 }), 24); glow.position.y = 0.02; g.add(glow);
-    addPart('ledpipe', 'enclosure', g, V(24, shellTop, 0), [0, 72, 0], { name: 'Status LED light pipe', src: 'Spec', size: 'Ø 2.5 mm', mat: 'Clear PETG', role: 'Carries the status LED (GPIO48 or GPIO12) to the top of the shell.' }); }
+    addPart('ledpipe', 'enclosure', g, V(24, shellTop, 0), [0, 92, 0], { name: 'Status LED light pipe', src: 'Spec', size: 'Ø 2.5 mm', mat: 'Clear PETG', role: 'Carries the status LED (GPIO48 or GPIO12) to the top of the shell.' }); }
   [-1, 1].forEach((side, i) => {
     const g = new THREE.Group(), m = std(0xB7A2E8, { roughness: 0.85 });
     const arm = box(22, 10, 3.2, m, 1.2); arm.position.y = 5; g.add(arm);
@@ -1872,10 +1872,11 @@ async function start() {
   // Power
   { const g = new THREE.Group();
     const [bl, bw, bh] = [36.0, 29.0, 4.75];
-    const pouch = box(bl, bh, bw, metal(0xC9CDD3, 0.38), 1.6); pouch.position.y = bh / 2; g.add(pouch);
+    const pouch = box(bl - 4, bh, bw, metal(0xC9CDD3, 0.38), 1.6); pouch.position.set(-2, bh / 2, 0); g.add(pouch); // PCM folded at one end, inside the 36 mm length
     const lab = canvasTex(576, 464, (c, W, H) => { c.fillStyle = '#E9E6F2'; c.fillRect(0, 0, W, H); c.fillStyle = '#2b2b33'; c.font = '700 64px -apple-system, Helvetica, sans-serif'; c.fillText('3.7 V  500 mAh', 40, 120); c.font = '500 40px -apple-system, Helvetica, sans-serif'; c.fillText('Li-Polymer, protected', 40, 190); c.fillText('1.85 Wh', 40, 250); c.fillStyle = '#b83a2a'; c.fillText('Do not puncture', 40, 400); });
-    const label = mesh(new THREE.PlaneGeometry(bl - 6, bw - 5), std(0xffffff, { map: lab, roughness: 0.8 }), false); label.rotation.x = -Math.PI / 2; label.position.y = bh + 0.02; g.add(label);
-    const pcm = box(4, 1.2, bw - 4, std(0x2a5d3a, { roughness: 0.5 })); pcm.position.set(bl / 2 + 2, 1.0, 0); g.add(pcm);
+    const label = mesh(new THREE.PlaneGeometry(bl - 10, bw - 5), std(0xffffff, { map: lab, roughness: 0.8 }), false); label.rotation.x = -Math.PI / 2; label.position.set(-2, bh + 0.02, 0); g.add(label);
+    const pcm = box(3.6, 3.2, bw - 4, std(0x2a5d3a, { roughness: 0.5 }), 0.3); pcm.position.set(bl / 2 - 1.8, 1.8, 0); g.add(pcm);
+    const tape = box(3.8, 3.4, bw - 6, std(0xD98A2B, { roughness: 0.3, transparent: true, opacity: 0.7 })); tape.position.set(bl / 2 - 1.8, 1.8, 0); g.add(tape);
     addPart('battery', 'power', g, V(bay.x, bedY + 0.05, bay.z), [0, 24, 0], { name: '3.7 V 500 mAh protected LiPo', src: 'Spec', size: '~29.0 × 36.0 × 4.75 mm, in a 37.0 × 30.0 × 6.2 mm bay with 0.5 mm swelling margin', mat: 'Pouch cell with integrated PCM protection, JST-PH 2.0 mm lead', role: '3.7 V nominal (4.2 V full, 2.75 V cutoff), ~1.85 Wh. Isolated from solder joints by the bay walls and a Kapton liner.' }); }
   { const g = new THREE.Group();
     const tex = pcbTex('#17171b', [['BQ24074', 3.0, 14, 6], ['USB / DC / Solar', 2.0, 14, 10], ['LiPo charger', 2.0, 14, 13.2], ['CHG', 1.6, 34, 24, 'center'], ['PGOOD', 1.6, 34, 28, 'center']], bq.l, bq.w, { pads: 'none' });
@@ -1962,7 +1963,7 @@ async function start() {
         else if (sel) { m.emissive.setHex(0x5E44D6); m.emissiveIntensity = 0.28; }
         else { m.emissive.setHex(m.userData.baseEmissive); m.emissiveIntensity = m.userData.baseEI; } });
       const xr = state.xray && (p.id === 'shell' || p.id === 'chassis');
-      eachMat(p, m => { if (p.id !== 'shell' && p.id !== 'chassis') return; m.transparent = xr; m.opacity = xr ? 0.16 : 1; m.depthWrite = !xr; m.needsUpdate = true; });
+      eachMat(p, m => { if (p.id !== 'shell' && p.id !== 'chassis') return; if (m.userData.baseT === undefined) { m.userData.baseT = m.transparent; m.userData.baseO = m.opacity; } m.transparent = xr || m.userData.baseT; m.opacity = xr ? 0.16 : m.userData.baseO; m.depthWrite = !xr && !m.userData.baseT; m.needsUpdate = true; });
     }
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
