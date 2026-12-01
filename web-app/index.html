@@ -588,10 +588,33 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 footer { padding: 40px 0 64px; color: var(--muted); font-size: var(--step--1); }
 footer .wrap { display: grid; gap: 14px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Boot screen: the mark fills from the bottom, then the screen fades once the page has loaded. */
+.boot { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--ground); transition: opacity .45s ease, visibility .45s; }
+.boot.done { opacity: 0; visibility: hidden; }
+.boot-mark { position: relative; width: 104px; aspect-ratio: 396 / 516; transition: transform .45s ease; }
+.boot.done .boot-mark { transform: scale(1.06); }
+.boot-mark img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.boot-mark img:first-child { opacity: .14; }
+.boot-mark img:last-child { animation: bootFill 1.3s cubic-bezier(.65, 0, .35, 1) .15s both; }
+@keyframes bootFill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 </style>
+<noscript><style>.boot { display: none; }</style></noscript>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
+<div class="boot" id="boot" role="status" aria-label="Loading LYRA">
+  <div class="boot-mark"><img src="assets/lyra-mark.png" alt=""><img src="assets/lyra-mark.png" alt=""></div>
+</div>
+<script>
+(() => {
+  const boot = document.getElementById('boot');
+  const fill = new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500));
+  const loaded = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }));
+  const cap = new Promise(r => setTimeout(r, 8000)); // a slow CDN never holds the demo back
+  Promise.all([fill, Promise.race([loaded, cap])]).then(() => { boot.classList.add('done'); setTimeout(() => boot.remove(), 500); });
+})();
+</script>
 
 <header class="topbar">
   <div class="wrap">
