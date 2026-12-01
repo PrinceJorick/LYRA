@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LYRA Simulator</title>
 <meta name="description" content="Interactive, fully simulated demonstration of the LYRA upper-arm sEMG + IMU research prototype. No physical pod exists yet.">
@@ -69,7 +70,7 @@ button { font: inherit; color: inherit; }
 .topbar { position: sticky; top: 0; z-index: 50; background: rgba(242,241,238,0.86); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--hair); }
 .topbar .wrap { display: flex; align-items: center; gap: 16px; height: 56px; }
 .wordmark { font-weight: 700; letter-spacing: 0.22em; font-size: 1.05rem; text-decoration: none; color: var(--ink); display: flex; align-items: center; gap: 8px; }
-.wordmark svg { display: block; }
+.wordmark img { display: block; height: 26px; width: auto; }
 .navlinks { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
 .navlinks::-webkit-scrollbar { display: none; }
 .navlinks a { text-decoration: none; color: var(--ink-2); font-size: var(--step--1); padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
@@ -236,6 +237,7 @@ details.deep { margin-top: 16px; }
 #demoScope { width: 100%; height: 230px; display: block; margin: 10px 0; }
 .ticks { margin: 16px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); font-size: var(--step--1); }
 .arch-visual { margin: 0; padding: 12px; min-width: 0; background: radial-gradient(120% 100% at 50% 20%, #FFFFFF 0%, #F3F1F7 70%); }
+.arch-visual img { width: auto; max-width: 100%; max-height: min(680px, 78vh); margin-inline: auto; } /* portrait render: head to waist */
 .paths { margin: 18px 0 0; border-top: 1px solid var(--hair); }
 .paths div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hair); font-size: var(--step--1); }
 .paths dt { color: var(--muted); } .paths dd { margin: 0; }
@@ -270,7 +272,52 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .tog .sm, .v3d-hint .sm { display: none; }
 .hw-stage { grid-column: 1; grid-row: 2; position: relative; min-height: 0; min-width: 0; overflow: hidden; background: radial-gradient(110% 90% at 45% 18%, #FFFFFF 0%, #F3F1F6 55%, #E9E6EE 100%); touch-action: none; }
 .hw-stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; cursor: grab; }
-.hw-stage::before, .hw-stage::after { content: ""; position: absolute; left: 0; right: 0; height: 13%; pointer-events: none; z-index: 1; }
+.hw-stage::before, .hw-stage::after { content: ""; position: absolute; left: 0; right: 0; height: 13%; pointer-events: none; z-index: 1; transition: opacity .9s ease; }
+.tog.primary { background: var(--violet); border-color: var(--violet); color: #fff; font-weight: 600; }
+.tog.primary:hover { background: var(--violet-ink); }
+/* Studio backdrop that fades in behind the model during the tour */
+.v3d-backdrop { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(80% 75% at 50% 46%, #3B3548 0%, #1D1A25 52%, #0B0A0F 100%); opacity: 0; transition: opacity 1s ease; }
+.hw-view.touring .v3d-backdrop { opacity: 1; }
+.hw-view.touring .hw-stage::before, .hw-view.touring .hw-stage::after { opacity: 0; }
+.hw-view.touring .hw-stage { grid-column: 1 / -1; }
+.hw-view.touring .hw-panel, .hw-view.touring .hw-bottom, .hw-view.touring .hw-tools, .hw-view.touring #v3dCustomBtn { display: none; }
+/* Customiser */
+.v3d-custom { position: absolute; z-index: 5; top: 14px; left: 14px; width: 280px; max-height: calc(100% - 28px); overflow: auto; background: rgba(255,255,255,0.97); border: 1px solid var(--hair); border-radius: 14px; box-shadow: 0 12px 32px rgba(40,28,80,0.16); padding: 14px; display: grid; gap: 14px; }
+.v3d-custom[hidden] { display: none; }
+.cz-head { display: flex; justify-content: space-between; align-items: center; }
+.cz-x { border: 0; background: none; font: 600 0.82rem var(--font); color: var(--violet-ink); cursor: pointer; min-height: 32px; padding: 0 4px; }
+.cz-group { display: grid; gap: 9px; }
+.cz-group h4 { margin: 0; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.sw-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw { position: relative; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid rgba(0,0,0,0.18); background: var(--c); cursor: pointer; }
+.sw[aria-pressed="true"], .sw-custom.on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--violet); }
+.sw-custom { display: inline-block; overflow: hidden; background: conic-gradient(#EE6B6B, #F1C24F, #79D18A, #58AEEF, #9B7BF3, #EE6B6B); }
+.sw-custom input { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.sw-custom:focus-within { outline: 2.5px solid var(--violet); outline-offset: 2px; }
+.v3d-custom .seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.v3d-custom .seg button { padding: 6px 2px; font-size: 0.78rem; }
+.cz-note { margin: 0; font-size: 0.72rem; color: var(--muted); }
+/* Tour: letterbox bars with the caption in the lower bar */
+.v3d-tour { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; outline: none; }
+.v3d-tour[hidden] { display: none; }
+.lb { pointer-events: auto; background: #000; color: #fff; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.lb-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 22px; font-size: 0.78rem; transform: translateY(-100%); }
+.lb-brand { font-weight: 600; }
+.lb-note { color: rgba(255,255,255,0.62); text-align: right; }
+.lb-bot { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; padding: 20px 22px 18px; transform: translateY(100%); }
+.v3d-tour.on .lb { transform: none; }
+.tour-prog { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: rgba(255,255,255,0.14); }
+.tour-prog i { display: block; height: 100%; background: #B7A6FF; transform-origin: left; transform: scaleX(0); }
+.tour-cap { min-width: 0; max-width: 60ch; }
+.tour-n { font-size: 0.75rem; color: rgba(255,255,255,0.55); font-variant-numeric: tabular-nums; }
+.tour-cap h3 { margin: 2px 0 4px; color: #fff; font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.65rem); letter-spacing: -0.012em; }
+.tour-cap p { margin: 0; color: rgba(255,255,255,0.82); font-size: 0.95rem; line-height: 1.45; }
+.tour-side { display: grid; gap: 8px; justify-items: end; flex: none; }
+.tour-ctl { display: flex; gap: 6px; }
+.tour-ctl button { min-height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.08); color: #fff; font: 500 0.8rem var(--font); cursor: pointer; }
+.tour-ctl button:hover { background: rgba(255,255,255,0.18); }
+.tour-keys { margin: 0; font-size: 0.7rem; color: rgba(255,255,255,0.5); }
+.v3d-tour :focus-visible { outline-color: #B7A6FF; }
 .hw-stage::before { top: 0; background: linear-gradient(#FBFAFD, rgba(251,250,253,0)); }
 .hw-stage::after { bottom: 0; background: linear-gradient(rgba(234,231,239,0), #EAE7EF); }
 .hw-panel { grid-column: 2; grid-row: 2; min-height: 0; overflow: auto; background: var(--surface); border-left: 1px solid var(--hair); }
@@ -333,6 +380,16 @@ html.modal-open, html.modal-open body { overflow: hidden; }
   .hw-panel-body { overflow: auto; padding-top: 4px; }
   .hw-bottom { grid-row: 4; padding: 8px 12px; gap: 8px 10px; }
   .v3d-hint { flex-basis: 100%; }
+  .hw-id .eyebrow { display: none; } /* still names the dialog for screen readers */
+  .v3d-custom { top: auto; bottom: 10px; left: 10px; right: 10px; width: auto; max-height: 62%; gap: 10px; padding: 12px; }
+  .lb-brand { display: none; }
+  .lb-note { text-align: left; }
+  .sw { width: 30px; height: 30px; }
+  .lb-top { padding: 10px 14px; }
+  .lb-bot { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 14px 16px; }
+  .tour-side { justify-items: stretch; }
+  .tour-ctl button { flex: 1; padding: 0 6px; }
+  .tour-keys { display: none; }
 }
 
 /* Lab */
@@ -469,7 +526,7 @@ footer .wrap { display: grid; gap: 14px; }
 <header class="topbar">
   <div class="wrap">
     <a class="wordmark" href="#top" aria-label="LYRA, back to top">
-      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="#5E44D6" stroke-width="1.6"/><path d="M3.5 12.5h3l2-5 3 9 2.4-6.5 1.6 2.5h3" fill="none" stroke="#5E44D6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <img src="assets/lyra-mark.png" width="18" height="24" alt="">
       LYRA
     </a>
     <nav class="navlinks" aria-label="Sections">
@@ -499,7 +556,7 @@ footer .wrap { display: grid; gap: 14px; }
       <p class="hero-note">No physical pod has been built. Every signal, alert and render on this site is simulated.</p>
     </div>
     <figure class="hero-visual">
-      <img src="assets/render-exploded.webp" width="1400" height="1446" alt="Render of the proposed LYRA pod taken apart beside a simulated upper arm: shell, ESP32-S3 board, charger, battery, fuel gauge, chassis, MyoWare sensor and IMU, with wiring.">
+      <img src="assets/render-exploded.webp" width="1400" height="1425" alt="Render of the proposed LYRA pod taken apart beside the shoulder of a simulated body: shell, ESP32-S3 board, charger, battery, fuel gauge, chassis, MyoWare sensor and IMU, with wiring.">
       <figcaption>Render of the proposed hardware from the 3D model. Not a photograph.</figcaption>
     </figure>
   </div>
@@ -680,13 +737,13 @@ footer .wrap { display: grid; gap: 14px; }
   <div class="wrap">
     <div class="arch-grid">
       <figure class="arch-visual card">
-        <img src="assets/render-onbody.webp" width="1400" height="1312" alt="Render of the proposed LYRA pod mounted on the side of a simulated upper arm over the deltoid, held by an adhesive patch and two side clips.">
-        <figcaption>Proposed pod on a simulated adult upper arm. The dark patches on top are ESP32-S3 parts that do not fit the specified 16 mm cavity. Render, not a photograph.</figcaption>
+        <img src="assets/render-onbody.webp" width="862" height="2184" alt="Render of the proposed LYRA pod mounted over the left deltoid of a simulated body, held by an adhesive patch and two side clips.">
+        <figcaption>Proposed pod on a simulated body, with the shell raised so its parts fit. Render, not a photograph. Simulated adult male body (MakeHuman, CC0). Athletic build; height and limb lengths set to ANSUR II male averages. Not a scan of a real person.</figcaption>
       </figure>
       <div class="sec-head">
         <span class="sec-num">04 Hardware architecture</span>
         <h2 id="arch-title">The proposed pod</h2>
-        <p>Off-the-shelf modules in a 74 × 48 × 22 mm printed enclosure, held on an adhesive patch. Selected in the hardware spec; nothing has been assembled or tested.</p>
+        <p>Off-the-shelf modules in a printed enclosure, held on an adhesive patch. Selected in the hardware spec; nothing has been assembled or tested.</p>
         <dl class="paths">
           <div><dt>Muscle</dt><dd>Electrodes, MyoWare 2.0, ESP32-S3 ADC</dd></div>
           <div><dt>Motion</dt><dd>BMI270 on I²C, with an interrupt line</dd></div>
@@ -694,7 +751,7 @@ footer .wrap { display: grid; gap: 14px; }
           <div><dt>Battery level</dt><dd>MAX17048 fuel gauge on I²C</dd></div>
           <div><dt>Out</dt><dd>BLE to the phone; cancel switch and status LED on the pod</dd></div>
         </dl>
-        <p class="warnline"><b>Fit check:</b> with the spec's part sizes the stack is about 4 mm taller than the 16 mm cavity. The 3D model shows where.</p>
+        <p class="warnline"><b>Fit check:</b> the spec's parts do not fit its 74 × 48 × 22 mm shell. The 3D model raises the shell to about 29 mm so nothing overlaps; the final height is a team decision, and the planned custom PCB would shrink it.</p>
         <div class="ctas"><button type="button" class="btn primary" data-open="hardware">Explore 3D model</button></div>
       </div>
     </div>
@@ -958,10 +1015,25 @@ footer .wrap { display: grid; gap: 14px; }
       <button type="button" class="tog" id="v3dLabelsBtn" aria-pressed="true">Labels</button>
       <button type="button" class="tog" id="v3dWires" aria-pressed="true"><span class="lg">Connections</span><span class="sm">Wires</span></button>
     </div>
+    <button type="button" class="tog" id="v3dCustomBtn" aria-pressed="false" aria-controls="v3dCustom">Customise</button>
+    <button type="button" class="tog primary" id="v3dTour" aria-pressed="false">Play tour</button>
     <button type="button" class="btn close-btn" data-close aria-label="Close hardware explorer">Close</button>
   </div>
   <div class="hw-stage" id="v3d">
+    <div class="v3d-backdrop" id="v3dBackdrop" aria-hidden="true"></div>
     <div class="v3d-status" id="v3dStatus">Loading the 3D viewer…</div>
+    <div class="v3d-custom" id="v3dCustom" role="group" aria-label="Customise the pod" hidden></div>
+    <div class="v3d-tour" id="v3dTourUi" tabindex="-1" hidden>
+      <div class="lb lb-top"><span class="lb-brand">LYRA pod</span><span class="lb-note">Simulated model. Proposed design, not assembled.</span></div>
+      <div class="lb lb-bot">
+        <div class="tour-prog" aria-hidden="true"><i id="tourProg"></i></div>
+        <div class="tour-cap" aria-live="polite"><span class="tour-n" id="tourN"></span><h3 id="tourTitle"></h3><p id="tourText"></p></div>
+        <div class="tour-side">
+          <div class="tour-ctl"><button type="button" id="tourPrev">Previous</button><button type="button" id="tourPause">Pause</button><button type="button" id="tourNext">Next</button><button type="button" id="tourEnd">End tour</button></div>
+          <p class="tour-keys">Space pauses. Arrow keys step. Esc ends the tour.</p>
+        </div>
+      </div>
+    </div>
     <svg class="v3d-leaders" id="v3dLeaders" aria-hidden="true"></svg>
     <div class="v3d-labels" id="v3dLabels"></div>
     <div class="v3d-tip" id="v3dTip" hidden></div>
@@ -974,7 +1046,7 @@ footer .wrap { display: grid; gap: 14px; }
     <label class="sep-slider"><span>Separation</span><input type="range" id="v3dExplodeVal" min="0" max="1" step="0.001" value="0"></label>
     <div class="v3d-filters" id="v3dFilters" role="group" aria-label="Highlight a group"></div>
     <button type="button" class="btn" id="v3dReset">Reset view</button>
-    <p class="v3d-hint"><span class="lg">Drag to orbit, scroll to zoom. Click a part to inspect, double-click to focus. When exploded, drag a part to pull it out.</span><span class="sm">Drag to orbit, pinch to zoom, tap a part.</span></p>
+    <p class="v3d-hint"><span class="lg">Drag to orbit, scroll to zoom. Click a part to inspect, double-click to focus. Click the round button on the pod to press it. When exploded, drag a part to pull it out.</span><span class="sm">Drag to orbit, pinch to zoom, tap a part.</span></p>
   </div>
 </div>
 
@@ -1901,13 +1973,14 @@ boot();
 </script>
 <script type="module">
 /* ====================================================================
-   LYRA hardware explorer: the proposed pod on a simulated upper arm,
+   LYRA hardware explorer: the proposed pod on a simulated body (left deltoid),
    with an exploded view. Fullscreen view #hwView.
    Dimensions: LYRA Hardware & 3D Printing Specification ("Spec"), vendor
    product pages ("Vendor"), or marked "Estimate". Units: mm.
-   Pod frame: x = arm axis (shoulder +x), y = out of the skin, z = around the
-   arm (+z posterior). The camera's up is +x, so the arm hangs vertically.
-   Three.js 0.170 and GSAP 3.12 load from jsDelivr on first open.
+   Pod frame: x = up (along the hanging arm), y = out of the skin, z = posterior.
+   The camera's up is +x, so the body stands upright.
+   Three.js 0.170 and GSAP 3.12 load from jsDelivr on first open; the body
+   (assets/body.glb, built by tools/build_body.py) loads with them.
    ==================================================================== */
 const view = document.getElementById('hwView');
 const host = document.getElementById('v3d');
@@ -1931,6 +2004,8 @@ async function start() {
   const THREE = await import('three');
   const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
   const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
+  const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+  const { mergeGeometries, toCreasedNormals } = await import('three/addons/utils/BufferGeometryUtils.js');
   const { gsap } = await import('https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = id => document.getElementById(id);
@@ -1954,24 +2029,26 @@ async function start() {
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0; // keeps skin and plastics close to their base colours
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor(0x000000, 0);
-  host.prepend(renderer.domElement);
+  $('v3dBackdrop').after(renderer.domElement); // above the tour backdrop, below labels and overlays
   const scene = new THREE.Scene();
+  // Soft studio room for reflections: metals, solder mask and plastics read as real materials, not flat colour.
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.5;
   const camera = new THREE.PerspectiveCamera(28, 1, 2, 5000);
-  camera.up.set(1, 0, 0); // must precede OrbitControls: orbit around the arm axis, shoulder at the top
+  camera.up.set(1, 0, 0); // must precede OrbitControls: orbit around the body's vertical, head at the top
   const controls = new OrbitControls(camera, renderer.domElement);
-  Object.assign(controls, { enableDamping: true, dampingFactor: 0.09, minDistance: 70, maxDistance: 900, minPolarAngle: 0.95, maxPolarAngle: 2.2, screenSpacePanning: true, rotateSpeed: 0.8 }); // stay near side-on so the arm's cut ends stay out of view
-  let userMoved = false, dirtyLabels = true, dirtyWires = true;
+  Object.assign(controls, { enableDamping: true, dampingFactor: 0.09, minDistance: 70, maxDistance: 2600, minPolarAngle: 0.95, maxPolarAngle: 2.2, screenSpacePanning: true, rotateSpeed: 0.8 }); // stay near side-on so the cut below the waist stays out of view
+  let userMoved = false, intro = false, dirtyLabels = true, dirtyWires = true;
   controls.addEventListener('start', () => { userMoved = true; });
   controls.addEventListener('change', () => { dirtyLabels = true; });
 
-  const hemi = new THREE.HemisphereLight(0xfffdfb, 0xe2d6cf, 0.9); hemi.position.set(1, 0.35, -0.25); scene.add(hemi);
-  const key = new THREE.DirectionalLight(0xfffaf5, 2.7);
-  key.position.set(260, 230, -250); key.castShadow = true;
-  Object.assign(key.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 20, far: 1000 });
+  const hemi = new THREE.HemisphereLight(0xfffdfb, 0xb8a49a, 0.45); // sky from the shoulder side, darker below: undersides of muscles fall into shade hemi.position.set(1, 0.35, -0.25); scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xfffaf5, 3.1);
+  key.position.set(660, 300, -340); key.castShadow = true; // from above the shoulder: grazing light shows the muscle shape
+  Object.assign(key.shadow.camera, { left: -560, right: 560, top: 560, bottom: -560, near: 20, far: 2400 }); // head to waist
   key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.00025; key.shadow.normalBias = 0.7;
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0xFFF4EE, 0.85); fill.position.set(-60, 120, -300); scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xffffff, 0.85); rim.position.set(140, 60, 330); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xFFF4EE, 0.45); fill.position.set(-60, 120, -300); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(140, 60, 330); scene.add(rim);
 
   /* ---------- Materials, textures, geometry helpers ---------- */
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...o });
@@ -1981,18 +2058,32 @@ async function start() {
     draw(c.getContext('2d'), w, h);
     const t = new THREE.CanvasTexture(c); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; return t;
   }
+  function seeded(str) { let s = 2166136261; for (const ch of String(str)) s = Math.imul(s ^ ch.charCodeAt(0), 16777619); return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+  /** Board artwork: solder mask over copper traces, tented vias, gold (ENIG) plated holes, white silkscreen.
+      Returns a colour map plus an ORM map (G = roughness, B = metalness) so the pads shine and the mask stays satin. */
   function pcbTex(color, lines, wMM, dMM, { pads = 'long' } = {}) {
-    const s = 16, W = Math.round(wMM * s), H = Math.round(dMM * s);
-    return canvasTex(W, H, (g) => {
-      g.fillStyle = color; g.fillRect(0, 0, W, H);
-      g.strokeStyle = 'rgba(255,255,255,0.32)'; g.lineWidth = 3; g.strokeRect(10, 10, W - 20, H - 20);
-      const hole = (x, y) => { g.fillStyle = '#C9A44C'; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill(); g.fillStyle = '#0d0d0f'; g.beginPath(); g.arc(x, y, 6.5, 0, 7); g.fill(); };
-      if (pads === 'long') for (let x = 2.54 * s; x < W - 2 * s; x += 2.54 * s) { hole(x, 22); hole(x, H - 22); } // headers removed: plated holes
-      if (pads === 'short') for (let y = 2.54 * s; y < H - 2 * s; y += 2.54 * s) hole(W - 22, y);
-      g.fillStyle = '#F2F2F2'; g.textBaseline = 'middle';
-      lines.forEach(([txt, size, x, y, align = 'left']) => { g.font = `600 ${size * s}px -apple-system, Helvetica, Arial, sans-serif`; g.textAlign = align; g.fillText(txt, x * s, y * s); });
+    const s = 20, W = Math.round(wMM * s), H = Math.round(dMM * s), rnd = seeded(lines[0][0]);
+    const copper = `#${new THREE.Color(color).lerp(new THREE.Color(0xE8A060), 0.14).getHexString()}`;
+    const holes = [];
+    if (pads === 'long') for (let x = 2.54 * s; x < W - 2 * s; x += 2.54 * s) holes.push([x, 1.4 * s], [x, H - 1.4 * s]); // headers removed: plated holes
+    if (pads === 'short') for (let y = 2.54 * s; y < H - 2 * s; y += 2.54 * s) holes.push([W - 1.4 * s, y]);
+    const traces = [...Array(Math.round(wMM * dMM / 26))].map(() => { // short Manhattan/45-degree runs, each ending in a via
+      let x = (0.1 + rnd() * 0.8) * W, y = (0.12 + rnd() * 0.76) * H, a = Math.floor(rnd() * 8) * Math.PI / 4; const pts = [[x, y]];
+      for (let k = 0; k < 2 + Math.floor(rnd() * 3); k++) { const l = (1.5 + rnd() * 6) * s; x = Math.min(W - s, Math.max(s, x + Math.cos(a) * l)); y = Math.min(H - s, Math.max(s, y + Math.sin(a) * l)); pts.push([x, y]); a += (rnd() < 0.5 ? -1 : 1) * Math.PI / 4 * (1 + Math.floor(rnd() * 2)); }
+      return pts;
     });
+    const draw = (g, orm) => {
+      g.fillStyle = orm ? 'rgb(0,112,0)' : color; g.fillRect(0, 0, W, H);
+      if (!orm) { g.strokeStyle = copper; g.lineWidth = 0.26 * s; g.lineCap = g.lineJoin = 'round';
+        for (const t of traces) { g.beginPath(); t.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); const [vx, vy] = t[t.length - 1]; g.fillStyle = copper; g.beginPath(); g.arc(vx, vy, 0.38 * s, 0, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,0.55)'; g.beginPath(); g.arc(vx, vy, 0.15 * s, 0, 7); g.fill(); } }
+      for (const [x, y] of holes) { g.fillStyle = orm ? 'rgb(0,64,255)' : '#E3C077'; g.beginPath(); g.arc(x, y, 0.82 * s, 0, 7); g.fill(); g.fillStyle = orm ? 'rgb(0,255,0)' : '#0d0d0f'; g.beginPath(); g.arc(x, y, 0.42 * s, 0, 7); g.fill(); }
+      g.strokeStyle = g.fillStyle = orm ? 'rgb(0,190,0)' : '#F4F4F2'; g.lineWidth = 0.16 * s; g.strokeRect(0.62 * s, 0.62 * s, W - 1.24 * s, H - 1.24 * s);
+      g.textBaseline = 'middle';
+      lines.forEach(([txt, size, x, y, align = 'left']) => { g.font = `600 ${size * s}px -apple-system, Helvetica, Arial, sans-serif`; g.textAlign = align; g.fillText(txt, x * s, y * s); });
+    };
+    return { map: canvasTex(W, H, g => draw(g, false)), orm: canvasTex(W, H, g => draw(g, true), false) };
   }
+  const pcbTop = tex => new THREE.MeshStandardMaterial({ map: tex.map, roughnessMap: tex.orm, metalnessMap: tex.orm, roughness: 1, metalness: 1 });
   function rrShape(w, d, r) {
     const s = new THREE.Shape(), x = -w / 2, y = -d / 2; r = Math.min(r, w / 2, d / 2);
     s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -2001,86 +2092,126 @@ async function start() {
     s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
   }
   const circlePath = (cx, cy, r) => { const p = new THREE.Path(); p.absarc(cx, cy, r, 0, Math.PI * 2, true); return p; };
-  function slab(shape, h, bevel) { const g = new THREE.ExtrudeGeometry(shape, { depth: h, curveSegments: 28, bevelEnabled: !!bevel, ...(bevel || {}) }); g.rotateX(-Math.PI / 2); return g; }
+  function slab(shape, h, bevel) { const g = new THREE.ExtrudeGeometry(shape, { depth: h, curveSegments: 28, bevelEnabled: !!bevel, ...(bevel || {}) }); g.rotateX(-Math.PI / 2); return toCreasedNormals(g, 0.5); } // smooth rounded corners, sharp 90-degree edges
+  /** Per-face planar UVs along the dominant axis, in tiles of `mm` (non-indexed geometry): prints and grain wrap the shell without stretching. */
+  function boxUV(geo, mm) {
+    const P = geo.attributes.position, uv = new Float32Array(P.count * 2), t = [V(), V(), V()], e1 = V(), e2 = V();
+    for (let i = 0; i < P.count; i += 3) {
+      t.forEach((v, k) => v.fromBufferAttribute(P, i + k));
+      const n = e1.subVectors(t[2], t[1]).cross(e2.subVectors(t[0], t[1])), ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
+      t.forEach((v, k) => { const [a, b] = ay >= ax && ay >= az ? [v.x, v.z] : ax >= az ? [v.z, v.y] : [v.x, v.y]; uv[(i + k) * 2] = a / mm; uv[(i + k) * 2 + 1] = b / mm; });
+    }
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return geo;
+  }
   const mesh = (geo, mat, cast = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; return m; };
   const box = (w, h, d, mat, r = 0) => { r = Math.min(r, Math.min(w, h, d) / 2 - 0.01); return mesh(r > 0.02 ? new RoundedBoxGeometry(w, h, d, 3, r) : new THREE.BoxGeometry(w, h, d), mat); };
   const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
   const rot = (o, x, y, z) => { o.rotation.set(x, y, z); return o; };
   const cyl = (rTop, rBot, h, mat, seg = 32) => mesh(new THREE.CylinderGeometry(rTop, rBot, h, seg), mat);
-  function pcb(w, d, t, color, tex) { const side = std(color, { roughness: 0.55 }); return mesh(new THREE.BoxGeometry(w, t, d), [side, side, std(0xffffff, { map: tex, roughness: 0.5 }), side, side, side]); }
-  function usbC(dir = 1) { const g = new THREE.Group(); const [l, w, h] = EST.usbc; g.add(at(box(l, h, w, metal(0xB9BDC4, 0.28), 1.2), 0, h / 2, 0)); g.add(at(box(0.6, h * 0.6, w * 0.82, std(0x1b1b1f), 0.25), dir * l / 2, h / 2, 0)); return g; }
-  function jstPH(color = 0xF2EFE6, pins = 2) { const g = new THREE.Group(); g.add(at(box(2 * pins + 2, 5.5, 4.5, std(color, { roughness: 0.7 }), 0.4), 0, 2.75, 0)); return g; }
+  const TIN = 0xD6D9DE;
+  function pcb(w, d, t, color, tex) { // routed FR-4 edge shows a little of the glass-fibre core
+    const edge = std(new THREE.Color(color).lerp(new THREE.Color(0xA39C7E), 0.3), { roughness: 0.75 });
+    return mesh(new THREE.BoxGeometry(w, t, d), [edge, edge, pcbTop(tex), std(color, { roughness: 0.45 }), edge, edge]);
+  }
+  function usbC(dir = 1) { // mid-mount receptacle: drawn stainless shell, dark mouth, tongue
+    const g = new THREE.Group(), [l, w, h] = EST.usbc;
+    const shellGeo = new THREE.ExtrudeGeometry(rrShape(w, h, h / 2 - 0.01), { depth: l, bevelEnabled: false, curveSegments: 14 });
+    shellGeo.translate(0, 0, -l / 2); shellGeo.rotateY(Math.PI / 2); // length along x
+    g.add(at(mesh(shellGeo, metal(TIN, 0.22)), 0, h / 2, 0));
+    const face = (geo, mat, off) => { const m = mesh(geo, mat, false); m.rotation.y = dir * Math.PI / 2; m.position.set(dir * (l / 2 + off), h / 2, 0); g.add(m); };
+    face(new THREE.ShapeGeometry(rrShape(w - 0.5, h - 0.5, (h - 0.5) / 2 - 0.01)), std(0x09090b, { roughness: 0.95 }), 0.01);
+    face(new THREE.PlaneGeometry(w * 0.6, 0.7), std(0x2e2e34, { roughness: 0.6 }), 0.02);
+    return g;
+  }
+  function jstPH(color = 0xF2EFE6, pins = 2) { // housing, mating cavities and gold pins seen from above
+    const g = new THREE.Group(), w = 2 * pins + 2;
+    g.add(at(box(w, 5.5, 4.5, std(color, { roughness: 0.7 }), 0.4), 0, 2.75, 0));
+    for (let i = 0; i < pins; i++) { const x = (i - (pins - 1) / 2) * 2;
+      g.add(at(box(1.5, 0.05, 2.6, std(0x18181a, { roughness: 0.95 })), x, 5.51, 0.2));
+      g.add(at(box(0.5, 0.06, 0.5, metal(0xE3C077, 0.25)), x, 5.53, 0.2)); }
+    return g;
+  }
   function qwiic() { const g = new THREE.Group(); g.add(at(box(6.0, EST.qwiic, 4.25, std(0x2a2a2a, { roughness: 0.7 }), 0.3), 0, EST.qwiic / 2, 0)); return g; }
-  function chip(w, d, h, color = 0x1d1d22) { return at(box(w, h, d, std(color, { roughness: 0.45 }), Math.min(0.3, h / 3)), 0, h / 2, 0); }
-  function smd(n, spanX, spanZ, rnd) {
-    const g = new THREE.Group(); const m = std(0x8a6b4a, { roughness: 0.5 });
-    for (let i = 0; i < n; i++) { const a = Math.sin(i * 91.7 + rnd) * 0.5 + 0.5, b = Math.sin(i * 47.3 + rnd * 3) * 0.5 + 0.5;
-      const p = box(1.6, 0.55, 0.8, m); p.position.set((a - 0.5) * spanX, 0.28, (b - 0.5) * spanZ); p.rotation.y = (i % 2) * Math.PI / 2; g.add(p); }
+  const chipTops = new Map();
+  function chip(w, d, h, color = 0x1d1d22) { // moulded epoxy package with a pin-1 dimple
+    const hexC = `#${new THREE.Color(color).getHexString()}`, key = `${w}x${d}${hexC}`;
+    if (!chipTops.has(key)) chipTops.set(key, canvasTex(Math.round(w * 48), Math.round(d * 48), (g, W, H) => {
+      g.fillStyle = hexC; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255,255,255,0.13)'; g.beginPath(); g.arc(W * 0.16, H * 0.18, Math.min(W, H) * 0.07, 0, 7); g.fill();
+    }));
+    const side = std(color, { roughness: 0.55 });
+    return at(mesh(new THREE.BoxGeometry(w, h, d), [side, side, std(0xffffff, { map: chipTops.get(key), roughness: 0.5 }), side, side, side]), 0, h / 2, 0);
+  }
+  function smd(n, spanX, spanZ, rnd) { // 0603 passives: black resistors and tan capacitors with tinned end caps, merged into 3 meshes
+    const bins = { r: [], c: [], e: [] };
+    for (let i = 0; i < n; i++) {
+      const a = Math.sin(i * 91.7 + rnd) * 0.5 + 0.5, b = Math.sin(i * 47.3 + rnd * 3) * 0.5 + 0.5, cap = i % 3 !== 0, h = cap ? 0.8 : 0.45, turn = i % 2;
+      const add = (list, len, hh, dx) => { const geo = new THREE.BoxGeometry(len, hh, 0.8); if (turn) geo.rotateY(Math.PI / 2); geo.translate((a - 0.5) * spanX + (turn ? 0 : dx), hh / 2, (b - 0.5) * spanZ - (turn ? dx : 0)); list.push(geo); };
+      add(cap ? bins.c : bins.r, 1.0, h, 0); add(bins.e, 0.3, h + 0.02, -0.65); add(bins.e, 0.3, h + 0.02, 0.65);
+    }
+    const g = new THREE.Group();
+    [[bins.r, std(0x17171a, { roughness: 0.5 })], [bins.c, std(0x9A7A5C, { roughness: 0.6 })], [bins.e, metal(TIN, 0.3)]].forEach(([list, m]) => { if (list.length) g.add(mesh(mergeGeometries(list), m, false)); });
     return g;
   }
 
-  /* ---------- Simulated upper arm (adult proportions, assumed) ----------
-     Elliptical cross-section: a = half-width across the arm (lateral axis, y), b = half-depth front to back (z).
-     Mid upper arm ~30 cm around, acromion (x = +90) to olecranon tip (x ~ -268) ~36 cm. */
-  const AK = [[-340, 34.5, 31.5], [-300, 38, 34], [-262, 35.5, 35], [-228, 37, 39], [-160, 41, 46], [-95, 44, 49], [-40, 46, 49.5], [0, 47, 50.5], [50, 48.5, 52.5], [90, 48, 54.5], [130, 48.5, 55], [178, 48.5, 55]]; // above the acromion the arm simply fades (no torso)
-  function axes(x) {
-    if (x <= AK[0][0]) return [AK[0][1], AK[0][2]];
-    for (let i = 1; i < AK.length; i++) { const [x0, a0, b0] = AK[i - 1], [x1, a1, b1] = AK[i];
-      if (x <= x1) { const t = (x - x0) / (x1 - x0), s = t * t * (3 - 2 * t); return [a0 + (a1 - a0) * s, b0 + (b1 - b0) * s]; } }
-    const l = AK.at(-1); return [l[1], l[2]];
+  /* ---------- Simulated body ----------
+     MakeHuman base mesh and targets (CC0), built by tools/build_body.py: one adult male, athletic build, height and
+     limb lengths set to ANSUR II male means. Not a scan of a real person. The file is already in the pod frame (mm):
+     x up, y out of the left deltoid skin, z posterior. Landmarks and measurements ride along as glTF extras. */
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const body = (await new GLTFLoader().loadAsync('assets/body.glb')).scene.getObjectByName('body');
+  const BODY = JSON.parse(body.userData.lyra), L = BODY.landmarks;
+  // Skin facing the pod, rasterised from the mesh onto a 0.5 mm grid around the pod site (outermost surface wins).
+  const HF = { x0: -80, z0: -64, s: 0.5, nx: 321, nz: 257 }, hf = new Float32Array(HF.nx * HF.nz).fill(-Infinity);
+  { const P = body.geometry.attributes.position, I = body.geometry.index, a = V(), b = V(), c = V();
+    const x1 = HF.x0 + (HF.nx - 1) * HF.s, z1 = HF.z0 + (HF.nz - 1) * HF.s;
+    for (let t = 0; t < I.count; t += 3) {
+      a.fromBufferAttribute(P, I.getX(t)); b.fromBufferAttribute(P, I.getX(t + 1)); c.fromBufferAttribute(P, I.getX(t + 2));
+      const lx = Math.min(a.x, b.x, c.x), hx = Math.max(a.x, b.x, c.x), lz = Math.min(a.z, b.z, c.z), hz = Math.max(a.z, b.z, c.z);
+      if (hx < HF.x0 || lx > x1 || hz < HF.z0 || lz > z1) continue;
+      const det = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z); if (Math.abs(det) < 1e-9) continue;
+      for (let i = Math.max(0, Math.ceil((lx - HF.x0) / HF.s)); i <= Math.min(HF.nx - 1, Math.floor((hx - HF.x0) / HF.s)); i++)
+        for (let j = Math.max(0, Math.ceil((lz - HF.z0) / HF.s)); j <= Math.min(HF.nz - 1, Math.floor((hz - HF.z0) / HF.s)); j++) {
+          const px = HF.x0 + i * HF.s - a.x, pz = HF.z0 + j * HF.s - a.z;
+          const u = (px * (c.z - a.z) - (c.x - a.x) * pz) / det, v = ((b.x - a.x) * pz - px * (b.z - a.z)) / det;
+          if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+          const k = j * HF.nx + i, y = a.y + u * (b.y - a.y) + v * (c.y - a.y); if (y > hf[k]) hf[k] = y;
+        }
+    }
+    for (let k = 0; k < hf.length; k++) if (hf[k] === -Infinity) hf[k] = -80; // beyond the arm's edges: well below the pod
   }
-  const bump = (v, c, s) => Math.exp(-((v - c) ** 2) / (2 * s * s));
-  const angDist = (t, c) => { let d = Math.abs(t - c) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
-  function armRadius(x, th) { // th from +y (lateral) toward +z (posterior)
-    const [a, b] = axes(x), c = Math.cos(th), s = Math.sin(th);
-    let r = 1 / Math.sqrt((c / a) ** 2 + (s / b) ** 2);
-    r += 5.5 * bump(x, 32, 52) * smoothstep(-95, -35, x) * bump(angDist(th, 0), 0, 0.85);               // deltoid
-    r += 5.0 * bump(x, -140, 52) * bump(angDist(th, -Math.PI / 2), 0, 0.62);                             // biceps (front)
-    r += 3.5 * bump(x, -80, 72) * bump(angDist(th, Math.PI / 2), 0, 0.75);                               // triceps (back)
-    r += 3.0 * bump(x, -258, 11) * (bump(angDist(th, 0), 0, 0.35) + bump(angDist(th, Math.PI), 0, 0.35)); // epicondyles
-    r += 5.0 * bump(x, -268, 12) * bump(angDist(th, Math.PI / 2), 0, 0.45);                              // olecranon
-    return r;
-  }
-  const ARM_Y = EST.skin - armRadius(0, 0); // skin top at y = -2.2 under the pod centre (electrode stack)
-  /** Height of the lateral skin surface above the pod frame at (x, z). */
+  /** Height of the skin facing the pod at (x, z), bilinear on the grid. */
   function skinY(x, z) {
-    let lo = -Math.PI / 2 + 1e-3, hi = Math.PI / 2 - 1e-3;
-    if (z <= armRadius(x, lo) * Math.sin(lo)) return ARM_Y; if (z >= armRadius(x, hi) * Math.sin(hi)) return ARM_Y;
-    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (armRadius(x, m) * Math.sin(m) < z) lo = m; else hi = m; }
-    const th = (lo + hi) / 2; return ARM_Y + armRadius(x, th) * Math.cos(th);
+    const fx = Math.min(HF.nx - 1.001, Math.max(0, (x - HF.x0) / HF.s)), fz = Math.min(HF.nz - 1.001, Math.max(0, (z - HF.z0) / HF.s));
+    const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, q = (ii, jj) => hf[jj * HF.nx + ii];
+    return (q(i, j) * (1 - u) + q(i + 1, j) * u) * (1 - v) + (q(i, j + 1) * (1 - u) + q(i + 1, j + 1) * u) * v;
   }
   function skinNormal(x, z) { const e = 0.6, hx = (skinY(x + e, z) - skinY(x - e, z)) / (2 * e), hz = (skinY(x, z + e) - skinY(x, z - e)) / (2 * e); return V(-hx, 1, -hz).normalize(); }
-  function circumference(x) { let c = 0, prev = null; for (let i = 0; i <= 360; i++) { const th = (i / 360) * Math.PI * 2, r = armRadius(x, th), p = [r * Math.cos(th), r * Math.sin(th)]; if (prev) c += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; } return c; }
-  function skinNormalMap() { // tileable value noise -> fine pore normal map
-    let seed = 7; const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-    const N = 256, grid = g => { const v = Float32Array.from({ length: g * g }, rand); return (x, y) => { const gx = x / N * g, gy = y / N * g, i = Math.floor(gx), j = Math.floor(gy), fx = gx - i, fy = gy - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); const q = (ii, jj) => v[((jj % g + g) % g) * g + ((ii % g + g) % g)]; return (q(i, j) * (1 - sx) + q(i + 1, j) * sx) * (1 - sy) + (q(i, j + 1) * (1 - sx) + q(i + 1, j + 1) * sx) * sy; }; };
-    const o1 = grid(16), o2 = grid(64), o3 = grid(128), h = new Float32Array(N * N);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) h[y * N + x] = 0.25 * o1(x, y) + 0.4 * o2(x, y) + 0.35 * o3(x, y);
-    return canvasTex(N, N, (g) => { const img = g.createImageData(N, N); const at2 = (x, y) => h[((y + N) % N) * N + ((x + N) % N)];
-      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = (at2(x + 1, y) - at2(x - 1, y)) * 6, dy = (at2(x, y + 1) - at2(x, y - 1)) * 6, l = Math.hypot(dx, dy, 1), i = (y * N + x) * 4;
+  /** Tileable value-noise normal map. Octaves are [cells across, cells down, weight]; unequal counts stretch the grain (fibres). */
+  function noiseNormalMap({ seed = 7, oct = [[16, 16, 0.25], [64, 64, 0.4], [128, 128, 0.35]], k = 6 } = {}) {
+    const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const N = 256, grid = (gx, gy) => { const v = Float32Array.from({ length: gx * gy }, rand); return (x, y) => { const fx0 = x / N * gx, fy0 = y / N * gy, i = Math.floor(fx0), j = Math.floor(fy0), fx = fx0 - i, fy = fy0 - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); const q = (ii, jj) => v[((jj % gy + gy) % gy) * gx + ((ii % gx + gx) % gx)]; return (q(i, j) * (1 - sx) + q(i + 1, j) * sx) * (1 - sy) + (q(i, j + 1) * (1 - sx) + q(i + 1, j + 1) * sx) * sy; }; };
+    const os = oct.map(([gx, gy, w]) => [grid(gx, gy), w]), h = new Float32Array(N * N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) h[y * N + x] = os.reduce((sum, [o, w]) => sum + w * o(x, y), 0);
+    const t = canvasTex(N, N, (g) => { const img = g.createImageData(N, N); const at2 = (x, y) => h[((y + N) % N) * N + ((x + N) % N)];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = (at2(x + 1, y) - at2(x - 1, y)) * k, dy = (at2(x, y + 1) - at2(x, y - 1)) * k, l = Math.hypot(dx, dy, 1), i = (y * N + x) * 4;
         img.data[i] = (-dx / l * 0.5 + 0.5) * 255; img.data[i + 1] = (-dy / l * 0.5 + 0.5) * 255; img.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; img.data[i + 3] = 255; }
       g.putImageData(img, 0, 0); }, false);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
   }
-  { const NU = 220, NVt = 128, x0 = AK[0][0], x1 = AK.at(-1)[0];
-    const pos = [], col = [], uv = [], idx = [];
-    for (let i = 0; i <= NU; i++) {
-      const x = x0 + (x1 - x0) * i / NU, fade = smoothstep(x0, x0 + 95, x) * (1 - smoothstep(x1 - 60, x1 - 5, x));
-      for (let j = 0; j <= NVt; j++) {
-        const th = -Math.PI + 2 * Math.PI * j / NVt, r = armRadius(x, th); // seam on the medial side, away from the camera
-        pos.push(x, ARM_Y + r * Math.cos(th), r * Math.sin(th));
-        const tone = 1 - 0.035 * Math.sin(x * 0.021 + th * 1.7) - 0.02 * Math.sin(x * 0.053 - th * 3.1);
-        col.push(tone, tone * 0.995, tone * 0.99, fade);
-        uv.push(j / NVt, i / NU);
-      }
-    }
-    for (let i = 0; i < NU; i++) for (let j = 0; j < NVt; j++) { const a = i * (NVt + 1) + j, b = a + NVt + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); } // counter-clockwise from outside: normals point out of the skin
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-    const nmap = skinNormalMap(); nmap.wrapS = nmap.wrapT = THREE.RepeatWrapping; nmap.repeat.set(9, 16);
-    const skin = new THREE.MeshPhysicalMaterial({ color: 0xE9C1A8, roughness: 0.5, sheen: 0.35, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xFFE6D8), normalMap: nmap, normalScale: new THREE.Vector2(0.18, 0.18), vertexColors: true, transparent: true });
-    const arm = mesh(geo, skin); arm.userData.isArm = true; scene.add(arm);
-    var ARM_INFO = { circumference: circumference(-95), length: 90 - (-268) };
+  { const P = body.geometry.attributes.position, AO = body.geometry.attributes.color, col = new Float32Array(P.count * 4);
+    for (let i = 0; i < P.count; i++) { // baked ambient occlusion darkens the creases between muscles; fades out between belt line and navel
+      const ao = 0.42 + 0.58 * AO.getX(i); col.set([ao, ao * 0.985, ao * 0.975, smoothstep(L.belt[0], L.navel[0], P.getX(i))], i * 4); }
+    body.geometry.setAttribute('color', new THREE.BufferAttribute(col, 4));
+    const nmap = noiseNormalMap(); nmap.repeat.set(40, 40); // fine pores
+    body.material = new THREE.MeshPhysicalMaterial({ color: 0xE9C1A8, roughness: 0.46, sheen: 0.35, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xFFE6D8), normalMap: nmap, normalScale: new THREE.Vector2(0.18, 0.18), vertexColors: true, transparent: true }); // no explicit envMap: a second binding of the PMREM texture crashed Chrome's GPU process on macOS
+    body.castShadow = body.receiveShadow = true; body.userData.isBody = true; scene.add(body);
+    // Plain eyes, looking ahead: the sphere's +y pole is the pupil.
+    const eyeTex = canvasTex(8, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h);
+      [[0, '#0b0807'], [0.05, '#0b0807'], [0.06, '#4a2f1d'], [0.115, '#6b4429'], [0.145, '#3a2516'], [0.158, '#2a1b10'], [0.172, '#ece5df'], [1, '#d8cec7']].forEach(([t, col2]) => gr.addColorStop(t, col2));
+      g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    const eyeMat = new THREE.MeshPhysicalMaterial({ map: eyeTex, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05 });
+    for (const e of BODY.eyes) { const m = mesh(new THREE.SphereGeometry(e.r * 0.92, 32, 24), eyeMat, false); m.position.set(...e.c); m.quaternion.setFromUnitVectors(UP, V(...BODY.forward)); scene.add(m); }
   }
 
   /* ---------- Parts registry ---------- */
@@ -2107,10 +2238,7 @@ async function start() {
   const max = { l: 20.3, w: 25.7, h: 7.2, x: 33 - 10.15 - 1.0, z: 0 };
   const bqY0 = bedY + SPEC.bay[2];
   const bq = { l: 41.0, w: 33.0, h: 2.0, x: bay.x + 2.0, z: 0 };
-  const layerB = [bqY0 + bq.h, bedY + max.h];
-  const espY0 = Math.max(...layerB) + EST.gap;
   const esp = { l: 62.74, w: 25.40, x: 0, z: 6.5 };
-  const espTop = espY0 + EST.pcb + EST.wroom[2];
   const STATUS = 'Proposed. Selected in the spec, not assembled or tested.';
 
   /* ---------- Electrode system ---------- */
@@ -2124,17 +2252,23 @@ async function start() {
       g.globalCompositeOperation = 'destination-out';
       snapsXZ.forEach(([x, z]) => { g.beginPath(); g.arc((x + PW / 2) / PW * W, (z + PD / 2) / PD * H, 12.5 * W / PW, 0, 7); g.fill(); });
     }, false);
-    const g = new THREE.Group(); g.add(mesh(geo, std(0xEFE8DC, { roughness: 0.95, alphaMap: mask, alphaTest: 0.5, side: THREE.DoubleSide })));
+    const fabric = noiseNormalMap({ seed: 9, oct: [[16, 64, 0.35], [48, 192, 0.65]], k: 4 }); fabric.repeat.set(10, 7.5); // non-woven fibres
+    const pm = mesh(geo, std(0xffffff, { roughness: 0.95, alphaMap: mask, alphaTest: 0.5, side: THREE.DoubleSide, normalMap: fabric, normalScale: new THREE.Vector2(0.2, 0.2), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); // 0.25 mm above the skin: without the offset the skin shows through when zoomed out
+    pm.userData.paint = 'patch'; // colour and print come from setLook()
+    const g = new THREE.Group(); g.add(pm);
     const patchPart = addPart('patch', 'electrode', g, V(0, EST.skin, 0), [0, 0, 0], {
       name: 'Adhesive carrier patch', src: 'Estimate', role: 'Holds the pod and electrodes on the skin; the TPU side clips latch onto it.',
       spec: 'Hypoallergenic adhesive, custom die-cut (Spec). About 104 × 78 mm here (Estimate).', io: 'Mechanical only.', status: STATUS }, 'Adhesive patch');
     patchPart.anchorOverride = V(45, skinY(45, -31) + 0.25 - EST.skin, -31); // a corner facing the camera
   }
+  const foam = noiseNormalMap({ seed: 3, oct: [[32, 32, 0.5], [96, 96, 0.5]], k: 5 }); foam.repeat.set(2, 2);
   snapsXZ.forEach(([x, z, n], i) => {
     const g = new THREE.Group();
     g.add(at(cyl(9.5, 9.5, 0.9, std(0x9FB7C2, { roughness: 0.18, transparent: true, opacity: 0.88 }), 48), 0, 0.45, 0));
-    g.add(at(cyl(12, 12, 0.9, std(0xF4F4F2, { roughness: 0.9 }), 48), 0, 1.35, 0));
-    g.add(at(cyl(1.9, 1.9, 2.2, metal(0xC9CCD1)), 0, 2.9, 0));
+    g.add(at(cyl(12, 12, 0.9, std(0xF4F4F2, { roughness: 0.92, normalMap: foam, normalScale: new THREE.Vector2(0.6, 0.6) }), 48), 0, 1.35, 0));
+    g.add(at(cyl(3.0, 3.0, 0.35, metal(TIN, 0.3), 32), 0, 1.98, 0));                       // snap eyelet flange
+    g.add(at(cyl(1.25, 1.25, 0.9, metal(TIN, 0.3), 20), 0, 2.6, 0));                         // neck
+    const ball = at(mesh(new THREE.SphereGeometry(1.95, 28, 16), metal(TIN, 0.22)), 0, 3.2, 0); ball.scale.y = 0.55; g.add(ball); // stud head
     g.quaternion.setFromUnitVectors(UP, skinNormal(x, z)); // flush on the curved skin
     addPart(`electrode${i}`, 'electrode', g, V(x, skinY(x, z), z), [0, 0, 0], {
       name: `Electrode ${n}`, src: 'Spec', role: `${n === 'REF' ? 'Reference' : n === 'MID' ? 'Mid-muscle' : 'End-of-muscle'} sEMG electrode on the deltoid.`,
@@ -2143,11 +2277,16 @@ async function start() {
   });
 
   /* ---------- Enclosure ---------- */
-  const shellMat = () => new THREE.MeshPhysicalMaterial({ color: 0xFAF9FC, roughness: 0.42, clearcoat: 0.18, clearcoatRoughness: 0.5 });
+  const bead = noiseNormalMap({ seed: 5, oct: [[64, 64, 0.5], [128, 128, 0.5]], k: 3 }); bead.repeat.set(5, 5); // fine matte grain of a printed, bead-blasted shell
+  const PRINT_MM = 40; // one print tile spans 40 mm of shell
+  const shellMat = () => new THREE.MeshPhysicalMaterial({ color: 0xFAF9FC, roughness: 0.4, clearcoat: 0.25, clearcoatRoughness: 0.4, normalMap: bead, normalScale: new THREE.Vector2(0.08, 0.08) });
   { const s = rrShape(SPEC.envelope[0], SPEC.envelope[1], 14);
     snapsXZ.forEach(([x, z]) => s.holes.push(circlePath(x, -z, SPEC.snapHole / 2)));
-    const g = new THREE.Group(); g.add(mesh(slab(s, SPEC.floor), new THREE.MeshPhysicalMaterial({ color: 0xF1EDF6, roughness: 0.5, clearcoat: 0.1 })));
-    g.add(at(mesh(slab(rrShape(myo.w + 0.4, myo.d + 0.4, 4), 0.02), std(0xE2DBEE)), myo.x, SPEC.floor - 0.01, myo.z));
+    const baseM = new THREE.MeshPhysicalMaterial({ color: 0xF1EDF6, roughness: 0.5, clearcoat: 0.1 });
+    const g = new THREE.Group(); g.add(mesh(slab(s, SPEC.floor - SPEC.pcbPocket), baseM));
+    const upper = rrShape(SPEC.envelope[0], SPEC.envelope[1], 14), pocket = rrShape(myo.w + 0.4, myo.d + 0.4, 4.2);
+    upper.holes.push(new THREE.Path(pocket.getPoints(12).map(v => new THREE.Vector2(v.x + myo.x, v.y - myo.z)).reverse())); // 0.8 mm pocket the MyoWare board sits in
+    g.add(at(mesh(slab(upper, SPEC.pcbPocket), baseM), 0, SPEC.floor - SPEC.pcbPocket, 0));
     const lip = rrShape(SPEC.envelope[0] - 2 * SPEC.wall - 0.4, SPEC.envelope[1] - 2 * SPEC.wall - 0.4, 12); lip.holes.push(rrShape(SPEC.envelope[0] - 2 * SPEC.wall - 2.4, SPEC.envelope[1] - 2 * SPEC.wall - 2.4, 11));
     g.add(at(mesh(slab(lip, 1.4), std(0xE9E3F2, { roughness: 0.5 })), 0, SPEC.floor, 0));
     addPart('baseplate', 'enclosure', g, V(0, 0, 0), [0, 16, 0], {
@@ -2155,72 +2294,35 @@ async function start() {
       spec: '74.0 × 48.0 mm, 1.8 mm floor, 3 × Ø 10.5 mm snap holes, 0.8 mm PCB pocket, 0.20 mm shell fit. Biocompatible SLA resin or virgin PETG. Flat underside.', io: 'Mechanical.', status: STATUS }, 'Baseplate');
   }
   { const g = new THREE.Group();
-    g.add(mesh(slab(rrShape(SPEC.cavity[0] - 0.4, SPEC.cavity[1] - 0.4, 10), EST.chassis), std(0xE6E0F1, { roughness: 0.7 })));
+    g.add(mesh(slab(rrShape(SPEC.cavity[0] - 0.4, 34, 10), EST.chassis), std(0xE6E0F1, { roughness: 0.7 }))); // 34 mm wide: cable channels along both long walls
     const t = 1.2, [bl, bw, bh] = SPEC.bay, wallM = std(0xD9D0EA, { roughness: 0.7 });
     [[0, (bw + t) / 2, bl + 2 * t, t], [0, -(bw + t) / 2, bl + 2 * t, t], [(bl + t) / 2, 0, t, bw], [-(bl + t) / 2, 0, t, bw]].forEach(([x, z, w, d]) => g.add(at(box(w, bh, d, wallM), bay.x + x, EST.chassis + bh / 2, bay.z + z)));
     g.add(at(box(bl - 0.2, 0.06, bw - 0.2, std(0xD98A2B, { roughness: 0.3, transparent: true, opacity: 0.85 })), bay.x, EST.chassis + 0.05, bay.z));
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
-      g.add(at(cyl(2.6, 2.6, chassisY0 - FLOOR, std(0xE6E0F1, { roughness: 0.7 }), 20), bmi.x + sx * 10.2, -(chassisY0 - FLOOR) / 2, bmi.z + sz * 10.2));
-      g.add(at(cyl(1.6, 1.6, 3.0, metal(0xC8A24A, 0.35), 16), bmi.x + sx * 10.2, -(chassisY0 - FLOOR) + 1.5, bmi.z + sz * 10.2)); });
+      const legY = FLOOR - chassisY0; // short legs from the floor up to the underside of the BMI270
+      g.add(at(cyl(2.4, 2.6, EST.boss, std(0xE6E0F1, { roughness: 0.7 }), 20), bmi.x + sx * 10.2, legY + EST.boss / 2, bmi.z + sz * 10.2));
+      g.add(at(cyl(1.6, 1.6, 0.3, metal(0xC8A24A, 0.35), 16), bmi.x + sx * 10.2, legY + EST.boss - 0.14, bmi.z + sz * 10.2)); }); // M2 heat-set insert
     addPart('chassis', 'enclosure', g, V(0, chassisY0, 0), [0, 46, 0], {
       name: 'Internal chassis', src: 'Spec', role: 'Rigid frame: walls the LiPo off from solder joints, holds the BMI270 on brass inserts against vibration.',
-      spec: `Battery bay 37.0 × 30.0 × 6.2 mm with Kapton liner, M2 × 3 heat-set inserts. PETG, 4 perimeters, 30% gyroid. Plate ${EST.chassis} mm (Estimate).`, io: 'Mechanical.', status: STATUS }, 'Chassis');
+      spec: `Battery bay 37.0 × 30.0 × 6.2 mm with Kapton liner, M2 × 3 heat-set inserts for the BMI270 (Spec). PETG, 4 perimeters, 30% gyroid. Plate ${EST.chassis} mm, 34 mm wide to leave cable channels, and BMI270 legs: Estimate.`, io: 'Mechanical.', status: STATUS }, 'Chassis');
   }
-  { const g = new THREE.Group(), sm = shellMat(), recess = std(0x2b2733, { roughness: 0.6 });
-    const wallH = SPEC.cavity[2];
-    const ring = rrShape(SPEC.envelope[0], SPEC.envelope[1], 14); ring.holes.push(rrShape(SPEC.envelope[0] - 2 * SPEC.wall, SPEC.envelope[1] - 2 * SPEC.wall, 12));
-    g.add(mesh(slab(ring, wallH), sm));
-    const b = SPEC.fillet, capH = SPEC.top, bevelT = SPEC.envelope[2] - SPEC.floor - wallH - capH;
-    g.add(at(mesh(slab(rrShape(SPEC.envelope[0] - 2 * b, SPEC.envelope[1] - 2 * b, 14 - b), capH, { bevelThickness: bevelT, bevelSize: b, bevelSegments: 10 }), sm), 0, wallH, 0));
-    const topY = wallH + capH + bevelT;
-    const parting = rrShape(SPEC.envelope[0] + 0.12, SPEC.envelope[1] + 0.12, 14.06); parting.holes.push(rrShape(SPEC.envelope[0] - 0.3, SPEC.envelope[1] - 0.3, 13.8));
-    g.add(at(mesh(slab(parting, 0.3), std(0xCBC4D8, { roughness: 0.7 }), false), 0, -0.02, 0)); // shell-to-baseplate parting line
-    const ringAt = (r0, r1, x) => { const m = mesh(new THREE.RingGeometry(r0, r1, 48), recess, false); m.rotation.x = -Math.PI / 2; m.position.set(x, topY + 0.02, 0); return m; };
-    g.add(ringAt(SPEC.plunger / 2 + 0.05, SPEC.plunger / 2 + 0.55, 4));   // plunger bore
-    g.add(ringAt(SPEC.ledPipe / 2, SPEC.ledPipe / 2 + 0.3, 24));         // light-pipe bore
-    g.add(at(box(1.2, SPEC.usbSlot[1], SPEC.usbSlot[0], recess, 1.2), -SPEC.envelope[0] / 2 + 0.5, bqY0 + 1.0 - FLOOR, bq.z));
-    [-1, 1].forEach(side => g.add(at(box(15, 3, 0.8, recess, 0.3), 0, 4, side * (SPEC.envelope[1] / 2 - 0.3)))); // clip latch pockets
-    addPart('shell', 'enclosure', g, V(0, FLOOR, 0), [0, 136, 0], {
-      name: 'Upper dome shell', src: 'Spec', role: 'Impact protection during convulsive events; carries the cancel plunger, LED pipe and USB-C slot.',
-      spec: '74.0 × 48.0 × 22.0 mm envelope, 2.0 mm walls (2.4 mm at latch pockets), 1.8 mm top, 3.5–4.0 mm fillets, 9.5 × 3.8 mm USB-C slot. PETG or ASA. Plan corner radius: Estimate. No logo or markings.', io: 'Mechanical. Snap fit with 0.20 mm radial clearance; no screws.', status: STATUS }, 'Shell');
-    parts.at(-1).topY = FLOOR + topY;
-  }
-  const shellTop = byId.shell.topY;
-  { const g = new THREE.Group(); g.add(at(cyl(SPEC.plunger / 2, SPEC.plunger / 2, 3.0, std(0xC8B8EE, { roughness: 0.75 }), 40), 0, -1.5, 0));
-    addPart('plunger', 'enclosure', g, V(4, shellTop - SPEC.plungerRecess, 0), [0, 154, 0], {
-      name: 'Cancel plunger', src: 'Spec', role: 'Presses the tactile switch to cancel an alert. Recessed against accidental presses.',
-      spec: 'Ø 6.0 mm captive plunger, 0.4 mm below the shell surface.', io: 'Pushes the 6 × 6 mm tactile switch.', status: STATUS }, null); }
-  { const g = new THREE.Group();
-    g.add(at(box(6, 3.5, 6, std(0x2a2a30), 0.4), 0, 1.75, 0)); g.add(at(cyl(1.75, 1.75, 1.2, std(0x1a1a1a), 20), 0, 4.1, 0));
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => g.add(at(box(0.6, 0.4, 1.4, metal(0xC9CCD1)), sx * 3.2, 0.2, sz * 2.25)));
-    addPart('tact', 'enclosure', g, V(4, shellTop - SPEC.top - 2.2 - 4.7, 0), [0, 112, 0], {
-      name: 'Cancel switch', src: 'Spec', role: 'Wearer cancels a possible-event alert from the pod (same logic as the phone button).',
-      spec: '6 × 6 mm momentary tactile switch, active-low to GND. Height 3.5 mm and mounting under the plunger: Estimate.', io: 'Out: GPIO11 on the ESP32-S3 (Spec), GND.', status: STATUS }, 'Cancel switch'); }
-  { const g = new THREE.Group();
-    g.add(at(cyl(SPEC.ledPipe / 2, SPEC.ledPipe / 2, 5.0, new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transmission: 0.9, thickness: 2, ior: 1.57 }), 24), 0, -2.5, 0));
-    g.add(at(cyl(SPEC.ledPipe / 2 + 0.05, SPEC.ledPipe / 2 + 0.05, 0.15, std(0x3CC3E6, { emissive: 0x3CC3E6, emissiveIntensity: 0.45 }), 24), 0, 0.02, 0));
-    addPart('ledpipe', 'enclosure', g, V(24, shellTop, 0), [0, 150, 0], {
-      name: 'Status LED pipe', src: 'Spec', role: 'Brings the status LED to the shell surface.', spec: 'Ø 2.5 mm clear PETG.', io: 'Light from the LED on GPIO48 (or GPIO12).', status: STATUS }, null); }
   [-1, 1].forEach((side, i) => {
     const g = new THREE.Group(), m = std(0xB7A2E8, { roughness: 0.85 });
     const reach = 10 - skinY(0, side * (SPEC.envelope[1] / 2 + 1.6));
     g.add(at(box(14, reach, 2.4, m, 1.0), 0, 10 - reach / 2, 0));
     g.add(at(box(14, 1.4, 4.2, m, 0.6), 0, 10 - reach + 0.7, side * 1.2));
-    g.add(at(box(14, 1.6, 2.2, m, 0.6), 0, 4.0, -side * 2.0));
+    g.add(at(box(14, 1.6, 2.2, m, 0.6), 0, FLOOR + 4.0, -side * 2.0)); // nose into the shell's latch pocket
     addPart(`clip${i}`, 'enclosure', g, V(0, 0, side * (SPEC.envelope[1] / 2 + 1.6)), [0, 16, side * 30], {
       name: `Retention clip, ${side < 0 ? 'front' : 'back'}`, src: 'Spec', role: 'Tool-free latch from the shell onto the adhesive patch; absorbs shock.',
       spec: 'TPU 95A, 1.2 mm cantilever root, 0.6 mm fillet, 0.30 mm clearance. Overall size: Estimate, here stretched to reach the curved arm.', io: 'Mechanical.', status: STATUS }, i === 0 ? 'Side clips' : null);
   });
-  { const g = new THREE.Group(), m = std(0xB7A2E8, { roughness: 0.85 });
-    g.add(box(2.4, SPEC.usbSlot[1] - 0.3, SPEC.usbSlot[0] - 0.3, m, 1.0)); g.add(at(box(1.0, 0.8, 9, m, 0.3), -1.0, -SPEC.usbSlot[1] / 2 - 0.6, 4));
-    addPart('usbplug', 'enclosure', g, V(-SPEC.envelope[0] / 2 - 1.0, bqY0 + 1.0, bq.z), [-26, 78, 0], {
-      name: 'USB-C plug', src: 'Spec', role: 'Tethered plug that seals the charging port against sweat.', spec: 'TPU 95A, 0.15 mm interference fit in the 9.5 × 3.8 mm slot.', io: 'Mechanical.', status: STATUS }, null); }
+
 
   /* ---------- Sensors and processing ---------- */
   { const g = new THREE.Group();
     const tex = pcbTex('#26262b', [['MyoWare 2.0', 3.2, 3, 4], ['Muscle Sensor', 2.2, 3, 8], ['v2.0.4', 2.0, 3, 11.4], ['+', 2.4, 28.6, 8.9, 'center'], ['−', 2.4, 28.6, 17.9, 'center'], ['ENV', 1.8, 28.6, 26.9, 'center'], ['RAW', 1.6, 26.8, 32.9, 'center'], ['GAIN', 1.5, 12.7, 31.5, 'center']], myo.w, myo.d, { pads: 'none' });
     g.add(mesh(slab(rrShape(myo.w, myo.d, 4), EST.pcb), [std(0x26262b), std(0x26262b)]));
-    g.add(at(rot(mesh(new THREE.PlaneGeometry(myo.w - 0.2, myo.d - 0.2), std(0xffffff, { map: tex }), false), -Math.PI / 2, 0, 0), 0, EST.pcb + 0.01, 0));
+    g.add(at(rot(mesh(new THREE.PlaneGeometry(myo.w - 0.2, myo.d - 0.2), pcbTop(tex), false), -Math.PI / 2, 0, 0), 0, EST.pcb + 0.01, 0));
     snapRel.forEach(([dx, dz]) => { const hgt = myoY0 + SPEC.snapProud;
       g.add(at(cyl(4.6, 4.6, hgt, metal(0xCDD0D5, 0.25), 32), dx, -hgt / 2, dz));
       g.add(at(rot(new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.5, 10, 32), metal(0x9EA2A8)), Math.PI / 2, 0, 0), dx, -hgt + 0.1, dz)); });
@@ -2246,30 +2348,12 @@ async function start() {
       spec: '25.40 × 25.40 mm (Spec). 16-bit accel ±2–16 g, gyro ±125–2000 dps; LYRA uses ±8 g, ±1000 dps. SparkFun SEN-22397: 2 Qwiic connectors (Vendor). Connector height, colour: Estimate.',
       io: 'Out: I²C SDA GPIO8, SCL GPIO9 (0x68), INT1 to GPIO10. In: 3.3 V (Spec).', status: STATUS }, 'BMI270 IMU');
   }
-  { const g = new THREE.Group();
-    const tex = pcbTex('#18181c', [['ESP32-S3-DevKitC-1', 2.6, 24, 6.2], ['N8R8', 2.4, 24, 9.6], ['BOOT', 1.7, 7.2, 20.6, 'center'], ['RST', 1.7, 13.2, 20.6, 'center'], ['RGB', 1.6, 20.5, 16.4, 'center']], esp.l, esp.w);
-    g.add(at(pcb(esp.l, esp.w, EST.pcb, 0x18181c, tex), 0, EST.pcb / 2, 0));
-    const [ml, mw, mh] = EST.wroom, mx = esp.l / 2 - ml / 2 + 1.5;
-    g.add(at(box(ml, 0.8, mw, std(0x1f2a24, { roughness: 0.5 })), mx, EST.pcb + 0.4, 0));
-    const canTex = canvasTex(400, 640, (c, W, H) => { c.fillStyle = '#C4C8CD'; c.fillRect(0, 0, W, H); c.fillStyle = '#3a3d42'; c.font = '600 40px -apple-system, Helvetica, sans-serif'; c.save(); c.translate(W / 2, H / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText('ESP32-S3-WROOM-1', 0, -20); c.font = '500 30px -apple-system, Helvetica, sans-serif'; c.fillText('N8R8', 0, 30); c.restore(); });
-    const canM = metal(0xBFC3C8, 0.35);
-    g.add(at(mesh(new THREE.BoxGeometry(ml - 5.5, mh - 0.8, mw - 3), [canM, canM, std(0xffffff, { map: canTex, metalness: 0.7, roughness: 0.4 }), canM, canM, canM]), mx - 2.4, EST.pcb + 0.8 + (mh - 0.8) / 2, 0));
-    const ant = canvasTex(64, 256, (c) => { c.fillStyle = '#1f2a24'; c.fillRect(0, 0, 64, 256); c.strokeStyle = '#C9A44C'; c.lineWidth = 6; c.beginPath(); for (let y = 20; y < 240; y += 28) { c.moveTo(14, y); c.lineTo(50, y); c.lineTo(50, y + 14); c.lineTo(14, y + 14); } c.stroke(); });
-    g.add(at(rot(mesh(new THREE.PlaneGeometry(5, mw - 1), std(0xffffff, { map: ant }), false), -Math.PI / 2, 0, 0), esp.l / 2 + 1.5 - 2.6, EST.pcb + 0.81, 0));
-    g.add(at(usbC(-1), -esp.l / 2 + 3.4, EST.pcb, -6.2)); g.add(at(usbC(-1), -esp.l / 2 + 3.4, EST.pcb, 6.2));
-    [[-esp.l / 2 + 13, 9], [-esp.l / 2 + 19, 9]].forEach(([x, z]) => { g.add(at(box(3.6, 1.6, 3.0, std(0xF2F2F2), 0.3), x, EST.pcb + 0.8, z)); g.add(at(cyl(0.8, 0.8, 0.6, std(0x333333), 12), x, EST.pcb + 1.9, z)); });
-    g.add(at(box(2.0, 0.9, 2.0, std(0xffffff, { emissive: 0x7a5cff, emissiveIntensity: 0.4 })), -esp.l / 2 + 26, EST.pcb + 0.45, 4));
-    g.add(at(chip(5, 5, 1.0), -esp.l / 2 + 12, EST.pcb, -4)); g.add(at(chip(3, 3, 1.1), -esp.l / 2 + 20, EST.pcb, -6));
-    g.add(at(smd(18, 22, 16, 1.9), -6, EST.pcb, 0));
-    addPart('esp32', 'processing', g, V(esp.x, espY0, esp.z), [0, 96, 0], {
-      name: 'ESP32-S3-DevKitC-1-N8R8', src: 'Spec', role: 'Main embedded processing unit: samples both sensors on one clock, runs the quality gate, 22 features, the random forest and the confirmation logic, and sends events over BLE.',
-      spec: '62.74 × 25.40 mm (Spec). Dual-core LX7 240 MHz, 8 MB flash, 8 MB PSRAM, Wi-Fi/BLE 5. Pin headers removed, wires soldered (Spec). Module 18 × 25.5 × 3.1 mm, USB connectors and parts layout: Estimate (Espressif pages unreadable).',
-      io: 'In: ENV GPIO4, RAW GPIO5, I²C GPIO8/9, INT1 GPIO10, cancel GPIO11, 3.3 V. Out: status LED GPIO48 (or GPIO12), BLE to the phone (Spec).', status: 'Proposed. Detector C code parity-tested on a computer; board not assembled.' }, 'ESP32-S3');
-  }
 
   /* ---------- Power ---------- */
   { const g = new THREE.Group(), [bl, bw, bh] = [36.0, 29.0, 4.75];
-    g.add(at(box(bl - 4, bh, bw, metal(0xC9CDD3, 0.38), 1.6), -2, bh / 2, 0));
+    const pouch = metal(0xC9CDD3, 0.34); pouch.normalMap = noiseNormalMap({ seed: 11, oct: [[6, 6, 0.6], [18, 18, 0.4]], k: 3 }); pouch.normalScale.set(0.25, 0.25); // aluminium-laminate pouch, slightly crinkled
+    g.add(at(box(bl - 4, bh, bw, pouch, 1.6), -2, bh / 2, 0));
+    [-1, 1].forEach(sz => g.add(at(box(bl - 6, bh * 0.7, 0.35, metal(0xBFC4CB, 0.4), 0.15), -2.5, bh * 0.45, sz * (bw / 2 + 0.1)))); // folded side seals
     const lab = canvasTex(576, 464, (c, W, H) => { c.fillStyle = '#E9E6F2'; c.fillRect(0, 0, W, H); c.fillStyle = '#2b2b33'; c.font = '700 64px -apple-system, Helvetica, sans-serif'; c.fillText('3.7 V  500 mAh', 40, 120); c.font = '500 40px -apple-system, Helvetica, sans-serif'; c.fillText('Li-Polymer, protected', 40, 190); c.fillText('1.85 Wh', 40, 250); c.fillStyle = '#b83a2a'; c.fillText('Do not puncture', 40, 400); });
     g.add(at(rot(mesh(new THREE.PlaneGeometry(bl - 10, bw - 5), std(0xffffff, { map: lab, roughness: 0.8 }), false), -Math.PI / 2, 0, 0), -2, bh + 0.02, 0));
     g.add(at(box(3.6, 3.2, bw - 4, std(0x2a5d3a, { roughness: 0.5 }), 0.3), bl / 2 - 1.8, 1.8, 0));
@@ -2315,6 +2399,100 @@ async function start() {
       io: 'In: battery sense. Out: I²C to the ESP32-S3 (0x36) on the shared GPIO8/9 bus (Spec).', status: STATUS }, 'MAX17048 gauge');
   }
 
+  /* ---------- ESP32-S3: rests on the tallest part beneath its footprint ---------- */
+  scene.updateMatrixWorld(true);
+  const _bb = new THREE.Box3();
+  function topUnder(x0, x1, z0, z1, ids) {
+    let top = -Infinity;
+    for (const id of ids) byId[id].group.traverse(o => { if (!o.isMesh) return; _bb.setFromObject(o); if (_bb.max.x > x0 && _bb.min.x < x1 && _bb.max.z > z0 && _bb.min.z < z1) top = Math.max(top, _bb.max.y); });
+    return top;
+  }
+  const INTERNAL = ['myoware', 'bmi270', 'tps63031', 'chassis', 'battery', 'bq24074', 'max17048'];
+  const espY0 = topUnder(esp.x - esp.l / 2, esp.x + esp.l / 2 + 1.5, esp.z - esp.w / 2, esp.z + esp.w / 2, INTERNAL) + EST.gap;
+  { const g = new THREE.Group();
+    const tex = pcbTex('#18181c', [['ESP32-S3-DevKitC-1', 2.6, 24, 6.2], ['N8R8', 2.4, 24, 9.6], ['BOOT', 1.7, 7.2, 20.6, 'center'], ['RST', 1.7, 13.2, 20.6, 'center'], ['RGB', 1.6, 20.5, 16.4, 'center']], esp.l, esp.w);
+    g.add(at(pcb(esp.l, esp.w, EST.pcb, 0x18181c, tex), 0, EST.pcb / 2, 0));
+    const [ml, mw, mh] = EST.wroom, mx = esp.l / 2 - ml / 2 + 1.5;
+    g.add(at(box(ml, 0.8, mw, std(0x1f2a24, { roughness: 0.5 })), mx, EST.pcb + 0.4, 0));
+    const canTex = canvasTex(400, 640, (c, W, H) => { c.fillStyle = '#C4C8CD'; c.fillRect(0, 0, W, H); c.fillStyle = '#3a3d42'; c.font = '600 40px -apple-system, Helvetica, sans-serif'; c.save(); c.translate(W / 2, H / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText('ESP32-S3-WROOM-1', 0, -20); c.font = '500 30px -apple-system, Helvetica, sans-serif'; c.fillText('N8R8', 0, 30); c.restore(); });
+    const canM = metal(0xBFC3C8, 0.35);
+    g.add(at(mesh(new THREE.BoxGeometry(ml - 5.5, mh - 0.8, mw - 3), [canM, canM, std(0xffffff, { map: canTex, metalness: 0.7, roughness: 0.4 }), canM, canM, canM]), mx - 2.4, EST.pcb + 0.8 + (mh - 0.8) / 2, 0));
+    const ant = canvasTex(64, 256, (c) => { c.fillStyle = '#1f2a24'; c.fillRect(0, 0, 64, 256); c.strokeStyle = '#C9A44C'; c.lineWidth = 6; c.beginPath(); for (let y = 20; y < 240; y += 28) { c.moveTo(14, y); c.lineTo(50, y); c.lineTo(50, y + 14); c.lineTo(14, y + 14); } c.stroke(); });
+    g.add(at(rot(mesh(new THREE.PlaneGeometry(5, mw - 1), std(0xffffff, { map: ant }), false), -Math.PI / 2, 0, 0), esp.l / 2 + 1.5 - 2.6, EST.pcb + 0.81, 0));
+    g.add(at(usbC(-1), -esp.l / 2 + 3.4, EST.pcb, -6.2)); g.add(at(usbC(-1), -esp.l / 2 + 3.4, EST.pcb, 6.2));
+    [[-esp.l / 2 + 13, 9], [-esp.l / 2 + 19, 9]].forEach(([x, z]) => { g.add(at(box(3.6, 1.6, 3.0, std(0xF2F2F2), 0.3), x, EST.pcb + 0.8, z)); g.add(at(cyl(0.8, 0.8, 0.6, std(0x333333), 12), x, EST.pcb + 1.9, z)); });
+    g.add(at(box(2.0, 0.9, 2.0, std(0xffffff, { emissive: 0x7a5cff, emissiveIntensity: 0.4 })), -esp.l / 2 + 26, EST.pcb + 0.45, 4));
+    g.add(at(chip(5, 5, 1.0), -esp.l / 2 + 12, EST.pcb, -4)); g.add(at(chip(3, 3, 1.1), -esp.l / 2 + 20, EST.pcb, -6));
+    g.add(at(smd(18, 22, 16, 1.9), -6, EST.pcb, 0));
+    addPart('esp32', 'processing', g, V(esp.x, espY0, esp.z), [0, 96, 0], {
+      name: 'ESP32-S3-DevKitC-1-N8R8', src: 'Spec', role: 'Main embedded processing unit: samples both sensors on one clock, runs the quality gate, 22 features, the random forest and the confirmation logic, and sends events over BLE.',
+      spec: '62.74 × 25.40 mm (Spec). Dual-core LX7 240 MHz, 8 MB flash, 8 MB PSRAM, Wi-Fi/BLE 5. Pin headers removed, wires soldered (Spec). Module 18 × 25.5 × 3.1 mm, USB connectors and parts layout: Estimate (Espressif pages unreadable).',
+      io: 'In: ENV GPIO4, RAW GPIO5, I²C GPIO8/9, INT1 GPIO10, cancel GPIO11, 3.3 V. Out: status LED GPIO48 (or GPIO12), BLE to the phone (Spec).', status: 'Proposed. Detector C code parity-tested on a computer; board not assembled.' }, 'ESP32-S3');
+  }
+
+  /* ---------- Fitted shell: tall enough for what is inside it ---------- */
+  scene.updateMatrixWorld(true);
+  const TACT = { x: -14, z: -13.5, h: 3.5, act: 1.2 };                          // beside the ESP32, over the charger
+  const tactY0 = topUnder(TACT.x - 3.6, TACT.x + 3.6, TACT.z - 3.6, TACT.z + 3.6, INTERNAL) + EST.gap;
+  const LED = { x: esp.x - esp.l / 2 + 26, z: esp.z + 4, top: espY0 + EST.pcb + 0.9 }; // the DevKit's onboard RGB LED (GPIO48)
+  const innerTop = Math.max(topUnder(-40, 40, -25, 25, [...INTERNAL, 'esp32']), tactY0 + TACT.h) + EST.gap;
+  const shellTop = innerTop + SPEC.top;                                            // outer top, with the spec's 1.8 mm top
+  const SPEC_TOP = SPEC.envelope[2];
+  function openDome(geo, yCut, yTop = Infinity) { // keep only the outer skin of a bevelled slab (no underside cutting into the cavity); yTop also drops the flat top
+    const pos = geo.attributes.position, keep = [];
+    for (let i = 0; i < pos.count; i += 3) { const ys = [pos.getY(i), pos.getY(i + 1), pos.getY(i + 2)]; if (Math.max(...ys) > yCut + 0.005 && Math.min(...ys) < yTop - 0.005) keep.push(i); }
+    const out = new THREE.BufferGeometry();
+    for (const name of Object.keys(geo.attributes)) { const a = geo.attributes[name], n = a.itemSize, arr = new Float32Array(keep.length * 3 * n);
+      keep.forEach((i, k) => { for (let v = 0; v < 3; v++) for (let c = 0; c < n; c++) arr[(k * 3 + v) * n + c] = a.array[(i + v) * n + c]; });
+      out.setAttribute(name, new THREE.BufferAttribute(arr, n)); }
+    return out;
+  }
+  const usbY = bqY0 + EST.pcb + EST.usbc[2] / 2; // centre of the charger's USB-C port
+  { const g = new THREE.Group(), sm = shellMat(), recess = std(0x2b2733, { roughness: 0.6 });
+    const b = SPEC.fillet, topL = shellTop - FLOOR, y0 = topL - b;
+    const ring = rrShape(SPEC.envelope[0], SPEC.envelope[1], 14); ring.holes.push(rrShape(SPEC.envelope[0] - 2 * SPEC.wall, SPEC.envelope[1] - 2 * SPEC.wall, 12));
+    const wall = mesh(boxUV(slab(ring, y0), PRINT_MM), sm); wall.userData.paint = 'shell'; g.add(wall);
+    const cap = slab(rrShape(SPEC.envelope[0] - 2 * b, SPEC.envelope[1] - 2 * b, 14 - b), 0.01, { bevelThickness: b, bevelSize: b, bevelSegments: 12 });
+    cap.translate(0, y0, 0);
+    const dome = mesh(toCreasedNormals(boxUV(openDome(cap, y0, topL), PRINT_MM), 0.5), sm); dome.userData.paint = 'shell'; g.add(dome);
+    // Flat top with real bores, so the recessed cancel plunger and the light pipe show through the 1.8 mm top.
+    const bores = [[TACT, SPEC.plunger / 2 + 0.2], [LED, SPEC.ledPipe / 2 + 0.1]], topShape = rrShape(SPEC.envelope[0] - 2 * b, SPEC.envelope[1] - 2 * b, 14 - b);
+    bores.forEach(([o, r]) => topShape.holes.push(circlePath(o.x, -o.z, r)));
+    const topGeo = new THREE.ShapeGeometry(topShape, 28).toNonIndexed(); topGeo.rotateX(-Math.PI / 2); topGeo.translate(0, topL + 0.01, 0);
+    const lid = mesh(boxUV(topGeo, PRINT_MM), sm); lid.userData.paint = 'shell'; g.add(lid);
+    bores.forEach(([o, r]) => g.add(at(mesh(new THREE.CylinderGeometry(r, r, SPEC.top, 40, 1, true), std(0x2b2733, { roughness: 0.6, side: THREE.DoubleSide }), false), o.x, topL + 0.01 - SPEC.top / 2, o.z)));
+    const parting = rrShape(SPEC.envelope[0] + 0.12, SPEC.envelope[1] + 0.12, 14.06); parting.holes.push(rrShape(SPEC.envelope[0] - 0.3, SPEC.envelope[1] - 0.3, 13.8));
+    g.add(at(mesh(slab(parting, 0.3), std(0xCBC4D8, { roughness: 0.7 }), false), 0, -0.02, 0)); // shell-to-baseplate parting line
+    g.add(at(box(1.2, SPEC.usbSlot[1], SPEC.usbSlot[0], recess, 1.2), -SPEC.envelope[0] / 2 + 0.5, usbY - FLOOR, bq.z));
+    [-1, 1].forEach(side => g.add(at(box(15, 3, 0.8, recess, 0.3), 0, 4, side * (SPEC.envelope[1] / 2 - 0.3)))); // clip latch pockets
+    addPart('shell', 'enclosure', g, V(0, FLOOR, 0), [0, 136, 0], {
+      name: 'Upper dome shell', src: 'Spec + fitted height', role: 'Impact protection during convulsive events; carries the cancel plunger, LED pipe and USB-C slot.',
+      spec: `74.0 × 48.0 mm plan, 2.0 mm walls (2.4 mm at latch pockets), 1.8 mm top, 3.5–4.0 mm fillets, 9.5 × 3.8 mm USB-C slot, PETG or ASA (Spec). Height: the spec gives 22.0 mm; this model raises it to ${shellTop.toFixed(1)} mm so the specified parts fit. Plan corner radius: Estimate. No logo or markings.`,
+      io: 'Mechanical. Snap fit with 0.20 mm radial clearance; no screws.', status: STATUS }, 'Shell');
+  }
+  { const g = new THREE.Group(), L = shellTop - SPEC.plungerRecess - (tactY0 + TACT.h + TACT.act);
+    g.add(at(cyl(SPEC.plunger / 2, SPEC.plunger / 2, L, std(0xC8B8EE, { roughness: 0.75 }), 40), 0, -L / 2, 0));
+    addPart('plunger', 'enclosure', g, V(TACT.x, shellTop - SPEC.plungerRecess, TACT.z), [0, 154, 0], {
+      name: 'Cancel plunger', src: 'Spec', role: 'Presses the tactile switch to cancel an alert. Recessed against accidental presses.',
+      spec: `Ø 6.0 mm captive plunger, 0.4 mm below the shell surface (Spec). Length ${L.toFixed(1)} mm to reach the switch, and its position beside the ESP32-S3: Estimate.`, io: 'Pushes the 6 × 6 mm tactile switch.', status: STATUS }, null); }
+  { const g = new THREE.Group();
+    g.add(at(box(6, TACT.h - 0.3, 6, std(0x2a2a30), 0.4), 0, (TACT.h - 0.3) / 2, 0)); g.add(at(box(6.1, 0.3, 6.1, metal(TIN, 0.3), 0.1), 0, TACT.h - 0.15, 0)); // stainless top plate
+    g.add(at(cyl(1.75, 1.75, TACT.act, std(0x1a1a1a), 20), 0, TACT.h + TACT.act / 2, 0));
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => g.add(at(box(0.6, 0.4, 1.4, metal(0xC9CCD1)), sx * 3.2, 0.2, sz * 2.25)));
+    addPart('tact', 'enclosure', g, V(TACT.x, tactY0, TACT.z), [0, 112, 0], {
+      name: 'Cancel switch', src: 'Spec', role: 'Wearer cancels a possible-event alert from the pod (same logic as the phone button).',
+      spec: '6 × 6 mm momentary tactile switch, active-low to GND (Spec). Height 3.5 mm, and its place beside the ESP32-S3 on a bracket under the top: Estimate.', io: 'Out: GPIO11 on the ESP32-S3 (Spec), GND.', status: STATUS }, 'Cancel switch'); }
+  { const g = new THREE.Group(), L = shellTop - LED.top;
+    g.add(at(cyl(SPEC.ledPipe / 2, SPEC.ledPipe / 2, L, new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.55 }), 24), 0, -L / 2, 0));
+    g.add(at(cyl(SPEC.ledPipe / 2 + 0.05, SPEC.ledPipe / 2 + 0.05, 0.15, std(0x3CC3E6, { emissive: 0x3CC3E6, emissiveIntensity: 0.45 }), 24), 0, 0.02, 0));
+    addPart('ledpipe', 'enclosure', g, V(LED.x, shellTop, LED.z), [0, 150, 0], {
+      name: 'Status LED pipe', src: 'Spec', role: 'Carries light from the ESP32-S3 DevKit\'s onboard RGB LED to the top of the shell.',
+      spec: `Ø 2.5 mm clear PETG (Spec), ${L.toFixed(1)} mm long here, standing on the onboard RGB LED.`, io: 'Light from the onboard RGB LED, GPIO48 (Spec).', status: STATUS }, null); }
+  { const g = new THREE.Group(), m = std(0xB7A2E8, { roughness: 0.85 });
+    g.add(box(2.4, SPEC.usbSlot[1] - 0.3, SPEC.usbSlot[0] - 0.3, m, 1.0)); g.add(at(box(1.0, 0.8, 9, m, 0.3), -1.0, -SPEC.usbSlot[1] / 2 - 0.6, 4));
+    addPart('usbplug', 'enclosure', g, V(-SPEC.envelope[0] / 2 - 1.0, usbY, bq.z), [-26, 78, 0], {
+      name: 'USB-C plug', src: 'Spec', role: 'Tethered plug that seals the charging port against sweat.', spec: 'TPU 95A, 0.15 mm interference fit in the 9.5 × 3.8 mm slot.', io: 'Mechanical.', status: STATUS }, null); }
+
   /* ---------- Connections (Spec pin map and power cascade; routing illustrative) ---------- */
   const KIND = { signal: 0x1F8A86, power: 0xC0702A, ground: 0x4A4A50, electrode: 0x5E44D6 };
   const KIND_LABEL = { signal: 'Signal', power: 'Power', ground: 'Ground', electrode: 'Electrode snap' };
@@ -2329,8 +2507,8 @@ async function start() {
     { id: 'scl', kind: 'signal', name: 'I²C SCL, GPIO9', a: espPin(-11.5, -1), b: bmiPad(0) },
     { id: 'int1', kind: 'signal', name: 'INT1 → GPIO10', a: bmiPad(2.5), b: espPin(-9, -1) },
     { id: 'qwiic', kind: 'signal', name: 'I²C bus to MAX17048 (Qwiic/STEMMA QT)', a: { part: 'bmi270', local: V(-8.2, EST.pcb + 1.45, 9.6 + 2.1), n: OUTZ, plug: 'jstsh' }, b: { part: 'max17048', local: V(-7.4 - 2.1, EST.pcb + 1.45, 0), n: INX, plug: 'jstsh' } },
-    { id: 'cancel', kind: 'signal', name: 'Cancel switch → GPIO11', a: { part: 'tact', local: V(3.2, 0.2, 2.25), n: DOWN }, b: espPin(-4, 1) },
-    { id: 'cancelGnd', kind: 'ground', name: 'Cancel switch GND', a: { part: 'tact', local: V(-3.2, 0.2, 2.25), n: DOWN }, b: espPin(16, 1) },
+    { id: 'cancel', kind: 'signal', name: 'Cancel switch → GPIO11', a: { part: 'tact', local: V(3.2, 0.2, 2.25), n: DOWN }, b: espPin(-6.5, -1) },
+    { id: 'cancelGnd', kind: 'ground', name: 'Cancel switch GND', a: { part: 'tact', local: V(-3.2, 0.2, 2.25), n: DOWN }, b: espPin(16, -1) },
     { id: 'bat', kind: 'power', name: 'LiPo → BQ24074 BAT (JST-PH)', a: { part: 'battery', local: V(18, 3.2, 3), n: OUTX }, b: { part: 'bq24074', local: V(bq.l / 2 - 2, EST.pcb + 2.2, -9), n: OUTX, plug: 'jstph' } },
     { id: 'sense', kind: 'power', name: 'Battery node → MAX17048', a: { part: 'bq24074', local: V(bq.l / 2 - 2, EST.pcb + 1.2, -7.6), n: OUTX }, b: { part: 'max17048', local: V(0, EST.pcb + 2.2, -9.6 - 2.25), n: V(0, 0, -1), plug: 'jstph' } }, // side entry: the board's 7.2 mm height leaves no room for upright plugs
     { id: 'sys', kind: 'power', name: 'BQ24074 LOAD → TPS63031 VIN', a: { part: 'bq24074', local: V(bq.l / 2 - 2, EST.pcb + 2.2, 9), n: OUTX, plug: 'jstph' }, b: tpsPin(-1.27) },
@@ -2360,7 +2538,7 @@ async function start() {
   function wireCurve(w, a, na, b, nb) {
     const d = a.distanceTo(b);
     if (w.thin || (Math.abs(a.y - b.y) < 6 && d < 34)) { const k = Math.min(10, Math.max(1.5, d * 0.3)); return new THREE.CubicBezierCurve3(a, a.clone().addScaledVector(na, k), b.clone().addScaledVector(nb, k), b); }
-    const side = w.side || Math.sign(a.z + b.z) || 1, zc = side * (18.5 + (16 + w.lane * 2.2) * state.e), s = 2 + 4 * state.e;
+    const side = w.side || Math.sign(a.z + b.z) || 1, zc = side * (18.5 + (16 + w.lane * 2.2) * state.e), s = 1.2 + 4.8 * state.e;
     const a1 = a.clone().addScaledVector(na, s), b1 = b.clone().addScaledVector(nb, s);
     return new THREE.CatmullRomCurve3([a, a1, V(a1.x, a1.y, zc), V(b1.x, b1.y, zc), b1, b], false, 'centripetal');
   }
@@ -2383,10 +2561,14 @@ async function start() {
   const wiresOf = id => WIRES.filter(w => w.parts.includes(id));
   const neighbours = id => new Set(wiresOf(id).flatMap(w => w.parts));
 
-  /* ---------- Fit check ---------- */
-  const fit = { cavityTop: CAV_TOP, need: espTop, over: espTop - CAV_TOP, layers: { A: Math.max(...layerA), chassis: chassisY0 + EST.chassis, B: Math.max(...layerB), esp: espTop } };
+  /* ---------- Fit check: fitted height vs the spec ---------- */
+  scene.updateMatrixWorld(true);
+  const fit = { specTop: SPEC_TOP, shellTop, extra: shellTop - SPEC_TOP, cavityNeed: innerTop - FLOOR, cavitySpec: SPEC.cavity[2] };
+  const overParts = [...INTERNAL, 'esp32', 'tact'].filter(id => new THREE.Box3().setFromObject(byId[id].group).max.y > CAV_TOP + 0.01); // taller than the spec's cavity
   const edgeGap = Math.max(-skinY(0, SPEC.envelope[1] / 2), -skinY(0, -SPEC.envelope[1] / 2));
-  const overParts = fit.over > 0 ? ['esp32'] : [];
+  const cornerGap = Math.max(...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([sx, sz]) => -skinY(sx * SPEC.envelope[0] / 2, sz * SPEC.envelope[1] / 2)));
+  const specLid = mesh(slab(rrShape(SPEC.envelope[0], SPEC.envelope[1], 14), 0.2), new THREE.MeshBasicMaterial({ color: 0xB83A2A, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }), false);
+  specLid.position.y = SPEC_TOP; specLid.visible = false; scene.add(specLid); // the spec's 22 mm top, shown by the fit check
 
   /* ---------- State, appearance ---------- */
   const state = { e: 0, mode: 'onbody', xray: false, labels: true, wires: true, isolate: false, fit: false, filter: 'all', selected: null, hover: null, sheet: false };
@@ -2412,11 +2594,13 @@ async function start() {
       p.group.visible = !(state.isolate && sel && !related);
       const xr = state.xray && (p.id === 'shell' || p.id === 'chassis' || p.id === 'baseplate');
       const dim = (sel && !related) || filtered, over = state.fit && overParts.includes(p.id);
-      const opts = { opacity: xr ? (p.id === 'shell' ? 0.12 : 0.22) : dim ? 0.18 : null,
+      const film = view.classList.contains('touring'); // the tour shows true colours and pushes everything else further back
+      const opts = { opacity: xr ? (p.id === 'shell' ? 0.12 : 0.22) : dim ? (film ? 0.08 : 0.18) : null,
         emissive: over ? 0xB83A2A : p.id === sel ? 0x5E44D6 : (related || p.id === state.hover) ? 0x5E44D6 : null,
-        ei: over ? 0.55 : p.id === sel ? 0.14 : related ? 0.05 : 0.07 };
+        ei: over ? 0.55 : film ? 0 : p.id === sel ? 0.14 : related ? 0.05 : 0.07 };
       allMats(p.group).forEach(m => look(m, opts));
     }
+    specLid.visible = state.fit && state.e < 0.05;
     for (const w of WIRES) {
       const rel = sel && w.parts.includes(sel);
       const filtered = state.filter !== 'all' && state.filter !== 'wiring' && !w.parts.some(id => byId[id].cat === state.filter);
@@ -2432,37 +2616,43 @@ async function start() {
   }
 
   /* ---------- Camera framing: fit a box to the canvas for a given view direction ---------- */
-  const DIRS = { onbody: V(0.05, 0.84, -0.54).normalize(), exploded: V(0.2, 0.62, -0.76).normalize() }; // 3/4 on the pod face; oblique teardown so every board face shows
-  let BOXES = null;
-  function computeBoxes() {
-    const save = state.e, armBand = (x0, x1, yTop) => new THREE.Box3(V(x0, ARM_Y - 52, -56), V(x1, yTop, 56));
-    const union = (ids, b0) => { const b = b0.clone(); ids.forEach(id => b.union(new THREE.Box3().setFromObject(byId[id].group))); return b; };
-    const podIds = parts.map(p => p.id);
+  const DIRS = { onbody: V(0.1, 0.93, -0.36).normalize(), exploded: V(0.2, 0.62, -0.76).normalize() }; // 3/4 on the pod face; oblique teardown so every board face shows
+  let BOXES = null, CENTRES = null;
+  function computeBoxes() { // every frame keeps the pod in the middle of the view
+    const save = state.e, union = (ids, b0) => { const b = b0.clone(); ids.forEach(id => b.union(new THREE.Box3().setFromObject(byId[id].group))); return b; };
+    const podIds = parts.map(p => p.id), centre = b => b.getCenter(new THREE.Vector3());
     state.e = 0; apply();
-    const onbody = union(['shell', 'patch', 'clip0', 'clip1'], armBand(-135, 100, 24)); // shoulder to mid upper arm
-    const heroOnbody = union(['shell', 'patch', 'clip0', 'clip1'], armBand(-90, 80, 24));
+    const pod0 = union(['shell', 'patch', 'clip0', 'clip1'], new THREE.Box3());
+    const full = pod0.clone().union(new THREE.Box3(V(L.elbow[0] - 30, L.head_top[1] - 80, L.head_top[2] - 110), V(L.head_top[0] + 15, 0, 60))); // head to elbow
+    const onbody = pod0.clone().union(new THREE.Box3().setFromObject(byId.patch.group)).union(new THREE.Box3(V(-150, -60, -55), V(L.acromion[0] + 20, 0, 55))); // default: the patch and the upper arm
     state.e = 1; apply();
-    const exploded = union(podIds, armBand(-95, 95, 0)), heroExploded = union(podIds, armBand(-55, 55, 0));
+    const podE = union(podIds, new THREE.Box3()), exploded = podE.clone().union(new THREE.Box3(V(-110, -40, -60), V(L.acromion[0] + 30, 0, 60))); // the shoulder
     state.e = save; apply();
-    BOXES = { onbody, exploded, heroOnbody, heroExploded }; // hero* frame the site's product images
+    BOXES = { onbody, full, exploded, heroOnbody: full, heroExploded: exploded }; // hero* frame the site's product images
+    CENTRES = { onbody: centre(pod0), full: centre(pod0), exploded: centre(podE), heroOnbody: centre(pod0), heroExploded: centre(podE) };
   }
   const sheetInset = () => 0; // the mobile sheet has its own grid row, so nothing overlays the canvas
-  function fitPose(box, dir) {
-    const target = box.getCenter(new THREE.Vector3()), fwd = dir.clone().negate();
+  const narrow = matchMedia('(max-width: 899px)');
+  function bars() { // canvas covered at [top, bottom]: the tour's letterbox, or the customiser card on phones
+    if (view.classList.contains('touring')) return [$('v3dTourUi').querySelector('.lb-top').offsetHeight, $('v3dTourUi').querySelector('.lb-bot').offsetHeight];
+    const cz = $('v3dCustom'); return narrow.matches && !cz.hidden ? [0, cz.offsetHeight + 20] : [0, 0];
+  }
+  function fitPose(box, dir, centre = null) { // with a centre: keep it in the middle and only find the distance
+    const target = centre ? centre.clone() : box.getCenter(new THREE.Vector3()), fwd = dir.clone().negate();
     const right = new THREE.Vector3().crossVectors(fwd, camera.up).normalize(), up = new THREE.Vector3().crossVectors(right, fwd).normalize();
-    const H = host.clientHeight || 1, inset = sheetInset(), tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (H - inset) / H, tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect, m = 0.86;
+    const H = host.clientHeight || 1, inset = sheetInset() + bars()[0] + bars()[1], tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (H - inset) / H, tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect, m = 0.86;
     const corners = [...Array(8)].map((_, i) => V(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
     let d = 0;
-    for (let iter = 0; iter < 3; iter++) { // distance that fits every corner, then re-centre on the projected bounds
+    for (let iter = 0; iter < (centre ? 1 : 3); iter++) { // distance that fits every corner, then re-centre on the projected bounds
       d = 0;
       for (const c of corners) { const v = c.clone().sub(target), along = v.dot(fwd); d = Math.max(d, Math.abs(v.dot(right)) / (tanH * m) - along, Math.abs(v.dot(up)) / (tanV * m) - along); }
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (const c of corners) { const v = c.clone().sub(target), z = d + v.dot(fwd), sx = v.dot(right) / z, sy = v.dot(up) / z; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
-      target.addScaledVector(right, (x0 + x1) / 2 * d).addScaledVector(up, (y0 + y1) / 2 * d);
+      if (!centre) target.addScaledVector(right, (x0 + x1) / 2 * d).addScaledVector(up, (y0 + y1) / 2 * d);
     }
     return { pos: target.clone().addScaledVector(dir, d), target };
   }
-  const pose = mode => fitPose(BOXES[mode], DIRS[mode]);
+  const pose = mode => fitPose(BOXES[mode], DIRS[mode], CENTRES[mode]);
 
   /* ---------- Labels: collision-aware placement with leader lines ---------- */
   const labelLayer = $('v3dLabels'), leaders = $('v3dLeaders');
@@ -2522,8 +2712,9 @@ async function start() {
   const info = $('v3dInfo'), sheetBtn = $('v3dSheet');
   const legendHtml = `<div class="v3d-legend">${Object.entries(KIND_LABEL).map(([k, v]) => `<span><i style="background:${hex(KIND[k])}"></i>${v}</span>`).join('')}</div>`;
   const fitHtml = () => `<div class="fit-card"><div class="fit-head"><b>Fit check</b><button type="button" class="tog" id="v3dFitBtn" aria-pressed="${state.fit}">${state.fit ? 'Hide' : 'Show'}</button></div>
-    <p><b>Does not fit as specified.</b> The parts need ${(fit.need - FLOOR).toFixed(1)} mm of internal height; the spec's cavity is ${SPEC.cavity[2].toFixed(1)} mm, so the stack is ${fit.over.toFixed(1)} mm too tall and the ESP32-S3 pokes through the shell top. The charger's connectors (~6 mm, Estimate) would add more.</p>
-    <p>On this arm the flat 48 mm baseplate also stands about ${edgeGap.toFixed(1)} mm off the skin at its long edges; a contoured base is a design decision still open.</p></div>`;
+    <p><b>Shell raised to fit.</b> The spec gives a 74 × 48 × ${fit.specTop.toFixed(1)} mm shell with a ${fit.cavitySpec.toFixed(1)} mm cavity. At the spec's part sizes, with estimated connector heights, the parts need ${fit.cavityNeed.toFixed(1)} mm, so this model is ${fit.shellTop.toFixed(1)} mm tall (${fit.extra.toFixed(1)} mm taller) and nothing passes through the shell.</p>
+    <p>Height comes from the charger's USB-C and JST connectors under the ESP32-S3 board, and the ESP32-S3 module on top. "Show" marks the parts taller than the spec's cavity and its 22 mm top. A custom PCB, which the spec plans for later, would remove most of this.</p>
+    <p>On this deltoid the flat 74 × 48 mm baseplate also stands about ${edgeGap.toFixed(1)} mm off the skin at its long edges and up to ${cornerGap.toFixed(1)} mm at its corners; the patch follows the skin, but a contoured base is still an open design decision.</p></div>`;
   function renderPanel() {
     const id = state.selected;
     if (!id) {
@@ -2533,7 +2724,7 @@ async function start() {
         return items ? `<div class="pgroup"><h4>${v}</h4><ul>${items}</ul></div>` : '';
       }).join('');
       info.innerHTML = `<p class="panel-intro">Select a part in the model, a label, or a name below.</p>${groups}<div class="pgroup"><h4>Connections</h4>${legendHtml}<p class="small muted">${WIRES.length} links from the spec's pin table and power chain. Colours mark the link type, not real wire colours. Routing is illustrative.</p></div>${fitHtml()}
-        <p class="small muted">Simulated arm: about ${Math.round(ARM_INFO.circumference / 10)} cm around mid upper arm and ${Math.round(ARM_INFO.length / 10)} cm shoulder to elbow (typical adult values, assumed). Proposed hardware only; nothing here is assembled.</p>`;
+        <p class="small muted">Simulated adult male body (MakeHuman, CC0). Athletic build; height and limb lengths set to ANSUR II male averages. Not a scan of a real person. His upper arm measures about ${Math.round(BODY.mid_upper_arm_girth_mm / 10)} cm around at its midpoint. Proposed hardware only; nothing here is assembled.</p>`;
     } else {
       const p = byId[id], i = p.info, est = /Estimate/.test(i.src + i.spec);
       sheetBtn.querySelector('.t').textContent = i.name;
@@ -2651,19 +2842,184 @@ async function start() {
   renderer.domElement.addEventListener('pointerup', ev => {
     const click = down && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 6;
     if (drag) { controls.enabled = true; const moved = drag.moved; drag = null; if (moved) { down = null; return; } }
-    if (click) { const h = hit(ev); select(h ? h.id : null); }
+    if (click) {
+      const h = hit(ev), pl = byId.plunger.group.position;
+      if (h && (h.id === 'plunger' || h.id === 'shell') && state.e < 0.2 && Math.hypot(h.point.x - pl.x, h.point.z - pl.z) < SPEC.plunger / 2 + 1.5) { select('plunger'); pressCancel(); } // the button on the shell top
+      else select(h ? h.id : null);
+    }
     down = null;
   });
   renderer.domElement.addEventListener('dblclick', ev => { const h = hit(ev); if (h) select(h.id, true); });
   renderer.domElement.addEventListener('pointerleave', () => { tip.hidden = true; if (state.hover) { state.hover = null; paint(); } });
 
+  /* ---------- Customiser: shell and patch colour and print (illustrative, not from the spec) ---------- */
+  const LOOK = { shell: '#FAF9FC', shellPrint: 'plain', patch: '#EFE8DC', patchPrint: 'plain' }; // the viewer's choice
+  const SHELL_COLOURS = [['Pearl', '#FAF9FC'], ['Graphite', '#3B3D43'], ['Lilac', '#B8A5EC'], ['Midnight', '#262A4F'], ['Sage', '#9FB8A2'], ['Coral', '#EE8A74'], ['Sand', '#DCCBAF']];
+  const PATCH_COLOURS = [['Natural', '#EFE8DC'], ['White', '#F7F6F2'], ['Beige', '#E0C3A2'], ['Tan', '#B98A62'], ['Brown', '#6E4B37'], ['Black', '#2B2B2F'], ['Lilac', '#CDBEF2'], ['Sky', '#AFD6EE']];
+  const SHELL_PRINTS = [['plain', 'Plain'], ['speckle', 'Speckle'], ['wave', 'Waveform'], ['contour', 'Contour']];
+  const PATCH_PRINTS = [['plain', 'Plain'], ['dots', 'Dots'], ['waves', 'Waves'], ['stripes', 'Stripes']];
+  const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  function accentOf(h, t) { const c = rgbOf(h), to = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] < 140 ? 255 : 18; return c.map(v => Math.round(v + (to - v) * t)); } // print ink: lighter on dark colours, darker on light ones
+  const css = c => `rgb(${c.join(',')})`, printCache = new Map();
+  function cached(key, make) { if (!printCache.has(key)) { if (printCache.size > 24) { printCache.forEach(t => t.dispose()); printCache.clear(); } printCache.set(key, make()); } return printCache.get(key); } // the colour picker makes many; disposed textures re-upload if still in use
+  function shellPrintTex(h, print) {
+    return cached(`s${h}${print}`, () => { const N = 512, px = N / PRINT_MM, rnd = seeded(print), acc = accentOf(h, 0.3); const t = canvasTex(N, N, g => {
+      g.fillStyle = h; g.fillRect(0, 0, N, N);
+      if (print === 'speckle') for (let i = 0; i < 380; i++) { // flecked filament: dark, light and tinted flecks
+        const x = rnd() * N, y = rnd() * N, r = (0.12 + rnd() ** 2 * 0.4) * px, k = 0.5 + rnd() * 0.5, a = rnd() * Math.PI, q = rnd();
+        g.fillStyle = q < 0.45 ? 'rgba(28,28,32,0.85)' : q < 0.75 ? 'rgba(250,250,247,0.9)' : css(acc);
+        for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) { g.beginPath(); g.ellipse(x + ox, y + oy, r, r * k, a, 0, 7); g.fill(); }
+      }
+      if (print === 'wave') { g.strokeStyle = css(acc); g.lineWidth = 0.22 * px; g.lineJoin = 'round'; // muscle-signal bursts; integer frequencies so the tile repeats
+        for (let k = 0; k < 6; k++) { const y0 = (k + 0.5) * N / 6, ph = rnd(), f = [5, 11, 19, 31].map(n => [n, rnd() * 6.283]); g.beginPath();
+          for (let x = 0; x <= N; x += 2) { const u = x / N, env = 0.1 + 0.9 * Math.max(0, Math.cos(2 * Math.PI * (u - ph))) ** 6, sig = f.reduce((a, [n, p]) => a + Math.sin(2 * Math.PI * n * u + p), 0) / 4; g.lineTo(x, y0 + env * sig * N / 16); }
+          g.stroke(); } }
+      if (print === 'contour') { // topographic lines over periodic value noise, about one pixel wide
+        const G = 6, v = Float32Array.from({ length: G * G }, rnd), q = (i, j) => v[((j % G + G) % G) * G + ((i % G + G) % G)];
+        const hgt = (x, y) => { const fx0 = x / N * G, fy0 = y / N * G, i = Math.floor(fx0), j = Math.floor(fy0), fx = fx0 - i, fy = fy0 - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); return 9 * ((q(i, j) * (1 - sx) + q(i + 1, j) * sx) * (1 - sy) + (q(i, j + 1) * (1 - sx) + q(i + 1, j + 1) * sx) * sy); };
+        const img = g.getImageData(0, 0, N, N);
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const z = hgt(x, y), f = z - Math.floor(z), grad = Math.hypot(hgt(x + 1, y) - z, hgt(x, y + 1) - z) || 1e-6, w = Math.max(0, 1 - Math.min(f, 1 - f) / grad / 1.1), i = (y * N + x) * 4;
+          for (let c = 0; c < 3; c++) img.data[i + c] += (acc[c] - img.data[i + c]) * w; }
+        g.putImageData(img, 0, 0); }
+    }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; });
+  }
+  function patchTex(h, print) {
+    return cached(`p${h}${print}`, () => { const W = 1040, H = 780, px = 10, rnd = seeded(`patch${print}`), acc = css(accentOf(h, 0.32)); return canvasTex(W, H, g => {
+      g.fillStyle = h; g.fillRect(0, 0, W, H);
+      g.lineWidth = 1; for (let i = 0; i < 3200; i++) { const x = rnd() * W, y = rnd() * H, l = (1 + rnd() * 3) * px, a = (rnd() - 0.5) * 0.9; g.strokeStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } // non-woven fibres
+      g.fillStyle = g.strokeStyle = acc;
+      if (print === 'dots') for (let r = 0, y = 4 * px; y < H; y += 7 * px, r++) for (let x = (r % 2 ? 7.5 : 4) * px; x < W; x += 7 * px) { g.beginPath(); g.arc(x, y, 1.3 * px, 0, 7); g.fill(); }
+      if (print === 'waves') { g.lineWidth = 0.7 * px; for (let y = 3 * px; y < H; y += 6 * px) { g.beginPath(); for (let x = 0; x <= W; x += 4) g.lineTo(x, y + Math.sin(x / (12 * px) * 2 * Math.PI) * 1.3 * px); g.stroke(); } }
+      if (print === 'stripes') { g.lineWidth = 3 * px; for (let d = -H; d < W + H; d += 8 * px) { g.beginPath(); g.moveTo(d, 0); g.lineTo(d + H, H); g.stroke(); } }
+      g.strokeStyle = 'rgba(0,0,0,0.07)'; g.lineWidth = 2.4 * px; g.beginPath(); g.roundRect(4, 4, W - 8, H - 8, 30 * px); g.stroke(); // die-cut edge
+    }); });
+  }
+  const cz = $('v3dCustom'), czBtn = $('v3dCustomBtn');
+  const swatchHtml = (k, list) => list.map(([n, h]) => `<button type="button" class="sw" data-k="${k}" data-v="${h}" style="--c:${h}" aria-label="${n}" title="${n}"></button>`).join('') + `<label class="sw sw-custom" title="Custom colour"><input type="color" data-k="${k}" value="${LOOK[k].toLowerCase()}" aria-label="Custom ${k} colour"></label>`;
+  const printHtml = (k, list, name) => `<div class="seg" role="group" aria-label="${name}">${list.map(([v, n]) => `<button type="button" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
+  cz.innerHTML = `<div class="cz-head"><b>Customise</b><button type="button" class="cz-x">Done</button></div>
+    <div class="cz-group"><h4>Pod shell</h4><div class="sw-row" role="group" aria-label="Shell colour">${swatchHtml('shell', SHELL_COLOURS)}</div>${printHtml('shellPrint', SHELL_PRINTS, 'Shell print')}</div>
+    <div class="cz-group"><h4>Adhesive patch</h4><div class="sw-row" role="group" aria-label="Patch colour">${swatchHtml('patch', PATCH_COLOURS)}</div>${printHtml('patchPrint', PATCH_PRINTS, 'Patch print')}</div>
+    <p class="cz-note">Colours and prints are illustrative only.</p>`;
+  function syncCustom() {
+    cz.querySelectorAll('button[data-k]').forEach(b => b.setAttribute('aria-pressed', String(LOOK[b.dataset.k].toLowerCase() === b.dataset.v.toLowerCase())));
+    cz.querySelectorAll('input[data-k]').forEach(inp => { const k = inp.dataset.k, own = !(k === 'shell' ? SHELL_COLOURS : PATCH_COLOURS).some(([, h]) => h.toLowerCase() === LOOK[k].toLowerCase()); inp.parentElement.classList.toggle('on', own); if (own) inp.value = LOOK[k].toLowerCase(); });
+  }
+  function setLook(next = {}, keep = true) { // keep = false previews a look (the tour) without changing the viewer's choice
+    const lk = { ...LOOK, ...next }; if (keep) Object.assign(LOOK, next);
+    for (const id of ['shell', 'patch']) byId[id].group.traverse(o => {
+      if (!o.userData.paint) return;
+      const m = o.material, map = o.userData.paint === 'patch' ? patchTex(lk.patch, lk.patchPrint) : lk.shellPrint === 'plain' ? null : shellPrintTex(lk.shell, lk.shellPrint);
+      if (!m.map !== !map) m.needsUpdate = true;
+      m.map = map; m.color.set(map ? 0xffffff : lk.shell);
+    });
+    syncCustom();
+  }
+  function setCustom(open) {
+    cz.hidden = !open; czBtn.setAttribute('aria-pressed', String(open));
+    if (!narrow.matches) return;
+    const free = !userMoved; userMoved = true; resize(); userMoved = !free; // phones: lift the pod above the card, then refit
+    if (free) { const p = pose(state.mode); moveCamera(p.pos, p.target, 0.7); }
+  }
+  czBtn.addEventListener('click', () => setCustom(cz.hidden));
+  cz.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) setLook({ [b.dataset.k]: b.dataset.v }); if (e.target.closest('.cz-x')) { setCustom(false); czBtn.focus(); } });
+  cz.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.k; if (k && e.target.type === 'color') setLook({ [k]: e.target.value.toUpperCase() }); });
+
+  /* ---------- Cancel button: the plunger travels onto the switch and springs back ---------- */
+  function pressCancel() {
+    if (reduce) return;
+    const d = byId.plunger.drag; gsap.killTweensOf(d);
+    gsap.timeline().to(d, { y: -0.9, duration: 0.12, ease: 'power2.in', onUpdate: apply }).to(d, { y: 0, duration: 0.4, ease: 'back.out(3)', onUpdate: apply });
+  }
+
+  /* ---------- Guided tour for live presenting: scripted shots, letterbox, captions ---------- */
+  const SHOTS = [
+    { t: 'Worn on the upper arm', x: 'The proposed LYRA pod sits on the left deltoid. The body is simulated, not a scan of a real person.', frame: 'full', e: 0 },
+    { t: 'Held by an adhesive patch', x: 'A hypoallergenic adhesive patch holds the pod on the skin. Two flexible TPU clips latch the shell onto it.', frame: 'onbody', e: 0, sel: 'patch' },
+    { t: 'Electrodes on the muscle', x: 'Three Ag/AgCl gel electrodes pick up deltoid activity and snap straight onto the muscle sensor.', ids: ['electrode0', 'electrode1', 'electrode2', 'myoware'], e: 1, filter: 'electrode', dir: V(0.18, 0.5, -0.85) },
+    { t: 'Muscle sensor', x: 'The MyoWare 2.0 turns raw muscle signals into a smooth envelope that the processor reads 50 times a second.', ids: ['myoware'], e: 1, sel: 'myoware', dir: V(0.3, 0.8, -0.52) },
+    { t: 'Motion sensor', x: 'The BMI270 measures arm acceleration and rotation 25 times a second.', ids: ['bmi270'], e: 1, sel: 'bmi270', dir: V(0.34, 0.8, -0.5) },
+    { t: 'Power', x: 'A 500 mAh LiPo cell, USB-C charging, a steady 3.3 V supply and a battery gauge.', ids: ['battery', 'bq24074', 'tps63031', 'max17048'], e: 1, filter: 'power', dir: V(0.12, 0.72, -0.68) },
+    { t: 'Processor and Bluetooth', x: 'The ESP32-S3 runs the detector on the pod and sends a Possible Event to the phone over Bluetooth LE.', ids: ['esp32'], e: 1, sel: 'esp32', dir: V(0.28, 0.8, -0.53) },
+    { t: 'Cancel from the pod', x: 'A recessed button on the shell lets the wearer cancel a possible-event alert without the phone.', ids: ['plunger', 'ledpipe'], pad: 24, e: 0, press: true, dir: V(0.3, 0.86, -0.4) },
+    { t: 'Make it yours', x: 'Shell and patch colours and prints are illustrative. Choose them with Customise.', frame: 'onbody', e: 0, cycle: true },
+  ];
+  const PREVIEWS = [{ shell: '#262A4F', shellPrint: 'wave', patch: '#AFD6EE', patchPrint: 'waves' }, { shell: '#EE8A74', shellPrint: 'speckle', patch: '#F7F6F2', patchPrint: 'dots' }, { shell: '#9FB8A2', shellPrint: 'contour', patch: '#E0C3A2', patchPrint: 'stripes' }];
+  const MOVE = reduce ? 0.001 : 2.2, HOLD = 4.8;
+  const tourUi = $('v3dTourUi'), tourBtn = $('v3dTour'), pauseBtn = $('tourPause'), prog = $('tourProg'), cap = tourUi.querySelector('.tour-cap');
+  let tour = null;
+  function shotPose(s) {
+    if (s.frame) return fitPose(BOXES[s.frame], DIRS.onbody, CENTRES[s.frame]);
+    const save = state.e; state.e = s.e; apply();
+    const b = new THREE.Box3(); s.ids.forEach(id => b.union(new THREE.Box3().setFromObject(byId[id].group))); b.expandByScalar(s.pad ?? 14);
+    state.e = save; apply();
+    return fitPose(b, (s.dir || (s.e ? DIRS.exploded : DIRS.onbody)).clone().normalize());
+  }
+  function goShot(i) {
+    if (!tour) return;
+    i = Math.max(0, Math.min(SHOTS.length - 1, i)); tour.i = i; const s = SHOTS[i];
+    if (tour.tl) tour.tl.kill(); gsap.killTweensOf(camera.position); gsap.killTweensOf(controls.target);
+    setLook(LOOK, false); // undo a preview left by an interrupted shot
+    if (Math.abs(state.e - s.e) > 0.001) setExplode(s.e, 1.7);
+    state.selected = s.sel || null; state.filter = s.filter || 'all'; paint();
+    $('tourN').textContent = `${i + 1} of ${SHOTS.length}`; $('tourTitle').textContent = s.t; $('tourText').textContent = s.x;
+    if (!reduce) gsap.fromTo(cap, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, delay: 0.2, ease: 'power2.out' });
+    const p = shotPose(s), drift = p.pos.clone().sub(p.target).applyAxisAngle(camera.up, reduce ? 0 : 0.07).multiplyScalar(reduce ? 1 : 0.94).add(p.target); // slow push-in and orbit while the caption reads
+    const tl = gsap.timeline({ onUpdate: () => { prog.style.transform = `scaleX(${tl.progress().toFixed(4)})`; dirtyLabels = true; },
+      onComplete: () => { if (tour && tour.playing) { if (i < SHOTS.length - 1) goShot(i + 1); else endTour(); } } });
+    tl.to(camera.position, { x: p.pos.x, y: p.pos.y, z: p.pos.z, duration: MOVE, ease: 'power3.inOut' }, 0)
+      .to(controls.target, { x: p.target.x, y: p.target.y, z: p.target.z, duration: MOVE, ease: 'power3.inOut' }, 0)
+      .to(camera.position, { x: drift.x, y: drift.y, z: drift.z, duration: HOLD, ease: 'sine.inOut' }, MOVE);
+    if (s.press) [0.6, 2.6].forEach(t => tl.call(pressCancel, null, MOVE + t));
+    if (s.cycle) [...PREVIEWS, LOOK].forEach((lk, k) => tl.call(() => setLook(lk, false), null, MOVE + 0.2 + k * 1.1));
+    if (!tour.playing) tl.eventCallback('onComplete', null); // paused: move to the shot, then hold
+    tour.tl = tl;
+  }
+  function setPlaying(on) { if (!tour) return; tour.playing = on; pauseBtn.textContent = on ? 'Pause' : 'Play'; if (on) goShot(tour.i); else if (tour.tl) tour.tl.pause(); }
+  function startTour() {
+    if (tour) return;
+    tour = { i: 0, tl: null, playing: true, labels: state.labels };
+    gsap.killTweensOf(camera.position); intro = false;
+    setCustom(false); select(null); setToggle('xray', false); setToggle('fit', false); setFilter('all'); setToggle('labels', false); resetDrags();
+    userMoved = true; // the tour owns the camera; resizes must not refit it
+    view.classList.add('touring'); tourUi.hidden = false; resize(); requestAnimationFrame(() => tourUi.classList.add('on'));
+    tourBtn.textContent = 'End tour'; tourBtn.setAttribute('aria-pressed', 'true'); pauseBtn.textContent = 'Pause';
+    tourUi.focus({ preventScroll: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => goShot(0))); // after the stage has grown to full width
+  }
+  function endTour() {
+    if (!tour) return;
+    if (tour.tl) tour.tl.kill(); const labels = tour.labels; tour = null;
+    view.classList.remove('touring'); tourUi.classList.remove('on'); tourUi.hidden = true; resize();
+    tourBtn.textContent = 'Play tour'; tourBtn.setAttribute('aria-pressed', 'false');
+    setLook(LOOK, false); state.selected = null; setFilter('all'); setToggle('labels', labels);
+    setMode('onbody'); tourBtn.focus({ preventScroll: true });
+  }
+  tourBtn.addEventListener('click', () => (tour ? endTour() : startTour()));
+  $('tourEnd').addEventListener('click', endTour);
+  $('tourPause').addEventListener('click', () => setPlaying(!tour.playing));
+  $('tourNext').addEventListener('click', () => goShot(tour.i + 1));
+  $('tourPrev').addEventListener('click', () => goShot(tour.i - 1));
+  document.addEventListener('keydown', e => { // presenter keys and clickers; capture phase so Esc ends the tour instead of closing the explorer
+    if (!tour || view.hidden) return;
+    const k = e.key, onButton = e.target.closest && e.target.closest('button, input');
+    if (k === 'Escape') endTour();
+    else if (k === ' ' && !onButton) setPlaying(!tour.playing);
+    else if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(k)) goShot(tour.i + 1);
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k)) goShot(tour.i - 1);
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+  controls.addEventListener('start', () => { if (intro) { gsap.killTweensOf(camera.position); intro = false; } if (tour && tour.playing) setPlaying(false); }); // grabbing the view takes over the camera
+  document.addEventListener('lyra:view', e => { if (e.detail.name === 'hardware' && !e.detail.open) endTour(); });
+
   /* ---------- Size and loop ---------- */
   function resize() {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    const inset = sheetInset(); camera.setViewOffset(w, h, 0, Math.round(inset / 2), w, h); // centre above a collapsed mobile sheet
+    const [bt, bb] = bars(); camera.setViewOffset(w, h, 0, Math.round((sheetInset() + bb - bt) / 2), w, h); // centre between the tour's letterbox bars
     camera.updateProjectionMatrix(); dirtyLabels = true;
-    if (BOXES && !userMoved) { const p = pose(state.mode); camera.position.copy(p.pos); controls.target.copy(p.target); }
+    if (BOXES && !userMoved && !intro && !gsap.isTweening(camera.position)) { const p = pose(state.mode); camera.position.copy(p.pos); controls.target.copy(p.target); }
   }
   new ResizeObserver(resize).observe(host);
   let clock = 0;
@@ -2678,24 +3034,26 @@ async function start() {
   function refreshRunning() { const on = !view.hidden && document.visibilityState === 'visible'; renderer.setAnimationLoop(on ? render : null); if (on) resize(); }
   document.addEventListener('visibilitychange', refreshRunning);
 
-  computeBoxes(); resize();
-  { const p = pose('onbody'); camera.position.copy(p.pos); controls.target.copy(p.target); }
+  computeBoxes(); intro = !reduce; resize();
+  { const p = intro ? fitPose(BOXES.full, DIRS.onbody, CENTRES.full) : pose('onbody'); camera.position.copy(p.pos); controls.target.copy(p.target); }
   statusEl.hidden = true;
-  apply(); paint(); renderPanel(); syncModeUi(); setToggle('labels', true); setSheet(false);
+  setLook(); apply(); paint(); renderPanel(); syncModeUi(); setToggle('labels', true); setSheet(false);
   refreshRunning();
+  if (intro) { const p = pose('onbody'); gsap.to(camera.position, { x: p.pos.x, y: p.pos.y, z: p.pos.z, duration: 2.8, delay: 0.3, ease: 'power3.inOut', onUpdate: () => { dirtyLabels = true; }, onComplete: () => { intro = false; } }); } // opening shot: from the whole body down to the patch
   /** Render a still with a transparent background (used to make the site's product images). */
   function snapshot({ mode = 'onbody', frame = mode, w = 1600, h = 1200, wires = true } = {}) {
     gsap.killTweensOf(state); state.e = mode === 'exploded' ? 1 : 0; apply(); state.wires = wires; paint(); rebuildWires(); dirtyWires = false;
     const ow = host.clientWidth, oh = host.clientHeight;
     renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.clearViewOffset(); camera.updateProjectionMatrix();
     const H0 = host.clientHeight; Object.defineProperty(host, 'clientHeight', { configurable: true, get: () => h }); Object.defineProperty(host, 'clientWidth', { configurable: true, get: () => w });
-    const p = fitPose(BOXES[frame], DIRS[mode]); delete host.clientHeight; delete host.clientWidth; void H0;
+    const p = fitPose(BOXES[frame], DIRS[mode], CENTRES[frame]); delete host.clientHeight; delete host.clientWidth; void H0;
     camera.position.copy(p.pos); controls.target.copy(p.target); camera.lookAt(p.target); camera.updateMatrixWorld();
     renderer.render(scene, camera); const url = renderer.domElement.toDataURL('image/png');
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(ow, oh, false); state.wires = true; paint(); resize();
     return url;
   }
-  const api = { refreshRunning, state, fit, edgeGap, arm: ARM_INFO, parts: parts.map(p => p.id), wires: WIRES.map(w => w.id), setExplode, setMode, select, setFilter, setToggle, camera, controls, apply, byId, wiresOf, pose, snapshot };
+  const api = { refreshRunning, state, fit, edgeGap, cornerGap, body: BODY, parts: parts.map(p => p.id), wires: WIRES.map(w => w.id), setExplode, setMode, select, setFilter, setToggle, camera, controls, apply, byId, wiresOf, pose, snapshot,
+    setLook, look: LOOK, startTour, endTour, goShot, tour: () => tour && { i: tour.i, playing: tour.playing, n: SHOTS.length }, pressCancel };
   window.__pod3d = api;
   return api;
 }
