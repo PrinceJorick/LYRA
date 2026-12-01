@@ -53,7 +53,7 @@ export default function RootLayout() {
           <AppBackdrop />
           <Navigator />
           {!booted && <LyraLoadingScreen onDone={onDone} />}
-        </ThemeTransitionProvider>
+      </ThemeTransitionProvider>
       </AppProvider>
     </SafeAreaProvider>
   );
