@@ -146,10 +146,22 @@ export function ThemeTransitionProvider({ children }: { children: React.ReactNod
         {reveal ? (
           // Also takes touches, so nothing is pressed half-way through the change.
           <View style={StyleSheet.absoluteFill}>
-            <Image source={{ uri: reveal.before }} style={{ width, height }} fadeDuration={0} onLoad={() => shown.current?.()} />
+            <Image
+              source={{ uri: reveal.before }}
+              style={{ width, height }}
+              fadeDuration={0}
+              onLoad={() => shown.current?.()}
+              onError={() => shown.current?.()}
+            />
             {reveal.after ? (
               <Animated.View style={[styles.circle, circle]}>
-                <Animated.Image source={{ uri: reveal.after }} style={[{ width, height }, styles.shot, inside]} fadeDuration={0} onLoad={grow} />
+                <Animated.Image
+                  source={{ uri: reveal.after }}
+                  style={[{ width, height }, styles.shot, inside]}
+                  fadeDuration={0}
+                  onLoad={grow}
+                  onError={finish}
+                />
               </Animated.View>
             ) : null}
           </View>
