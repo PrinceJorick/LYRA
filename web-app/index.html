@@ -250,7 +250,6 @@ th { font-weight: 600; color: var(--muted); }
   .dash .interp { grid-template-columns: 1fr; } .ip + .ip { border-left: 0; border-top: 1px solid var(--hair); }
   .dash .scenario-bar { padding: 16px; } .dash .scope-head { padding: 18px 18px 4px; } .dash .scope-wrap { padding: 8px 10px 4px; } .dash .scope-foot { padding: 10px 18px 16px; } .ip { padding: 18px 20px 20px; }
 }
-/* Phone: laid out at its real 300 × 620 size, then zoomed to fit by fitPhone(), so it keeps true iPhone proportions */
 .dash .podbtn-shell { width: min(100%, var(--pw, 300px)); }
 @media (min-width: 1100px) {
   .dash { display: flex; flex-direction: column; height: calc(100svh - 66px); min-height: 600px; max-height: 1100px; }
@@ -534,60 +533,86 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .cfg-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 16px; font-size: var(--step--1); }
 .exp-tag { font-size: 0.75rem; color: var(--warn); background: var(--warn-soft); padding: 3px 8px; border-radius: 6px; }
 
-/* Phone */
+/* Phone: the companion app, rebuilt from the Expo app (src/app) at its real 393 x 852 pt screen; fitPhone() zooms it to fit */
 .phone-col { display: grid; gap: 16px; justify-items: center; }
-.phone { width: 300px; max-width: 100%; aspect-ratio: 300 / 620; background: #1C1C1E; border-radius: 46px; padding: 8px; box-shadow: 0 0 0 1.5px #3A3A3C inset, 0 30px 60px -30px rgba(40,30,80,0.45); position: relative; }
-.phone-screen { position: relative; width: 100%; height: 100%; background: #F2F2F7; border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; }
-.island { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 80px; height: 24px; background: #000; border-radius: 20px; z-index: 5; }
-.statusbar { display: flex; justify-content: space-between; padding: 13px 20px 0 24px; font-size: 12.5px; font-weight: 600; height: 42px; } /* the clock stays left of the notch */
-.sb-icons { display: flex; gap: 5px; align-items: center; height: 15px; fill: currentColor; }
-.app-head { padding: 6px 18px 10px; display: flex; justify-content: space-between; align-items: center; }
-.app-head b { font-size: 24px; letter-spacing: -0.02em; }
-.podchip { font-size: 10.5px; font-weight: 600; color: var(--ink-2); background: var(--fill); padding: 4px 8px; border-radius: 99px; }
-.app-body { flex: 1; overflow: hidden; padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-.ios-card { background: #fff; border-radius: 12px; padding: 12px 14px; }
-.ios-card .k { font-size: 11px; color: var(--muted); }
-.ios-card .v { font-size: 15px; font-weight: 600; margin-top: 1px; }
-#phStatus { display: flex; align-items: center; gap: 7px; }
-#phStatus::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-#phStatus[data-m="alert"] { color: var(--alert); } #phStatus[data-m="alert"]::before { background: var(--alert); }
-#phStatus[data-m="cancel"]::before { background: var(--muted); } #phStatus[data-m="dispatch"]::before { background: var(--warn); }
-.ios-list { background: #fff; border-radius: 12px; padding-left: 14px; }
-.ios-list div { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 14px 9px 0; font-size: 13px; }
-.ios-list div + div { border-top: 0.5px solid #C6C6C8; }
-.ios-list span { color: var(--ink-2); }
-.ios-list b { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.ios-list .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
-.hist { flex: 1; min-height: 0; overflow: auto; }
-.hist h5 { margin: 4px 0 6px 14px; font-size: 11px; color: var(--muted); font-weight: 500; }
-.hist ul { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 12px; }
-.hist li { padding: 9px 12px; border-bottom: 0.5px solid #E5E5EA; font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
-.hist li:last-child { border-bottom: 0; }
-.hist li .o { color: var(--muted); white-space: nowrap; }
-.hist .none { padding: 12px 14px; font-size: 12px; color: var(--muted); background: #fff; border-radius: 12px; }
-.banner { position: absolute; left: 8px; right: 8px; top: 44px; background: rgba(255,255,255,0.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 18px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); display: flex; gap: 10px; align-items: center; transform: translateY(calc(-100% - 60px)); opacity: 0; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .2s; z-index: 4; }
-.banner.show { transform: translateY(0); opacity: 1; }
-.banner .ic { width: 30px; height: 30px; border-radius: 8px; background: var(--violet); flex: none; display: grid; place-items: center; }
-.banner b { font-size: 12.5px; display: block; }
-.banner span { font-size: 11.5px; color: #3A3A3C; }
-/* The alert is an iOS sheet: it springs up over a dimmed app and leaves faster than it came */
-.phone-screen::after { content: ""; position: absolute; inset: 0; z-index: 2; background: rgba(0,0,0,0.28); opacity: 0; pointer-events: none; transition: opacity var(--t-out) var(--ease-in); }
-.phone-screen:has(.alert-sheet.show)::after { opacity: 1; transition: opacity var(--t-in) var(--ease-out); }
-.alert-sheet { position: absolute; inset: 40px 0 0; background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,0.12); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 20px 22px 22px; gap: 12px; text-align: center; opacity: 0; transform: translateY(24px); pointer-events: none; transition: transform var(--t-out) var(--ease-in), opacity var(--t-out) var(--ease-in); z-index: 3; }
-.alert-sheet.show { opacity: 1; transform: none; pointer-events: auto; transition: transform var(--t-in) var(--spring), opacity var(--t-in) var(--ease-out); }
-.alert-sheet .tag { order: 9; /* under the button, clear of the incoming banner */ font-size: 11px; font-weight: 600; color: var(--warn); background: var(--warn-soft); padding: 3px 8px; border-radius: 99px; }
-.alert-sheet h4 { font-size: 19px; letter-spacing: -0.02em; line-height: 1.2; }
-.alert-sheet p { font-size: 12.5px; color: #3A3A3C; margin-bottom: auto; }
-.alert-sheet .ring, .alert-sheet .result-icon { margin-top: auto; } /* the message sits centred; the button stays in thumb reach at the bottom */
-.ring { width: 150px; height: 150px; position: relative; }
-.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 44px; font-weight: 600; letter-spacing: -0.03em; }
-.ring .num small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: -6px; }
-.ios-btn { width: 100%; min-height: 50px; border-radius: 999px; border: 0; font-weight: 600; font-size: 16px; cursor: pointer; }
-.ios-btn.cancel { background: var(--alert); color: #fff; }
-.ios-btn.cancel:active { filter: brightness(0.92); }
-.ios-btn.done { background: #E5E5EA; color: var(--ink); }
-.result-icon { width: 64px; height: 64px; border-radius: 99px; display: grid; place-items: center; }
+.phone { position: relative; flex: none; width: 417px; height: 876px; padding: 12px; background: #1C1C1E; border-radius: 66px; box-shadow: 0 0 0 2px #3A3A3C inset, 0 40px 80px -40px rgba(40,30,80,0.5); }
+.phone-screen {
+  --a-primary: #6E56CF; --a-deep: #4A2F9E; --a-tint: #F3F1FC; --a-bg: #F7F7F8; --a-inset: #F1F1F3; --a-text: #18181B; --a-muted: #63636D; --a-div: #E4E4E7;
+  --a-ok: #2E8B6A; --a-ok-text: #1D6B51; --a-warn: #D9622B; --a-warn-text: #9A3B12; --a-warn-bg: #FCEBDD;
+  position: relative; height: 100%; border-radius: 54px; overflow: hidden; display: flex; flex-direction: column; background: var(--a-bg); color: var(--a-text); font-size: 16px; line-height: 23px; letter-spacing: 0;
+}
+.phone-screen h4, .phone-screen h5, .phone-screen p { margin: 0; }
+.phone-screen [hidden] { display: none; }
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 124px; height: 36px; background: #000; border-radius: 20px; z-index: 7; }
+.statusbar { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; justify-content: space-between; align-items: center; height: 54px; padding: 6px 32px 0 52px; font-size: 17px; font-weight: 600; pointer-events: none; } /* the clock sits centred in the left ear of the island */
+.sb-icons { display: flex; gap: 6px; align-items: center; fill: currentColor; }
+.home-ind { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: var(--a-text); z-index: 7; pointer-events: none; }
+/* type and parts, as in src/components/ui.tsx */
+.a-title { font-size: 28px; font-weight: 700; line-height: 34px; letter-spacing: -0.4px; }
+.a-h2 { font-size: 20px; font-weight: 700; line-height: 26px; }
+.a-h3 { font-size: 16px; font-weight: 600; line-height: 22px; }
+.a-cap { font-size: 13px; line-height: 18px; }
+.a-muted { color: var(--a-muted); }
+.a-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 62px 20px 4px; }
+.a-logo { flex: 1; display: flex; align-items: center; gap: 10px; }
+.a-logo img { width: 23px; height: 30px; }
+.a-logo b { font-size: 24px; font-weight: 800; line-height: 30px; letter-spacing: 0.5px; color: var(--a-deep); }
+.a-ic { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--a-div); background: #fff; display: grid; place-items: center; }
+.a-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 28px; padding: 12px 20px 126px; } /* clears the floating tab bar */
+.a-scroll::-webkit-scrollbar { display: none; }
+.a-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #fff; border: 1px solid var(--a-div); border-radius: 20px; }
+.a-sec { display: flex; flex-direction: column; gap: 12px; }
+.a-sechead { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
+.a-link { font-size: 14px; font-weight: 600; color: var(--a-primary); }
+.a-btn { width: 100%; min-height: 52px; padding: 0 20px; border: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--a-primary); color: #fff; font: 600 16px/1 var(--font); cursor: pointer; transition: transform 160ms var(--ease-out); }
+.a-btn:active { transform: scale(0.97); }
+.a-btn.sec { background: var(--a-inset); color: var(--a-text); }
+.a-badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 15px; }
+.a-badge.warn { background: var(--a-warn-bg); color: var(--a-warn-text); }
+.a-badge.neutral { background: var(--a-inset); color: var(--a-muted); }
+.a-notice { display: flex; gap: 12px; padding: 12px; border-radius: 14px; background: var(--a-inset); font-size: 14px; line-height: 20px; }
+.a-notice svg { flex: none; margin-top: 2px; }
+/* Home: greeting, pod card, live preview, alert demo, recent events */
+.a-greet { display: grid; gap: 4px; }
+.a-podrow { display: flex; align-items: center; gap: 12px; }
+.a-podtext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.a-conn, .a-batt { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--a-ok-text); }
+.a-batt { font-weight: 800; font-variant-numeric: tabular-nums; }
+.a-batt i { position: relative; width: 34px; height: 16px; padding: 2px; border: 1.5px solid var(--a-muted); border-radius: 6px; }
+.a-batt i::before { content: ""; display: block; width: 82%; height: 100%; border-radius: 3px; background: var(--a-ok); }
+.a-batt i::after { content: ""; position: absolute; right: -4.5px; top: 3.5px; width: 2.5px; height: 6px; border-radius: 0 2px 2px 0; background: var(--a-muted); }
+.a-led { transform-origin: 100px 52px; animation: aLed 1.6s ease-in-out infinite alternate; }
+@keyframes aLed { from { transform: scale(0.78); opacity: 0.32; } to { transform: scale(1.33); opacity: 0.12; } }
+.a-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--a-muted); }
+.a-pill { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 15px; background: var(--a-tint); color: var(--a-primary); }
+.a-pill[data-on="false"] { background: var(--a-inset); color: var(--a-muted); }
+#aSig { display: block; width: 100%; height: 228px; }
+.a-note { font-size: 12px; line-height: 16px; text-align: center; color: var(--a-muted); }
+.a-ev { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.a-ev-ic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--a-inset); color: var(--a-primary); }
+.a-ev-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.a-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px; }
+.a-empty { align-items: center; padding: 28px 16px; color: var(--a-muted); }
+/* floating frosted tab bar; only Home is live in this demo */
+.a-dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 0 20px 34px; pointer-events: none; }
+.a-bar { display: flex; height: 64px; padding: 6px; border: 1px solid rgba(24,24,27,0.08); border-radius: 32px; background: rgba(255,255,255,0.62); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); box-shadow: 0 8px 24px rgba(16,16,20,0.08); }
+.a-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 25px; font-size: 11px; font-weight: 600; letter-spacing: 0.1px; color: var(--a-muted); }
+.a-tab.on { background: rgba(24,24,27,0.06); color: var(--a-text); font-weight: 700; }
+/* Alert and result: full-screen pages that slide up over Home, as the app pushes /alert */
+.a-screen { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; padding: 54px 20px 34px; background: var(--a-bg); transform: translateY(100%); visibility: hidden; transition: transform var(--t-out) var(--ease-in), visibility 0s var(--t-out); }
+.a-screen.show { transform: none; visibility: visible; transition: transform 460ms var(--ease-out), visibility 0s; }
+.a-center { flex: 1; width: 100%; max-width: 380px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; }
+#phResult .a-center { gap: 16px; }
+.a-text { display: grid; gap: 4px; width: 100%; }
+.a-round { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--a-warn-bg); color: var(--a-warn-text); }
+#phResIcon { width: 60px; height: 60px; }
+#phResIcon.tint { background: var(--a-tint); color: var(--a-primary); }
+.a-dial { position: relative; width: 208px; height: 208px; display: grid; place-items: center; }
+.a-dial svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.a-dial b { display: block; font-size: 60px; font-weight: 700; line-height: 64px; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.a-sms { width: 100%; gap: 8px; text-align: left; }
+.a-bubble { padding: 12px; border-radius: 16px; background: var(--a-inset); font-size: 14px; line-height: 20px; }
+.a-foot { display: grid; gap: 8px; padding-top: 12px; }
 .podbtn-wrap { display: grid; justify-items: center; gap: 8px; width: 100%; }
 .podbtn-shell { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--hair); border-radius: 22px; padding: 9px 18px 9px 9px; box-shadow: 0 1px 2px rgba(30,20,60,0.04), 0 14px 36px -18px rgba(30,20,60,0.18); }
 /* pearl cap like real hardware: sinks on press, springs back */
@@ -621,7 +646,6 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .split-bar div { display: flex; align-items: center; padding: 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .ev-grid > *, .lab > *, .hw-grid > *, .fsm-grid > *, .lanes2 > * { min-width: 0; }
 .chart svg { width: 100%; height: auto; display: block; }
-.limits { margin: 0; padding-left: 20px; display: grid; gap: 10px; color: var(--ink-2); }
 
 /* QA */
 .qa { display: grid; gap: 8px; }
@@ -643,8 +667,8 @@ footer .wrap { display: grid; gap: 14px; }
   .v3d-sim { background: rgba(255,255,255,0.72); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .topbar .wrap::before, .v3d-sim, .banner { background: var(--surface); }
-  .topbar .wrap::before, .navlinks, .v3d-sim, .banner { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .topbar .wrap::before, .v3d-sim { background: var(--surface); }
+  .topbar .wrap::before, .navlinks, .v3d-sim { backdrop-filter: none; -webkit-backdrop-filter: none; }
   @media (max-width: 960px) { .navlinks { background: var(--surface); } }
 }
 
@@ -949,17 +973,6 @@ footer .wrap { display: grid; gap: 14px; }
         <p class="small" style="margin-top:10px">Lower entry thresholds accept weaker windows, so ordinary movement completes three-window runs more often. Multimodal only: about 48 per 24 h at 0.65 and 0.49 at 0.95.</p>
       </div>
     </div>
-    <div class="card pad" style="margin-top:20px">
-      <h3 style="margin-bottom:12px">Known limitations</h3>
-      <ol class="limits">
-        <li>The dataset has 55 FBTCS events and 0 GTCS events. Results say nothing about generalized-onset seizures.</li>
-        <li>SeizeIT2's IMU sits in a module on the left chest (tagged chest/upper back), not on the upper arm.</li>
-        <li>Chest placement cannot be assumed equivalent to upper-arm placement; motion features may shift.</li>
-        <li><span class="code">SIMULATED_ENV_FROM_RAW</span> is not physical MyoWare ENV acquisition; amplitude features need a per-device calibration that does not exist yet.</li>
-        <li>Everyday activities such as brushing teeth, clapping or shivering can resemble parts of a convulsive-like signal. Real-world false alarms are unmeasured.</li>
-        <li>Sensor calibration, electrode placement, synchronization, battery life and free-living false-alarm testing all remain to be done.</li>
-      </ol>
-    </div>
     <details class="card inspect deep">
       <summary>Hard questions, straight answers</summary>
       <div class="deep-body"><div class="qa" id="qaList"></div></div>
@@ -1124,37 +1137,75 @@ footer .wrap { display: grid; gap: 14px; }
           <div class="phone" aria-live="polite">
             <div class="phone-screen">
               <div class="island" aria-hidden="true"></div>
-              <div class="statusbar" aria-hidden="true"><span id="phClock">9:41</span><span class="sb-icons"><svg width="17" height="11" viewBox="0 0 17 11"><rect y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" width="3" height="11" rx="1"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23.5 4.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".4"/></svg></span></div>
-              <div class="banner" id="phBanner" aria-hidden="true">
-                <span class="ic"><svg width="16" height="16" viewBox="0 0 22 22"><path d="M3.5 12.5h3l2-5 3 9 2.4-6.5 1.6 2.5h3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                <span><b>LYRA</b><span>Possible Event (simulated)</span></span>
+              <div class="statusbar" aria-hidden="true"><span id="phClock">9:41</span><span class="sb-icons"><svg width="18" height="12" viewBox="0 0 17 11"><rect y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" width="3" height="11" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23.5 4.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".4"/></svg></span></div>
+              <div class="a-head">
+                <span class="a-logo" role="img" aria-label="Lyra"><img src="assets/lyra-mark.png" alt=""><b aria-hidden="true">Lyra</b></span>
+                <span class="a-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></span><span class="a-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></span>
               </div>
-              <div class="app-head"><b>LYRA</b><span class="podchip">Simulated pod</span></div>
-              <div class="app-body">
-                <div class="ios-card"><div class="k">Status</div><div class="v" id="phStatus" data-m="monitoring">Monitoring</div></div>
-                <div class="ios-list">
-                  <div><span>Pod</span><b><i class="dot"></i>Connected</b></div>
-                  <div><span>Battery</span><b>82%</b></div>
-                  <div><span>Sensors</span><b id="phSensors">–</b></div>
+              <div class="a-scroll" id="appScroll">
+                <div class="a-greet"><h4 class="a-title" id="aGreet">Hello!</h4><p class="a-muted">Your LYRA Pod is connected.</p></div>
+                <div class="a-card">
+                  <div class="a-podrow">
+                    <div class="a-podtext">
+                      <span class="a-badge warn">Demo</span>
+                      <b class="a-h2">LYRA Pod</b>
+                      <span class="a-conn"><svg width="34" height="14" viewBox="0 0 34 14" fill="none" stroke="var(--a-ok)" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="8" rx="4"/><rect x="13" y="3" width="14" height="8" rx="4"/></svg>Connected (Demo)</span>
+                      <span class="a-batt" aria-label="Battery 82 percent"><i aria-hidden="true"></i>82%</span>
+                      <span class="a-cap a-muted">Last sync: Just now</span>
+                    </div>
+                    <svg width="104" height="88" viewBox="0 0 200 170" role="img" aria-label="LYRA Pod, connected"><defs><linearGradient id="aDome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9E4F4"/></linearGradient></defs><rect x="6" y="8" width="188" height="150" rx="58" fill="#EFE8DC"/><rect x="42" y="68" width="16" height="38" rx="5" fill="#B7A2E8"/><rect x="142" y="68" width="16" height="38" rx="5" fill="#B7A2E8"/><rect x="54" y="26" width="92" height="116" rx="30" fill="url(#aDome)" stroke="#DCD4EC" stroke-width="1.5"/><circle class="a-led" cx="100" cy="52" r="9" fill="#4FD1F0"/><circle cx="100" cy="52" r="4.5" fill="#3CC3E6"/></svg>
+                  </div>
+                  <span class="a-btn sec" aria-hidden="true">Pod details</span>
                 </div>
-                <div class="hist"><h5>Event history</h5><div id="phHist"><div class="none">No events yet.</div></div></div>
-              </div>
-              <div class="alert-sheet" id="phAlert" role="alertdialog" aria-labelledby="phAlertTitle" aria-hidden="true">
-                <span class="tag">Simulated event</span>
-                <div class="ring" id="phRing">
-                  <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#EEEAFD" stroke-width="10"/><circle id="phArc" cx="60" cy="60" r="52" fill="none" stroke="#B83A2A" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0"/></svg>
-                  <div class="num"><div><span id="phNum">8</span><small>seconds</small></div></div>
+                <div class="a-sec">
+                  <h5 class="a-h2">Live preview</h5>
+                  <div class="a-card">
+                    <div class="a-meta"><span id="aSigLabel">Resting</span><span class="a-pill" id="aSigRun" data-on="true">Live</span></div>
+                    <canvas id="aSig" width="957" height="684" aria-label="Simulated ENV and motion traces, last 10 seconds"></canvas>
+                    <p class="a-note">Simulated pod signals. Not a diagnosis.</p>
+                  </div>
                 </div>
-                <h4 id="phAlertTitle">Possible convulsive seizure detected. This is not a diagnosis.</h4>
-                <p>At zero, a caregiver notification is simulated.</p>
-                <button class="ios-btn cancel" id="phCancel">Cancel alert</button>
+                <div class="a-sec">
+                  <h5 class="a-h2">Alert demo</h5>
+                  <div class="a-card">
+                    <p class="a-muted" style="font-size:14px;line-height:20px"><span id="aCdSec">7</span>-second countdown. Simulated; nothing is sent.</p>
+                    <button type="button" class="a-btn" id="aSimAlert"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>Simulate alert</button>
+                  </div>
+                </div>
+                <div class="a-sec">
+                  <div class="a-sechead"><h5 class="a-h2">Recent events</h5><span class="a-link" aria-hidden="true">All</span></div>
+                  <div class="a-sec" id="phHist"></div>
+                </div>
+                <div class="a-notice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--a-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Experimental research prototype. Not a medical diagnosis.</span></div>
               </div>
-              <div class="alert-sheet" id="phResult" aria-hidden="true">
-                <div class="result-icon" id="phResIcon"></div>
-                <h4 id="phResTitle">Alert cancelled</h4>
-                <p id="phResText"></p>
-                <button class="ios-btn done" id="phDone">Done</button>
+              <div class="a-dock" aria-hidden="true"><div class="a-bar"><span class="a-tab on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</span><span class="a-tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>History</span><span class="a-tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Insights</span><span class="a-tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Reports</span><span class="a-tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>Care</span></div></div>
+              <div class="a-screen" id="phAlert" role="alertdialog" aria-labelledby="phAlertTitle" aria-hidden="true">
+                <div class="a-center">
+                  <span class="a-round"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+                  <div class="a-text"><h4 class="a-title" id="phAlertTitle">Possible event detected</h4><p class="a-muted">Are you okay? Cancel if this was a mistake.</p></div>
+                  <div class="a-dial">
+                    <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true"><circle cx="104" cy="104" r="98" fill="none" stroke="var(--a-div)" stroke-width="12"/><circle id="phArc" cx="104" cy="104" r="98" fill="none" stroke="var(--a-warn)" stroke-width="12" stroke-linecap="round" stroke-dasharray="615.75" stroke-dashoffset="0"/></svg>
+                    <div aria-live="polite"><b id="phNum">7</b><span class="a-cap a-muted" id="phUnit">seconds</span></div>
+                  </div>
+                  <button type="button" class="a-btn" id="phCancel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>Cancel alert</button>
+                  <p class="a-cap a-muted">Simulated pod event. Caregiver message is simulated if not cancelled.</p>
+                </div>
               </div>
+              <div class="a-screen" id="phResult" aria-hidden="true">
+                <div class="a-center">
+                  <span class="a-round" id="phResIcon"></span>
+                  <div class="a-text"><h4 class="a-title" id="phResTitle">Alert cancelled</h4><p class="a-muted" id="phResText"></p></div>
+                  <div class="a-card a-sms" id="phSms" hidden>
+                    <span class="a-cap a-muted" style="font-weight:600">Simulated SMS preview. Not sent.</span>
+                    <span class="a-cap a-muted">To Sample Caregiver +63 900 000 0000</span>
+                    <p class="a-bubble">LYRA (demo): possible event detected at <span id="phSmsTime"></span>. Please check on the wearer. Not a diagnosis.</p>
+                    <span class="a-cap a-muted">Delivery and reply: not simulated.</span>
+                  </div>
+                  <span class="a-cap a-muted" id="phResId"></span>
+                </div>
+                <div class="a-foot"><button type="button" class="a-btn" id="phDone">Back to Home</button></div>
+              </div>
+              <div class="home-ind" aria-hidden="true"></div>
             </div>
           </div>
           <div class="podbtn-wrap">
@@ -1163,7 +1214,7 @@ footer .wrap { display: grid; gap: 14px; }
               <span class="t"><b>Pod button</b><span>Press to cancel an alert</span></span>
             </div>
             <div class="seg" role="group" aria-label="Countdown length">
-              <button data-cd="8" aria-pressed="true">8 s, app default</button>
+              <button data-cd="7" aria-pressed="true">7 s, app default</button>
               <button data-cd="10" aria-pressed="false">10 s, protocol maximum</button>
             </div>
           </div>
@@ -1449,7 +1500,7 @@ class DetectionFSM {
 }
 
 class CountdownController {
-  constructor() { this.duration = 8; this.active = null; }
+  constructor() { this.duration = 7; this.active = null; }
   reset() { this.active = null; }
   start(t, eventId) { this.active = { eventId, start: t, duration: this.duration }; }
   remaining(t) { return this.active ? Math.max(0, this.active.start + this.active.duration - t) : 0; }
@@ -1761,49 +1812,109 @@ function renderTelemetry() {
   $('#iBar').style.width = `${Math.round(sc * 100)}%`; $('#iBar').style.background = sc >= th.entry ? 'var(--alert)' : sc >= th.exit ? 'var(--warn)' : '#A9A49A';
   $('#iEntry').style.left = `${th.entry * 100}%`;
   $('#iTh').textContent = `Entry threshold ${th.entry}. A demo stand-in, not the trained model.`;
-  $('#phSensors').textContent = w ? (w.status === 'VALID' ? 'Valid' : 'Data missing') : '–';
 }
 
-/* ---------- Phone ---------- */
-const ARC = 326.73;
+/* ---------- Phone: the companion app's Home, alert and result screens (src/app in the Expo app) ---------- */
+const ARC = 2 * Math.PI * 98;
+const AIC = { check: (s, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`, bell: (s, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>`, x: (s, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`, alert: (s, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>`, chev: (s, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>` };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const appTime = ts => { const d = new Date(ts), h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+const appDate = (ts, long) => { const d = new Date(ts); return `${(long ? LONG_MONTHS : MONTHS)[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
+const evWall = new Map(); // sim event id -> wall-clock time it fired, for the app's date lines
+const appEvents = []; // the phone's saved records: a demo run resets the simulator, not the phone's history
+function saveAppEvent(e, cancelled) {
+  const at = evWall.get(e.id) ?? Date.now(), d = new Date(at);
+  const rec = { at, cancelled, code: `EVT-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(appEvents.length + 1).padStart(3, '0')}` };
+  appEvents.push(rec); return rec;
+}
 let phoneMode = 'monitoring', lastShownSecond = null;
 function phoneShowAlert(show) { const a = $('#phAlert'); a.classList.toggle('show', show); a.setAttribute('aria-hidden', String(!show)); }
 function phoneShowResult(kind, e) {
-  const r = $('#phResult');
-  const cancelled = kind === 'cancel';
-  $('#phResIcon').style.background = cancelled ? '#E5E5EA' : 'var(--warn-soft)';
-  $('#phResIcon').innerHTML = cancelled
-    ? '<svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1D1D1F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    : '<svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 7l8 6 8-6M4 6h16v12H4z" fill="none" stroke="#A86A12" stroke-width="2" stroke-linejoin="round"/></svg>';
-  $('#phResTitle').textContent = cancelled ? 'Alert cancelled' : 'Caregiver notification simulated';
-  $('#phResText').textContent = cancelled ? `Cancelled on the ${e.source === 'Pod switch' ? 'pod' : 'phone'} at ${fmtT(e.cancelledAt)}. Logged as event #${e.id}.` : `Countdown ended at ${fmtT(sim.t)}. Nothing was sent.`;
+  const r = $('#phResult'), cancelled = kind === 'cancel', ic = $('#phResIcon'), rec = saveAppEvent(e, cancelled);
+  ic.classList.toggle('tint', cancelled);
+  ic.innerHTML = cancelled ? AIC.check(30) : AIC.bell(26);
+  $('#phResTitle').textContent = cancelled ? (e.source === 'Pod switch' ? 'Cancelled on the pod' : 'Alert cancelled') : 'Caregiver notified (simulated)';
+  $('#phResText').textContent = cancelled ? 'No caregiver message was sent. Saved to History.' : 'Nothing was sent. This is a preview.';
+  $('#phSms').hidden = cancelled;
+  $('#phSmsTime').textContent = `${appDate(rec.at, true)} · ${appTime(rec.at)}`;
+  $('#phResId').textContent = cancelled ? rec.code : `${rec.code} · Needs review`;
   r.classList.add('show'); r.setAttribute('aria-hidden', 'false');
-  $('#phBanner').classList.remove('show'); // a stale "Possible Event" banner must not sit over the outcome
   phoneMode = kind;
 }
 function phoneHideResult() { const r = $('#phResult'); r.classList.remove('show'); r.setAttribute('aria-hidden', 'true'); phoneMode = 'monitoring'; renderPhoneStatus(); }
+/** Recent events, newest first, as the app's Home shows them (two cards). Only settled alerts are saved. */
 function renderPhoneStatus() {
-  const map = { monitoring: 'Monitoring', alert: 'Possible event, countdown running', cancel: 'Last alert cancelled', dispatch: 'Notification simulated' };
-  $('#phStatus').textContent = map[phoneMode]; $('#phStatus').dataset.m = phoneMode;
-  const ev = sim.log.events;
-  $('#phHist').innerHTML = ev.length ? `<ul>${ev.slice().reverse().slice(0, 8).map(e => `<li><span>#${e.id} Possible event · ${fmtT(e.detectedAt)}</span><span class="o">${esc(e.outcome === 'Cancelled by user' ? `Cancelled (${e.source})` : e.outcome === 'Countdown running' ? 'Countdown' : 'Notified (sim)')}</span></li>`).join('')}</ul>` : '<div class="none">No events yet.</div>';
+  const ev = appEvents.slice(-2).reverse();
+  $('#phHist').innerHTML = ev.length ? ev.map(({ at, cancelled }) => {
+    const status = cancelled ? `<span class="a-badge neutral">${AIC.x(13)}Cancelled</span>` : `<span class="a-badge warn">${AIC.alert(13)}Needs review</span>`;
+    return `<div class="a-card"><div class="a-ev"><span class="a-ev-ic">${AIC.alert(20)}</span><span class="a-ev-t"><b class="a-h3">Possible event</b><span class="a-cap a-muted">${appDate(at)} · ${appTime(at)}</span><span class="a-badges">${status}<span class="a-badge neutral">Simulated</span></span></span>${AIC.chev(18, 'var(--a-muted)')}</div></div>`;
+  }).join('') : '<div class="a-card a-empty">No events yet.</div>';
 }
 function renderCountdown() {
   const a = sim.cd.active;
   if (!a) { $('#tCd').textContent = '–'; return; }
-  const rem = sim.cd.remaining(sim.t);
-  $('#phArc').setAttribute('stroke-dashoffset', String(ARC * (1 - rem / a.duration)));
+  const rem = sim.cd.remaining(sim.t), left = rem / a.duration, arc = $('#phArc');
+  arc.setAttribute('stroke-dashoffset', String(ARC * (1 - left)));
+  arc.style.strokeOpacity = Math.min(1, left * 50); // a round cap would leave a dot at 12 o'clock at zero
   const sec = Math.ceil(rem - 1e-9);
-  if (sec !== lastShownSecond) { $('#phNum').textContent = sec; $('#tCd').textContent = `${sec} s left`; lastShownSecond = sec; }
+  if (sec !== lastShownSecond) { $('#phNum').textContent = sec; $('#phUnit').textContent = sec === 1 ? 'second' : 'seconds'; $('#tCd').textContent = `${sec} s left`; lastShownSecond = sec; }
 }
-function setPhoneClock() { const d = new Date(); $('#phClock').textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }
+/* Live preview: the app's two-track trace card, fed by the simulated pod (last 10 s, newest at the right) */
+const sigCtx = $('#aSig').getContext('2d');
+function smoothPath(ctx, pts) {
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+  ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+}
+function drawPhoneSig() {
+  const W = 319, H = 228, PL = 34, PR = 10, TR = 96, GAP = 14, N = 100, SPAN = 10, ctx = sigCtx;
+  ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.clearRect(0, 0, W, H);
+  const t0 = sim.t - SPAN, x = i => PL + (i / (N - 1)) * (W - PL - PR), y = (v, top) => top + TR - 6 - Math.min(1, Math.max(0, v)) * (TR - 12);
+  const env = new Array(N).fill(null), mot = new Array(N).fill(null), bin = t => Math.floor(((t - t0) / SPAN) * N);
+  for (const s of sim.sig.env) { const i = bin(s.t); if (i >= 0 && i < N) env[i] = Math.max(env[i] ?? 0, s.v / 2); }
+  for (const s of sim.sig.imu) { const i = bin(s.t); if (i >= 0 && i < N) mot[i] = Math.max(mot[i] ?? 0, Math.abs(Math.hypot(s.v[0], s.v[1], s.v[2]) - 1) / 1.2); }
+  ctx.font = '10px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'right'; ctx.lineWidth = 1;
+  for (const top of [0, TR + GAP]) for (const v of [1, 0.5, 0]) {
+    const yy = y(v, top); ctx.strokeStyle = '#E4E4E7'; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(PL, yy); ctx.lineTo(W - PR, yy); ctx.stroke();
+    ctx.fillStyle = '#63636D'; ctx.fillText(v.toFixed(1), PL - 6, yy + 3);
+  }
+  ctx.setLineDash([]);
+  for (const [vals, top, col, rgb, w, a] of [[env, 0, '#0B7C75', '11,124,117', 2.2, 0.22], [mot, TR + GAP, '#C2415C', '194,65,92', 2, 0.18]]) {
+    let run = []; const runs = [];
+    vals.forEach((v, i) => { if (v === null) { if (run.length > 1) runs.push(run); run = []; } else run.push([x(i), y(v, top)]); });
+    if (run.length > 1) runs.push(run);
+    const g = ctx.createLinearGradient(0, top, 0, top + TR); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    for (const pts of runs) {
+      ctx.beginPath(); smoothPath(ctx, pts); ctx.lineTo(pts[pts.length - 1][0], top + TR - 6); ctx.lineTo(pts[0][0], top + TR - 6); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+      ctx.beginPath(); smoothPath(ctx, pts); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+    }
+  }
+  ctx.fillStyle = '#6E56CF'; ctx.fillRect(W - PR - 1, 0, 1, TR * 2 + GAP);
+  ctx.fillStyle = '#E4E4E7'; ctx.fillRect(PL, TR * 2 + GAP + 2, W - PL - PR, 1);
+  ctx.fillStyle = '#63636D'; ctx.textAlign = 'center';
+  for (const s of [8, 6, 4, 2]) ctx.fillText(`−${s}s`, PL + ((SPAN - s) / SPAN) * (W - PL - PR), H - 6);
+  ctx.textAlign = 'left'; ctx.font = '700 11px ' + getComputedStyle(document.body).fontFamily; if ('letterSpacing' in ctx) ctx.letterSpacing = '0.4px';
+  ctx.fillStyle = '#0B7C75'; ctx.fillText('ENV · sEMG envelope', PL + 6, 13);
+  ctx.fillStyle = '#C2415C'; ctx.fillText('MOTION · accelerometer', PL + 6, TR + GAP + 13);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  const label = SCENARIOS[sim.sig.scenario].label, run = $('#aSigRun');
+  if ($('#aSigLabel').textContent !== label) $('#aSigLabel').textContent = label;
+  if (run.dataset.on !== String(playing)) { run.dataset.on = String(playing); run.textContent = playing ? 'Live' : 'Paused'; }
+}
+function setPhoneClock() {
+  const d = new Date(), h = d.getHours();
+  $('#phClock').textContent = `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
+  $('#aGreet').textContent = `${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}!`;
+}
 
 /* ---------- Sim wiring ---------- */
 sim.on((type, data) => {
   if (type === 'window') { renderTelemetry(); if (data.transitions.length) renderFsm(data.transitions[data.transitions.length - 1]); else renderFsm(); renderEventLog(); }
   if (type === 'event') {
+    evWall.set(data.id, Date.now());
     phoneHideResult(); phoneMode = 'alert'; lastShownSecond = null; phoneShowAlert(true); renderPhoneStatus(); renderCountdown();
-    const b = $('#phBanner'); b.classList.add('show'); setTimeout(() => b.classList.remove('show'), 2600);
   }
   if (type === 'cancel') { phoneShowAlert(false); phoneShowResult('cancel', data.event); renderPhoneStatus(); renderFsm(data.transitions[0]); renderTelemetry(); renderEventLog(); $('#tCd').textContent = 'cancelled'; }
   if (type === 'dispatch') { phoneShowAlert(false); phoneShowResult('dispatch', data); renderPhoneStatus(); renderEventLog(); $('#tCd').textContent = 'finished'; }
@@ -1841,11 +1952,13 @@ $('#simReset').addEventListener('click', () => {
 });
 $('#phCancel').addEventListener('click', () => sim.cancel('phone'));
 $('#phDone').addEventListener('click', phoneHideResult);
+$('#aSimAlert').addEventListener('click', () => $('#demoRun').click()); // the app's "Simulate alert" runs the live demo: signals rise, the detector fires
 $('#podBtn').addEventListener('click', () => { const p = $('#podBtn'); p.classList.add('pressed'); setTimeout(() => p.classList.remove('pressed'), 120); sim.cancel('pod'); });
 $$('[data-cd]').forEach(b => b.addEventListener('click', () => {
   $$('[data-cd]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   sim.cd.duration = Number(b.dataset.cd);
   $('#phNum').textContent = sim.cd.active ? $('#phNum').textContent : b.dataset.cd;
+  $('#aCdSec').textContent = b.dataset.cd;
 }));
 $$('[data-pair]').forEach(b => b.addEventListener('click', () => {
   $$('[data-pair]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -1860,7 +1973,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
   if (labOpen || dashOn) { // the clock runs only while the lab or the dashboard simulator is in view, so leaving keeps its state
     if (playing) sim.step(dt);
-    drawScope(); renderCountdown(); renderSteps();
+    drawScope(); drawPhoneSig(); renderCountdown(); renderSteps();
     if (now - lastTele > 100) { $('#tTime').textContent = fmtT(sim.t); lastTele = now; }
   }
   requestAnimationFrame(frame);
@@ -1914,17 +2027,19 @@ document.addEventListener('keydown', e => {
 /* One simulation, one set of IDs: its controls, scope and phone sit on the dashboard and move into the lab view while that is open. */
 const labBlock = $('.lab'), labSlot = $('#simulator .notice'), dashTest = $('#dashTest');
 dashTest.append(labBlock);
-/* The dashboard phone is laid out at its real 300 × 620 size and zoomed to fit, so it keeps true iPhone proportions on any screen. */
+/* The phone is laid out at its real 417 × 876 size (393 × 852 pt screen) and zoomed to fit, so the app keeps true iPhone proportions on any screen. */
 const phoneEl = $('.phone'), labSide = $('.lab-side'), podRow = $('.podbtn-wrap');
 function fitPhone() {
-  if (labBlock.parentElement !== dashTest) { phoneEl.style.zoom = ''; labBlock.style.removeProperty('--pw'); return; }
-  const z = matchMedia('(min-width: 1100px)').matches
-    ? Math.min(1.15, (labSide.clientHeight - podRow.offsetHeight - 16) / 620) // side by side: the row height decides
-    : Math.min(1, labSide.clientWidth / 300);
-  phoneEl.style.zoom = Math.max(0.5, z);
-  labBlock.style.setProperty('--pw', `${Math.max(240, Math.round(300 * Math.max(0.5, z)))}px`);
+  if (labBlock.parentElement !== dashTest) { phoneEl.style.zoom = Math.min(1, labSide.clientWidth / 417); labBlock.style.removeProperty('--pw'); return; }
+  const z = Math.max(0.4, matchMedia('(min-width: 1100px)').matches
+    ? Math.min(1, (labSide.clientHeight - podRow.offsetHeight - 16) / 876) // side by side: the row height decides
+    : Math.min(1, labSide.clientWidth / 417, (navBottomEdge() - 66 - podRow.offsetHeight - 32) / 876));
+  phoneEl.style.zoom = z;
+  labBlock.style.setProperty('--pw', `${Math.max(240, Math.round(417 * z))}px`);
 }
+const navBottomEdge = () => { const n = $('.navlinks'); return getComputedStyle(n).position === 'fixed' ? n.getBoundingClientRect().top : innerHeight; };
 new ResizeObserver(fitPhone).observe(labSide);
+addEventListener('resize', fitPhone);
 function simWake() { lastFrame = performance.now(); if (sim.t === 0) for (let i = 0; i < 160; i++) sim.step(0.05); renderTelemetry(); renderFsm(); renderEventLog(); renderPhoneStatus(); } // pre-roll 8 s so the scope is not empty
 document.addEventListener('lyra:view', e => {
   if (e.detail.name !== 'lab') return;
@@ -1947,7 +2062,7 @@ function runDemo() {
   if (!dashOn) dashTest.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
 }
 sim.on((type, data) => {
-  if (type === 'event' && demoOn) { const ph = $('.phone-col'), r = ph.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) ph.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); } // phones: the alert is the thing to act on within 8 s
+  if (type === 'event' && demoOn) { const ph = $('.phone-col'), r = ph.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) ph.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); } // phones: the alert is the thing to act on within 7 s
   if (type !== 'cancel' && type !== 'dispatch') return;
   demoDone = type === 'cancel' ? { by: data.event.source } : { by: null };
   if (demoOn) { demoOn = false; sim.setScenario('RESTING'); pressScenario('RESTING'); } // the demo ends cleanly instead of re-detecting the ongoing burst
