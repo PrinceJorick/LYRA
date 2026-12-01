@@ -195,18 +195,62 @@ th { font-weight: 600; color: var(--muted); }
 .topbar .btn.small { flex: none; }
 @media (max-width: 760px) { .navlinks { display: none; } .topbar .wrap { justify-content: space-between; } }
 @media (max-width: 1000px) { .simpill { display: none; } }
-.hero { padding: 56px 0 80px; border-bottom: 1px solid var(--hair); }
-.hero-grid { display: grid; gap: 36px; align-items: center; }
-@media (min-width: 980px) { .hero-grid { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 40px; } }
+/* Dashboard: the live 3D pod beside the event simulator, first thing on the page */
+.dash { padding: 16px 0 40px; border-bottom: 1px solid var(--hair); }
+.dash-head { max-width: 1480px; margin: 0 auto 14px; padding: 0 16px; display: grid; gap: 12px 40px; align-items: end; }
+@media (min-width: 900px) { .dash-head { grid-template-columns: minmax(0, 1fr) auto; } }
+.dash-head .hero-note { margin-top: 6px; }
+.dash h1 { font-size: clamp(1.45rem, 0.9rem + 1.3vw, 2.1rem); letter-spacing: -0.03em; line-height: 1.1; }
+.dash-head .hero-note { max-width: 70ch; }
+.dash-grid { max-width: 1480px; margin: 0 auto; padding: 0 16px; display: grid; gap: 16px; }
+.dash-3d { height: 380px; min-width: 0; }
+.dash-test { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.dash-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.dash-actions .btn { min-height: 48px; padding: 0 22px; font-weight: 600; }
+.dash-test-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; }
+.demo-steps { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.demo-steps li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--hair); background: var(--surface); font: 600 0.8rem var(--font); color: var(--muted); transition: background .3s, border-color .3s, color .3s; }
+.demo-steps b { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--hair); color: var(--ink-2); font-size: 0.72rem; }
+.demo-steps li[data-s="done"] { color: var(--ink); }
+.demo-steps li[data-s="done"] b { background: var(--ink); color: #fff; }
+.demo-steps li[data-s="now"] { color: var(--violet-ink); border-color: var(--violet); background: var(--violet-soft); }
+.demo-steps li[data-s="now"] b { background: var(--violet); color: #fff; }
+.demo-steps li[data-s="now"][data-n="3"] { color: var(--alert); border-color: var(--alert); background: #FBECE9; }
+.demo-steps li[data-s="now"][data-n="3"] b { background: var(--alert); }
+.demo-say { margin: 0; font-size: var(--step--1); font-weight: 500; color: var(--ink-2); }
+@media (max-width: 640px) { .demo-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dash .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dash .telemetry > div:not(:nth-child(4)):not(:nth-child(8)):not(:nth-child(10)):not(:nth-child(12)), .dash .coh, .dash .coh + p { display: none; } /* state, score, run, countdown; the full lab shows the rest */
+.dash .scope-foot { gap: 10px; padding: 8px 12px 10px; font-size: 0.72rem; }
+.dash .scenario-bar { padding: 10px 12px; gap: 6px; }
+.dash .scenario-bar .sbtn, .dash .scenario-bar .act { min-height: 34px; padding: 0 10px; font-size: 0.75rem; }
+.dash .scenario-bar .sep { display: none; }
+.dash .statusbar span + span { visibility: hidden; }
+.dash .alert-sheet { gap: 8px; padding: 52px 16px 16px; justify-content: center; } /* the narrower phone keeps the simulated tag clear of the notch */
+.dash .ring { width: 116px; height: 116px; }
+.dash .ring .num { font-size: 36px; }
+.dash .alert-sheet h4 { font-size: 16px; }
+.dash .alert-sheet p { font-size: 11.5px; }
+.dash .ios-btn { min-height: 44px; font-size: 15px; } /* the narrower phone puts it under the camera notch */
+@media (min-width: 1100px) {
+  .dash-grid { grid-template-columns: minmax(0, 1fr) 300px; height: clamp(480px, calc(100svh - 186px), 880px); }
+  .dash-3d { height: auto; min-height: 0; }
+  .dash-test { grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+  .dash .lab { grid-template-columns: minmax(0, 1fr) 250px; align-items: stretch; gap: 14px; min-height: 0; }
+  .dash .lab-main { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+  .dash .scope-wrap { flex: 1 1 auto; min-height: 200px; }
+  .dash #scope { position: absolute; inset: 8px 8px 4px; width: calc(100% - 16px); height: calc(100% - 12px); }
+  .dash .lab-side { position: static; overflow: auto; }
+  .dash .phone { width: 100%; }
+  .dash .lab { grid-template-columns: minmax(0, 1fr) 236px; }
+  .dash .podbtn-wrap .seg { display: none; } /* countdown length stays in the full simulation */
+}
 .status-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; color: var(--violet-ink); background: var(--violet-soft); padding: 6px 11px; border-radius: 999px; margin-bottom: 22px; }
 .status-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
-.hero h1 { font-size: clamp(2.4rem, 1.5rem + 3.4vw, 4.3rem); letter-spacing: -0.04em; line-height: 1.03; max-width: 13ch; }
-.hero .lede { margin-top: 22px; font-size: var(--step-1); line-height: 1.5; color: var(--ink-2); max-width: 44ch; }
 .ctas { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; }
 .hero-note { margin-top: 18px; font-size: var(--step--1); color: var(--muted); max-width: 46ch; }
-.hero-visual { margin: 0; min-width: 0; }
-.hero-visual img, .arch-visual img { width: 100%; height: auto; display: block; }
-.hero-visual figcaption, .arch-visual figcaption { font-size: 0.75rem; color: var(--muted); margin-top: 6px; text-align: right; }
+.arch-visual img { width: 100%; height: auto; display: block; }
+.arch-visual figcaption { font-size: 0.75rem; color: var(--muted); margin-top: 6px; text-align: right; }
 .story { padding: 88px 0; }
 .story .sec-head h2 { font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem); letter-spacing: -0.03em; }
 .story .sec-head p { font-size: var(--step-0); color: var(--ink-2); line-height: 1.6; }
@@ -281,6 +325,32 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .hw-view.touring .hw-stage::before, .hw-view.touring .hw-stage::after { opacity: 0; }
 .hw-view.touring .hw-stage { grid-column: 1 / -1; }
 .hw-view.touring .hw-panel, .hw-view.touring .hw-bottom, .hw-view.touring .hw-tools, .hw-view.touring #v3dCustomBtn { display: none; }
+/* Explorer inline on the dashboard; "Full screen" turns it back into the fixed view */
+.hw-view.inline { position: relative; inset: auto; z-index: auto; height: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); border: 1px solid var(--hair); border-radius: var(--radius-m); overflow: hidden; }
+.hw-view.inline .hw-top, .hw-view.inline .hw-panel, .hw-view.inline .hw-bottom, .hw-view.inline .v3d-labels, .hw-view.inline .v3d-leaders { display: none; } /* a small live preview; every tool is in full screen */
+.hw-view.inline .hw-stage { grid-row: 1 / -1; cursor: pointer; touch-action: auto; } /* never traps page scrolling */
+.hw-view.inline .hw-stage canvas { pointer-events: none; }
+.hw-top .tog { white-space: nowrap; }
+.v3d-try { position: absolute; z-index: 4; top: 12px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.hw-view:not(.inline) .v3d-try { display: none; }
+.hw-view.inline .v3d-sim { display: block; width: calc(100% - 24px); white-space: normal; text-align: center; border-radius: 18px; padding: 8px 10px; }
+.hw-view.inline .v3d-sim i { display: inline-block; vertical-align: middle; margin-right: 6px; }
+.hw-view.inline .v3d-sim span { padding: 0; vertical-align: middle; }
+.hw-view.inline .v3d-sim button { display: block; margin: 6px auto 0; }
+.v3d-sim button[hidden] { display: none !important; }
+.v3d-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+/* Live simulator status on the 3D pod */
+.v3d-sim { position: absolute; z-index: 4; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); min-height: 44px; padding: 6px 6px 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.95); border: 1px solid var(--hair-2); box-shadow: 0 8px 24px rgba(40,28,80,0.14); font: 600 0.8rem var(--font); color: var(--ink); white-space: nowrap; }
+.v3d-sim[hidden] { display: none; }
+.v3d-sim i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.v3d-sim[data-state="ACCUMULATING"] i { background: var(--warn); }
+.v3d-sim[data-state="COOLDOWN"] i { background: var(--info); }
+.v3d-sim[data-state="alert"] { border-color: var(--alert); }
+.v3d-sim[data-state="alert"] i { background: var(--alert); animation: simPulse 1s ease-in-out infinite; }
+.v3d-sim span { overflow: hidden; text-overflow: ellipsis; padding-right: 8px; }
+.v3d-sim button { flex: none; border: 0; border-radius: 999px; min-height: 32px; padding: 0 14px; background: var(--alert); color: #fff; font: 600 0.78rem var(--font); cursor: pointer; }
+@keyframes simPulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .v3d-sim i { animation: none !important; } }
 /* Customiser */
 .v3d-custom { position: absolute; z-index: 5; top: 14px; left: 14px; width: 280px; max-height: calc(100% - 28px); overflow: auto; background: rgba(255,255,255,0.97); border: 1px solid var(--hair); border-radius: 14px; box-shadow: 0 12px 32px rgba(40,28,80,0.16); padding: 14px; display: grid; gap: 14px; }
 .v3d-custom[hidden] { display: none; }
@@ -537,28 +607,85 @@ footer .wrap { display: grid; gap: 14px; }
       <a href="#research">Research</a>
     </nav>
     <span class="simpill">RESEARCH PROTOTYPE · SIMULATION MODE</span>
-    <button type="button" class="btn small" data-open="hardware">View hardware</button>
+    <button type="button" class="btn small" data-open="hardware">Try the 3D model</button>
   </div>
 </header>
 
 <main id="top">
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <span class="status-tag">RESEARCH PROTOTYPE · SIMULATION MODE</span>
+<section class="dash" id="dash" aria-labelledby="hero-title">
+  <div class="dash-head">
+    <div>
       <h1 id="hero-title">Understanding the signals. Recognizing the event.</h1>
-      <p class="lede">An experimental upper-arm wearable research prototype exploring multimodal sensing for possible convulsive seizure event detection.</p>
-      <div class="ctas">
-        <a class="btn primary" href="#about">Explore LYRA</a>
-        <button type="button" class="btn" data-open="hardware">View hardware</button>
-      </div>
-      <p class="hero-note">No physical pod has been built. Every signal, alert and render on this site is simulated.</p>
+      <p class="hero-note">Upper-arm research prototype for possible convulsive seizure event detection. No pod has been built; every signal, alert and render here is simulated.</p>
     </div>
-    <figure class="hero-visual">
-      <img src="assets/render-exploded.webp" width="1400" height="1425" alt="Render of the proposed LYRA pod taken apart beside the shoulder of a simulated body: shell, ESP32-S3 board, charger, battery, fuel gauge, chassis, MyoWare sensor and IMU, with wiring.">
-      <figcaption>Render of the proposed hardware from the 3D model. Not a photograph.</figcaption>
-    </figure>
+    <div class="dash-actions">
+      <button type="button" class="btn primary" id="demoRun">Run the live demo</button>
+      <button type="button" class="btn" data-open="hardware">Try the 3D model</button>
+    </div>
+  </div>
+  <div class="dash-grid">
+    <div class="dash-test" id="dashTest" role="region" aria-labelledby="dashTestTitle">
+      <div class="dash-test-head">
+        <h2 id="dashTestTitle" class="sr">Live demo</h2>
+        <ol class="demo-steps" id="demoSteps">
+          <li data-n="1"><b>1</b>Signals rise</li>
+          <li data-n="2"><b>2</b>3 windows in a row</li>
+          <li data-n="3"><b>3</b>Possible Event</li>
+          <li data-n="4"><b>4</b>Cancel or notify</li>
+        </ol>
+        <p class="demo-say" id="demoSay" aria-live="polite">Run the live demo, or pick a scenario below.</p>
+        <button type="button" class="btn small" data-open="lab">Full simulation</button>
+      </div>
+    </div>
+    <div class="dash-3d">
+      <div class="hw-view inline" id="hwView" role="region" aria-labelledby="hwTitle">
+        <div class="hw-top">
+          <div class="hw-id"><span class="eyebrow" id="hwTitle">LYRA HARDWARE EXPLORER</span><span class="hw-mode" id="v3dModeName">On body</span><span class="chip warn">SIMULATED MODEL</span></div>
+          <div class="hw-tools" role="toolbar" aria-label="View">
+            <div class="seg" role="group" aria-label="Mode"><button type="button" id="v3dModeOnbody" aria-pressed="true">On body</button><button type="button" id="v3dModeExploded" aria-pressed="false">Exploded</button></div>
+            <button type="button" class="tog" id="v3dXray" aria-pressed="false">X-ray</button>
+            <button type="button" class="tog" id="v3dLabelsBtn" aria-pressed="true">Labels</button>
+            <button type="button" class="tog" id="v3dWires" aria-pressed="true"><span class="lg">Connections</span><span class="sm">Wires</span></button>
+          </div>
+          <button type="button" class="tog" id="v3dCustomBtn" aria-pressed="false" aria-controls="v3dCustom">Customise</button>
+          <button type="button" class="tog primary" id="v3dTour" aria-pressed="false">Play tour</button>
+                <button type="button" class="btn close-btn" data-close aria-label="Close hardware explorer">Close</button>
+        </div>
+        <div class="hw-stage" id="v3d">
+          <div class="v3d-backdrop" id="v3dBackdrop" aria-hidden="true"></div>
+          <img class="v3d-poster" id="v3dPoster" src="assets/render-onbody.webp" width="862" height="2184" alt="">
+          <div class="v3d-status" id="v3dStatus">Loading the 3D viewer…</div>
+          <button type="button" class="btn v3d-try" data-open="hardware">Explore in 3D</button>
+          <div class="v3d-sim" id="v3dSim" hidden><i aria-hidden="true"></i><span id="v3dSimText" aria-live="polite"></span><button type="button" id="v3dSimCancel" hidden>Press the pod button</button></div>
+          <div class="v3d-custom" id="v3dCustom" role="group" aria-label="Customise the pod" hidden></div>
+          <div class="v3d-tour" id="v3dTourUi" tabindex="-1" hidden>
+            <div class="lb lb-top"><span class="lb-brand">LYRA pod</span><span class="lb-note">Simulated model. Proposed design, not assembled.</span></div>
+            <div class="lb lb-bot">
+              <div class="tour-prog" aria-hidden="true"><i id="tourProg"></i></div>
+              <div class="tour-cap" aria-live="polite"><span class="tour-n" id="tourN"></span><h3 id="tourTitle"></h3><p id="tourText"></p></div>
+              <div class="tour-side">
+                <div class="tour-ctl"><button type="button" id="tourPrev">Previous</button><button type="button" id="tourPause">Pause</button><button type="button" id="tourNext">Next</button><button type="button" id="tourEnd">End tour</button></div>
+                <p class="tour-keys">Space pauses. Arrow keys step. Esc ends the tour.</p>
+              </div>
+            </div>
+          </div>
+          <svg class="v3d-leaders" id="v3dLeaders" aria-hidden="true"></svg>
+          <div class="v3d-labels" id="v3dLabels"></div>
+          <div class="v3d-tip" id="v3dTip" hidden></div>
+        </div>
+        <aside class="hw-panel" id="v3dPanel" aria-label="Component details">
+          <button type="button" class="sheet-handle" id="v3dSheet" aria-expanded="false" aria-controls="v3dInfo"><span class="grip" aria-hidden="true"></span><span class="t">Components</span></button>
+          <div class="hw-panel-body" id="v3dInfo"></div>
+        </aside>
+        <div class="hw-bottom">
+          <label class="sep-slider"><span>Separation</span><input type="range" id="v3dExplodeVal" min="0" max="1" step="0.001" value="0"></label>
+          <div class="v3d-filters" id="v3dFilters" role="group" aria-label="Highlight a group"></div>
+          <button type="button" class="btn" id="v3dReset">Reset view</button>
+          <p class="v3d-hint"><span class="lg">Drag to orbit, scroll to zoom. Click a part to inspect, double-click to focus. Click the round button on the pod to press it; during a simulated alert that cancels it. When exploded, drag a part to pull it out.</span><span class="sm">Drag to orbit, pinch to zoom, tap a part.</span></p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -905,15 +1032,15 @@ footer .wrap { display: grid; gap: 14px; }
           <div><dt>Scenario</dt><dd id="tScn">Resting</dd></div>
           <div><dt>Sim time</dt><dd id="tTime">0.0 s</dd></div>
           <div><dt>Window index</dt><dd id="tWin">–</dd></div>
-          <div><dt>FSM state</dt><dd id="tState" class="state-IDLE">IDLE</dd></div>
+          <div><dt>Detector state</dt><dd id="tState" class="state-IDLE">IDLE</dd></div>
           <div><dt>ENV samples / window</dt><dd id="tEnvN">– / 200</dd></div>
           <div><dt>IMU samples / window</dt><dd id="tImuN">– / 100</dd></div>
           <div><dt>Window / step</dt><dd>4 s / 2 s</dd></div>
           <div><dt>Window score (demo)</dt><dd id="tScore">–</dd></div>
           <div><dt>Threshold pair</dt><dd id="tPair">0.97 / 0.45</dd></div>
-          <div><dt>Positive run</dt><dd id="tRun">0 / 3</dd></div>
+          <div><dt>Windows in a row</dt><dd id="tRun">0 / 3</dd></div>
           <div><dt>Window quality</dt><dd id="tQual">–</dd></div>
-          <div><dt>Countdown</dt><dd id="tCd">–</dd></div>
+          <div><dt>Cancel countdown</dt><dd id="tCd">–</dd></div>
         </dl>
         <div class="coh">
           <span>Cross-modal agreement, 1.5–5.0 Hz</span>
@@ -1006,49 +1133,7 @@ footer .wrap { display: grid; gap: 14px; }
   </div>
 </div>
 
-<div class="hw-view" id="hwView" role="dialog" aria-modal="true" aria-labelledby="hwTitle" hidden>
-  <div class="hw-top">
-    <div class="hw-id"><span class="eyebrow" id="hwTitle">LYRA HARDWARE EXPLORER</span><span class="hw-mode" id="v3dModeName">On body</span><span class="chip warn">SIMULATED MODEL</span></div>
-    <div class="hw-tools" role="toolbar" aria-label="View">
-      <div class="seg" role="group" aria-label="Mode"><button type="button" id="v3dModeOnbody" aria-pressed="true">On body</button><button type="button" id="v3dModeExploded" aria-pressed="false">Exploded</button></div>
-      <button type="button" class="tog" id="v3dXray" aria-pressed="false">X-ray</button>
-      <button type="button" class="tog" id="v3dLabelsBtn" aria-pressed="true">Labels</button>
-      <button type="button" class="tog" id="v3dWires" aria-pressed="true"><span class="lg">Connections</span><span class="sm">Wires</span></button>
-    </div>
-    <button type="button" class="tog" id="v3dCustomBtn" aria-pressed="false" aria-controls="v3dCustom">Customise</button>
-    <button type="button" class="tog primary" id="v3dTour" aria-pressed="false">Play tour</button>
-    <button type="button" class="btn close-btn" data-close aria-label="Close hardware explorer">Close</button>
-  </div>
-  <div class="hw-stage" id="v3d">
-    <div class="v3d-backdrop" id="v3dBackdrop" aria-hidden="true"></div>
-    <div class="v3d-status" id="v3dStatus">Loading the 3D viewer…</div>
-    <div class="v3d-custom" id="v3dCustom" role="group" aria-label="Customise the pod" hidden></div>
-    <div class="v3d-tour" id="v3dTourUi" tabindex="-1" hidden>
-      <div class="lb lb-top"><span class="lb-brand">LYRA pod</span><span class="lb-note">Simulated model. Proposed design, not assembled.</span></div>
-      <div class="lb lb-bot">
-        <div class="tour-prog" aria-hidden="true"><i id="tourProg"></i></div>
-        <div class="tour-cap" aria-live="polite"><span class="tour-n" id="tourN"></span><h3 id="tourTitle"></h3><p id="tourText"></p></div>
-        <div class="tour-side">
-          <div class="tour-ctl"><button type="button" id="tourPrev">Previous</button><button type="button" id="tourPause">Pause</button><button type="button" id="tourNext">Next</button><button type="button" id="tourEnd">End tour</button></div>
-          <p class="tour-keys">Space pauses. Arrow keys step. Esc ends the tour.</p>
-        </div>
-      </div>
-    </div>
-    <svg class="v3d-leaders" id="v3dLeaders" aria-hidden="true"></svg>
-    <div class="v3d-labels" id="v3dLabels"></div>
-    <div class="v3d-tip" id="v3dTip" hidden></div>
-  </div>
-  <aside class="hw-panel" id="v3dPanel" aria-label="Component details">
-    <button type="button" class="sheet-handle" id="v3dSheet" aria-expanded="false" aria-controls="v3dInfo"><span class="grip" aria-hidden="true"></span><span class="t">Components</span></button>
-    <div class="hw-panel-body" id="v3dInfo"></div>
-  </aside>
-  <div class="hw-bottom">
-    <label class="sep-slider"><span>Separation</span><input type="range" id="v3dExplodeVal" min="0" max="1" step="0.001" value="0"></label>
-    <div class="v3d-filters" id="v3dFilters" role="group" aria-label="Highlight a group"></div>
-    <button type="button" class="btn" id="v3dReset">Reset view</button>
-    <p class="v3d-hint"><span class="lg">Drag to orbit, scroll to zoom. Click a part to inspect, double-click to focus. Click the round button on the pod to press it. When exploded, drag a part to pull it out.</span><span class="sm">Drag to orbit, pinch to zoom, tap a part.</span></p>
-  </div>
-</div>
+
 
 <script>
 'use strict';
@@ -1616,12 +1701,12 @@ $$('[data-pair]').forEach(b => b.addEventListener('click', () => {
 }));
 
 /* ---------- Main loop: one clock for signals, windows, FSM and countdown ---------- */
-let lastFrame = performance.now(), lastTele = 0, labOpen = false;
+let lastFrame = performance.now(), lastTele = 0, labOpen = false, dashOn = false;
 function frame(now) {
   const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
-  if (labOpen) { // the simulation clock only runs while the lab is open, so closing it keeps its state
+  if (labOpen || dashOn) { // the clock runs only while the lab or the dashboard simulator is in view, so leaving keeps its state
     if (playing) sim.step(dt);
-    drawScope(); renderCountdown();
+    drawScope(); renderCountdown(); renderSteps();
     if (now - lastTele > 100) { $('#tTime').textContent = fmtT(sim.t); lastTele = now; }
   }
   requestAnimationFrame(frame);
@@ -1632,13 +1717,18 @@ function frame(now) {
    Open from any [data-open] control; Close, Escape or the browser's Back
    returns to the same scroll position and focus.
    ==================================================================== */
-const VIEWS = { lab: { el: $('#labView'), hash: '#simulation' }, hardware: { el: $('#hwView'), hash: '#hardware-3d' } };
+const VIEWS = { lab: { el: $('#labView'), hash: '#simulation' }, hardware: { el: $('#hwView'), hash: '#hardware-3d', inline: true } };
+function showView(v, on) { // an inline view (the 3D explorer on the dashboard) goes full screen instead of appearing
+  if (!v.inline) { v.el.hidden = !on; return; }
+  v.el.classList.toggle('inline', !on); v.el.setAttribute('role', on ? 'dialog' : 'region');
+  if (on) v.el.setAttribute('aria-modal', 'true'); else v.el.removeAttribute('aria-modal');
+}
 let openName = null, returnFocus = null, pushed = false, scrollY0 = 0;
 function openView(name, push = true) {
   if (openName === name || !VIEWS[name]) return;
   if (openName) closeView({ silent: true });
   returnFocus = document.activeElement; scrollY0 = window.scrollY;
-  const v = VIEWS[name]; v.el.hidden = false; document.documentElement.classList.add('modal-open'); openName = name;
+  const v = VIEWS[name]; showView(v, true); document.documentElement.classList.add('modal-open'); openName = name;
   if (push) { history.pushState({ view: name }, '', v.hash); pushed = true; } else pushed = false;
   const closeBtn = v.el.querySelector('[data-close]'); if (closeBtn) closeBtn.focus({ preventScroll: true });
   document.dispatchEvent(new CustomEvent('lyra:view', { detail: { name, open: true } }));
@@ -1646,7 +1736,7 @@ function openView(name, push = true) {
 function closeView({ silent = false, fromPop = false } = {}) {
   if (!openName) return;
   const name = openName, v = VIEWS[name];
-  v.el.hidden = true; openName = null; document.documentElement.classList.remove('modal-open');
+  showView(v, false); openName = null; document.documentElement.classList.remove('modal-open');
   if (!fromPop) { if (pushed) { pushed = false; history.back(); } else if (location.hash === v.hash) history.replaceState(null, '', location.pathname + location.search); }
   window.scrollTo(0, scrollY0);
   if (!silent && returnFocus && returnFocus.focus) returnFocus.focus({ preventScroll: true });
@@ -1671,11 +1761,51 @@ document.addEventListener('keydown', e => {
   if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 });
+/* One simulation, one set of IDs: its controls, scope and phone sit on the dashboard and move into the lab view while that is open. */
+const labBlock = $('.lab'), labSlot = $('#simulator .notice'), dashTest = $('#dashTest');
+dashTest.append(labBlock);
+function simWake() { lastFrame = performance.now(); if (sim.t === 0) for (let i = 0; i < 160; i++) sim.step(0.05); renderTelemetry(); renderFsm(); renderEventLog(); renderPhoneStatus(); } // pre-roll 8 s so the scope is not empty
 document.addEventListener('lyra:view', e => {
   if (e.detail.name !== 'lab') return;
-  labOpen = e.detail.open; lastFrame = performance.now();
-  if (labOpen) { if (sim.t === 0) for (let i = 0; i < 160; i++) sim.step(0.05); renderTelemetry(); renderFsm(); renderEventLog(); renderPhoneStatus(); } // pre-roll 8 s so the scope is not empty
+  labOpen = e.detail.open; if (labOpen) labSlot.after(labBlock); else dashTest.append(labBlock);
+  simWake();
 });
+new IntersectionObserver(([en]) => { dashOn = en.isIntersecting; if (dashOn) simWake(); }).observe(dashTest);
+
+/* Live demo: one button runs a burst; the four steps follow the live simulation state, not timers. */
+let demoOn = false, demoDone = null, stepKey = '';
+const pressScenario = id => $$('.scenario-bar .sbtn').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.scn === id)));
+function runDemo() {
+  demoOn = true; demoDone = null;
+  sim.reset(); for (let i = 0; i < 80; i++) sim.step(0.05); // 4 s of resting signal first, so the rise shows on the scope
+  sim.setScenario('FBTCS'); pressScenario('FBTCS');
+  if (!playing) $('#simPlay').click();
+  renderTelemetry(); renderFsm(); renderEventLog(); renderPhoneStatus(); renderSteps();
+  if (!dashOn) dashTest.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+}
+sim.on((type, data) => {
+  if (type === 'event' && demoOn) { const ph = $('.phone'), r = ph.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) ph.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); } // phones: the alert is the thing to act on within 8 s
+  if (type !== 'cancel' && type !== 'dispatch') return;
+  demoDone = type === 'cancel' ? { by: data.event.source } : { by: null };
+  if (demoOn) { demoOn = false; sim.setScenario('RESTING'); pressScenario('RESTING'); } // the demo ends cleanly instead of re-detecting the ongoing burst
+});
+$('#demoRun').addEventListener('click', runDemo);
+$$('.scenario-bar .sbtn, #simReset').forEach(b => b.addEventListener('click', () => { demoOn = false; demoDone = null; })); // a manual choice takes over from the demo
+function renderSteps() {
+  const left = sim.cd.active ? Math.ceil(sim.cd.remaining(sim.t)) : 0;
+  const n = left ? 3 : sim.fsm.state === S.ACC ? 2 : demoDone ? 4 : sim.sig.scenario === 'FBTCS' ? 1 : 0;
+  const key = `${n}|${left}|${sim.fsm.count}|${demoDone && demoDone.by}`;
+  if (key === stepKey) return; stepKey = key;
+  $$('#demoSteps li').forEach(li => { const k = Number(li.dataset.n); li.dataset.s = k < n || (n === 4 && k === 4) ? 'done' : k === n ? 'now' : ''; });
+  $('#demoSay').textContent = [
+    'Run the live demo, or pick a scenario below.',
+    'Simulated FBTCS burst: muscle and motion signals rise together.',
+    `Evidence building: ${sim.fsm.count} of ${CFG.CONSEC} windows in a row above the threshold.`,
+    `Possible Event. Cancel within ${left} s on the phone or the pod, or let the countdown run out.`,
+    demoDone && demoDone.by ? `Cancelled on the ${demoDone.by === 'Pod switch' ? 'pod' : 'phone'}. The detector resets; no notification.` : 'Countdown ended: a caregiver notification is simulated. Nothing was sent.',
+  ][n];
+  $('#demoRun').textContent = n === 4 ? 'Run it again' : 'Run the live demo';
+}
 
 /* ---------- Homepage preview: its own synthetic run through the same engine ---------- */
 function initDemoPreview() {
@@ -1998,7 +2128,8 @@ function onView(open) {
   if (viewer) viewer.refreshRunning();
 }
 document.addEventListener('lyra:view', e => { if (e.detail.name === 'hardware') onView(e.detail.open); });
-if (!view.hidden) onView(true); // deep link opened before this module ran
+if (!view.classList.contains('inline')) onView(true); // deep link opened full screen before this module ran
+else new IntersectionObserver((en, io) => { if (en[0].isIntersecting) { io.disconnect(); onView(true); } }, { rootMargin: '300px' }).observe(view); // dashboard preview: load the 3D only when it is near the screen
 
 async function start() {
   const THREE = await import('three');
@@ -2844,7 +2975,7 @@ async function start() {
     if (drag) { controls.enabled = true; const moved = drag.moved; drag = null; if (moved) { down = null; return; } }
     if (click) {
       const h = hit(ev), pl = byId.plunger.group.position;
-      if (h && (h.id === 'plunger' || h.id === 'shell') && state.e < 0.2 && Math.hypot(h.point.x - pl.x, h.point.z - pl.z) < SPEC.plunger / 2 + 1.5) { select('plunger'); pressCancel(); } // the button on the shell top
+      if (h && (h.id === 'plunger' || h.id === 'shell') && state.e < 0.2 && Math.hypot(h.point.x - pl.x, h.point.z - pl.z) < SPEC.plunger / 2 + 1.5) pressPod(); // the button on the shell top
       else select(h ? h.id : null);
     }
     down = null;
@@ -2932,6 +3063,21 @@ async function start() {
     gsap.timeline().to(d, { y: -0.9, duration: 0.12, ease: 'power2.in', onUpdate: apply }).to(d, { y: 0, duration: 0.4, ease: 'back.out(3)', onUpdate: apply });
   }
 
+  /* ---------- Link to the dashboard simulator: live status on the pod; its cancel button is the pod's cancel switch ---------- */
+  const simPill = $('v3dSim'), simText = $('v3dSimText'), simBtn = $('v3dSimCancel'), hasSim = () => typeof sim !== 'undefined';
+  let simSeen = '';
+  function syncSim() {
+    if (!hasSim()) return;
+    const st = sim.fsm.state, left = sim.cd.active ? Math.ceil(sim.cd.remaining(sim.t)) : 0, key = `${st}|${left}|${sim.fsm.count}`;
+    if (key === simSeen) return; simSeen = key;
+    simPill.hidden = false; simPill.dataset.state = left ? 'alert' : st; simBtn.hidden = !left;
+    simText.textContent = left ? `Possible Event (simulated). Cancel within ${left} s` : st === 'ACCUMULATING' ? `Evidence building: ${sim.fsm.count} of ${CFG.CONSEC} windows` : st === 'COOLDOWN' ? 'Cooldown after an event' : st === 'POSSIBLE_EVENT' ? 'Possible Event (simulated)' : 'Simulated pod: monitoring';
+  }
+  function pressPod() { pressCancel(); if (hasSim()) sim.cancel('pod'); } // same path as the simulator's pod switch
+  simBtn.addEventListener('click', pressPod);
+  if (hasSim()) sim.on(() => syncSim()); // alert, cancel and outcome show at once, not on the next poll
+  document.getElementById('podBtn').addEventListener('click', pressCancel); // the 2D pod switch moves the 3D plunger too
+
   /* ---------- Guided tour for live presenting: scripted shots, letterbox, captions ---------- */
   const SHOTS = [
     { t: 'Worn on the upper arm', x: 'The proposed LYRA pod sits on the left deltoid. The body is simulated, not a scan of a real person.', frame: 'full', e: 0 },
@@ -2978,8 +3124,9 @@ async function start() {
   function setPlaying(on) { if (!tour) return; tour.playing = on; pauseBtn.textContent = on ? 'Pause' : 'Play'; if (on) goShot(tour.i); else if (tour.tl) tour.tl.pause(); }
   function startTour() {
     if (tour) return;
+    if (view.classList.contains('inline')) openView('hardware'); // the tour plays full screen
     tour = { i: 0, tl: null, playing: true, labels: state.labels };
-    gsap.killTweensOf(camera.position); intro = false;
+    gsap.killTweensOf(camera.position); intro = false; if (swayT0 === null && !reduce) swayT0 = performance.now(); // a tour can cut the opening glide short
     setCustom(false); select(null); setToggle('xray', false); setToggle('fit', false); setFilter('all'); setToggle('labels', false); resetDrags();
     userMoved = true; // the tour owns the camera; resizes must not refit it
     view.classList.add('touring'); tourUi.hidden = false; resize(); requestAnimationFrame(() => tourUi.classList.add('on'));
@@ -3028,18 +3175,30 @@ async function start() {
     if (dirtyWires) { rebuildWires(); dirtyWires = false; }
     clock = t / 1000;
     for (const w of WIRES) if (w.hot) w.mat.emissiveIntensity = reduce ? 0.35 : 0.25 + 0.15 * Math.sin(clock * 3);
+    if (swayT0 !== null && view.classList.contains('inline')) { // the dashboard preview turns slowly to and fro
+      const p = pose('onbody'); controls.target.copy(p.target);
+      camera.position.copy(p.pos).sub(p.target).applyAxisAngle(camera.up, 0.18 * Math.sin((t - swayT0) / 1000 * 2 * Math.PI / 14)).add(p.target);
+    }
     renderer.render(scene, camera);
     if (dirtyLabels) { layoutLabels(); dirtyLabels = false; }
+    if (t - simSync > 150) { syncSim(); simSync = t; }
   }
-  function refreshRunning() { const on = !view.hidden && document.visibilityState === 'visible'; renderer.setAnimationLoop(on ? render : null); if (on) resize(); }
+  let onScreen = true, simSync = 0, swayT0 = null;
+  function refreshRunning() {
+    const inline = view.classList.contains('inline'), on = !view.hidden && document.visibilityState === 'visible' && (onScreen || !inline);
+    controls.enabled = !inline; // the preview is look-only; full screen is for handling
+    renderer.setAnimationLoop(on ? render : null); if (on) resize();
+  }
+  host.addEventListener('click', e => { if (view.classList.contains('inline') && !e.target.closest('button')) openView('hardware'); });
   document.addEventListener('visibilitychange', refreshRunning);
+  new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; refreshRunning(); }).observe(view); // inline on the dashboard: stop drawing once scrolled away
 
   computeBoxes(); intro = !reduce; resize();
   { const p = intro ? fitPose(BOXES.full, DIRS.onbody, CENTRES.full) : pose('onbody'); camera.position.copy(p.pos); controls.target.copy(p.target); }
-  statusEl.hidden = true;
+  statusEl.hidden = true; $('v3dPoster').remove();
   setLook(); apply(); paint(); renderPanel(); syncModeUi(); setToggle('labels', true); setSheet(false);
   refreshRunning();
-  if (intro) { const p = pose('onbody'); gsap.to(camera.position, { x: p.pos.x, y: p.pos.y, z: p.pos.z, duration: 2.8, delay: 0.3, ease: 'power3.inOut', onUpdate: () => { dirtyLabels = true; }, onComplete: () => { intro = false; } }); } // opening shot: from the whole body down to the patch
+  if (intro) { const p = pose('onbody'); gsap.to(camera.position, { x: p.pos.x, y: p.pos.y, z: p.pos.z, duration: 2.8, delay: 0.3, ease: 'power3.inOut', onUpdate: () => { dirtyLabels = true; }, onComplete: () => { intro = false; swayT0 = reduce ? null : performance.now(); } }); } // opening shot: from the whole body down to the patch
   /** Render a still with a transparent background (used to make the site's product images). */
   function snapshot({ mode = 'onbody', frame = mode, w = 1600, h = 1200, wires = true } = {}) {
     gsap.killTweensOf(state); state.e = mode === 'exploded' ? 1 : 0; apply(); state.wires = wires; paint(); rebuildWires(); dirtyWires = false;
