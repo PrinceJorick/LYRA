@@ -19,8 +19,8 @@ export function Toggle({ value, onValueChange, label }: { value: boolean; onValu
   }, [value, p]);
 
   const track = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(p.value, [0, 1], [c.inset, c.primary]),
-    borderColor: interpolateColor(p.value, [0, 1], [c.divider, c.primary]),
+    backgroundColor: interpolateColor(p.value, [0, 1], [c.inset, c.primaryFill]),
+    borderColor: interpolateColor(p.value, [0, 1], [c.divider, c.primaryFill]),
   }));
   const knob = useAnimatedStyle(() => ({
     transform: [{ translateX: p.value * (TRACK_W - KNOB - INSET * 2) }],

@@ -50,7 +50,7 @@ export default function Care() {
           ))
         )}
         {dial ? <Txt v="caption" muted accessibilityLiveRegion="polite">{dial}</Txt> : null}
-        <Button kind="secondary" label="Add contact" icon={<UserPlus size={18} color={c.primary} />} onPress={() => router.push('/caregiver')} />
+        <Button kind="secondary" label="Add contact" icon={<UserPlus size={18} color={c.text} />} onPress={() => router.push('/caregiver')} />
       </Section>
 
       <Section title="Simulated message">
@@ -108,14 +108,14 @@ export default function Care() {
               label="Shorter"
               disabled={prefs.countdownSeconds <= 7}
               onPress={() => setPrefs({ countdownSeconds: prefs.countdownSeconds - 1 })}
-              icon={<Minus size={18} color={c.primary} />}
+              icon={<Minus size={18} color={c.text} />}
             />
             <RollingNumber value={prefs.countdownSeconds} size={22} width={52} suffix="s" />
             <Stepper
               label="Longer"
               disabled={prefs.countdownSeconds >= 10}
               onPress={() => setPrefs({ countdownSeconds: prefs.countdownSeconds + 1 })}
-              icon={<Plus size={18} color={c.primary} />}
+              icon={<Plus size={18} color={c.text} />}
             />
           </View>
         </Card>
@@ -134,7 +134,7 @@ function Stepper({ label, onPress, disabled, icon }: { label: string; onPress: (
       disabled={disabled}
       hitSlop={6}
       onPress={onPress}
-      style={[styles.stepper, { backgroundColor: c.tint, opacity: disabled ? 0.4 : 1 }]}
+      style={[styles.stepper, { backgroundColor: c.inset, opacity: disabled ? 0.4 : 1 }]}
     >
       {icon}
     </Pressable>

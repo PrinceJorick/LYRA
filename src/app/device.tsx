@@ -122,7 +122,7 @@ export default function Device() {
           ) : flow === 'pairing' ? (
             <>
               <View style={[styles.track, { backgroundColor: c.inset }]}>
-                <View style={[styles.fill, { width: `${progress}%`, backgroundColor: c.primary }]} />
+                <View style={[styles.fill, { width: `${progress}%`, backgroundColor: c.primaryFill }]} />
               </View>
               <Txt v="caption" muted>Pairing… {progress}%</Txt>
             </>

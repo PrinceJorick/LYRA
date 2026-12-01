@@ -5,7 +5,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '../theme/useTheme';
-import { Txt, useOnBrand } from './ui';
+import { Txt } from './ui';
 
 /* ---------- Brand ---------- */
 // assets/lyra-mark.png is the supplied side-profile head logo, converted to a transparent
@@ -65,7 +65,7 @@ export function PodGraphic({ size = 140, connected = true }: { size?: number; co
           <Stop offset="1" stopColor="#E9E4F4" />
         </LinearGradient>
       </Defs>
-      <Rect x="6" y="8" width="188" height="150" rx="58" fill={c.isDark ? '#3A3050' : '#EFE8DC'} />
+      <Rect x="6" y="8" width="188" height="150" rx="58" fill={c.podPatch} />
       <Rect x="42" y="68" width="16" height="38" rx="5" fill="#B7A2E8" />
       <Rect x="142" y="68" width="16" height="38" rx="5" fill="#B7A2E8" />
       <Rect x="54" y="26" width="92" height="116" rx="30" fill={`url(#${gid})`} stroke="#DCD4EC" strokeWidth="1.5" />
@@ -103,12 +103,11 @@ export function Waveform({ values, height = 56, color }: { values: number[]; hei
 /* ---------- Battery ---------- */
 export function Battery({ percent }: { percent: number }) {
   const c = useTheme();
-  const onBrand = useOnBrand();
   const level = Math.max(0, Math.min(100, Math.round(percent)));
   const low = level <= 20;
-  const fill = onBrand ? (low ? c.warningOnBrand : c.successOnBrand) : low ? c.warning : c.success;
-  const frame = onBrand ? c.onPrimaryMuted : c.textMuted;
-  const number = onBrand ? c.onPrimary : low ? c.warningText : c.successText;
+  const fill = low ? c.warning : c.success;
+  const frame = c.textMuted;
+  const number = low ? c.warningText : c.successText;
   return (
     <View
       accessible

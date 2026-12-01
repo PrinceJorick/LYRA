@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { CalendarMonth } from '../../components/CalendarMonth';
 import { Dropdown, type Option } from '../../components/Dropdown';
 import { PatternTag, StatusBadge } from '../../components/EventCard';
 import { PressScale } from '../../components/motion/PressScale';
-import { EmptyCard, Notice, Screen } from '../../components/ui';
+import { EmptyCard, Notice, Screen, Txt } from '../../components/ui';
 import { EVENT_LABEL, patternLabel, sortNewestFirst, tableStatus, tableStatusLabel, type TableStatus } from '../../services/events';
 import { useApp } from '../../state/AppState';
-import { lift, radius, space } from '../../theme/colors';
+import { radius, space, TOUCH } from '../../theme/colors';
 import { GROUP_GAP } from '../../theme/metrics';
 import { useTheme } from '../../theme/useTheme';
 import type { PossibleEvent } from '../../types';
@@ -35,15 +36,17 @@ const EMPTY: Record<Filter, string> = {
   canceled: 'No cancelled alerts.',
 };
 
-/** Chronological timeline grouped by day. Each row opens the event record. */
+/** Calendar plus a chronological timeline grouped by day. Picking a day narrows the list; each row opens the record. */
 export default function History() {
   const c = useTheme();
   const { events } = useApp();
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<Sort>('newest');
+  const [day, setDay] = useState<number | null>(null); // start of the picked calendar day
 
+  const byStatus = useMemo(() => events.filter((e) => filter === 'all' || tableStatus(e) === filter), [events, filter]);
   const groups = useMemo(() => {
-    const newest = sortNewestFirst(events.filter((e) => filter === 'all' || tableStatus(e) === filter));
+    const newest = sortNewestFirst(day === null ? byStatus : byStatus.filter((e) => dayKey(e.timestamp) === dayKey(day)));
     const list = sort === 'newest' ? newest : [...newest].reverse();
     const map = new Map<string, { label: string; items: PossibleEvent[] }>();
     for (const e of list) {
@@ -52,7 +55,7 @@ export default function History() {
       map.get(key)!.items.push(e);
     }
     return [...map.values()];
-  }, [events, filter, sort]);
+  }, [byStatus, day, sort]);
 
   return (
     <Screen top title="History">
@@ -61,7 +64,18 @@ export default function History() {
         <Dropdown label="Sort" value={sort} options={SORTS} onChange={setSort} />
       </View>
 
-      {groups.length === 0 ? <EmptyCard>{EMPTY[filter]}</EmptyCard> : null}
+      <CalendarMonth events={byStatus} selected={day} onSelect={setDay} />
+
+      {day !== null ? (
+        <View style={styles.dayBar}>
+          <Txt v="small" style={styles.dayLabel}>Showing {formatDate(day, true)}</Txt>
+          <Pressable accessibilityRole="button" onPress={() => setDay(null)} style={styles.clear}>
+            <Txt v="small" color={c.primary} style={styles.dayLabel}>Show all days</Txt>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {groups.length === 0 ? <EmptyCard>{day !== null ? 'Nothing on this day for this filter.' : EMPTY[filter]}</EmptyCard> : null}
 
       {groups.map((g) => (
         <View key={g.label} style={styles.group}>
@@ -76,8 +90,8 @@ export default function History() {
                 onPress={() => router.push(`/event/${e.id}`)}
                 style={[
                   styles.item,
-                  { backgroundColor: c.surface, boxShadow: lift(c) },
-                  status === 'needs_review' ? { borderColor: c.warning, borderWidth: 1.5 } : { borderColor: c.glassBorder },
+                  { backgroundColor: c.surface },
+                  status === 'needs_review' ? { borderColor: c.warning, borderWidth: 1.5 } : { borderColor: c.divider },
                 ]}
               >
                 <View style={styles.text}>
@@ -104,6 +118,9 @@ export default function History() {
 
 const styles = StyleSheet.create({
   filters: { flexDirection: 'row', gap: space.sm, zIndex: 2 },
+  dayBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: -space.md },
+  dayLabel: { fontWeight: '600' },
+  clear: { minHeight: TOUCH, justifyContent: 'center', paddingLeft: space.md },
   group: { gap: GROUP_GAP },
   day: { fontSize: 14, fontWeight: '600', paddingLeft: 2 },
   item: {

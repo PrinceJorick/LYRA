@@ -75,7 +75,7 @@ export function EventCard({ event, flat }: { event: PossibleEvent; flat?: boolea
       onPress={() => router.push(`/event/${event.id}`)}
       style={styles.row}
     >
-      <View style={[styles.icon, { backgroundColor: c.tint }]}>
+      <View style={[styles.icon, { backgroundColor: c.inset }]}>
         <CircleAlert size={20} color={c.primary} />
       </View>
       <View style={styles.text}>

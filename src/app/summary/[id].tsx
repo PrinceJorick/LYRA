@@ -1,13 +1,23 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Share2 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Share, StyleSheet, View } from 'react-native';
+import { Platform, Share, StyleSheet, View } from 'react-native';
 import { Button, Card, DemoBadge, Divider, KeyValue, Notice, Screen, Section, Stack, Txt } from '../../components/ui';
 import { buildClinicianSummary, reportStatusLabel, summaryToText } from '../../services/reports';
 import { useApp } from '../../state/AppState';
 import { space } from '../../theme/colors';
 import { useTheme } from '../../theme/useTheme';
 import { formatDateTime } from '../../utils/format';
+
+/** Web without a share sheet (most desktop browsers): save the summary as a text file instead. */
+function downloadText(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 export default function SummaryPreview() {
   const c = useTheme();
@@ -21,14 +31,22 @@ export default function SummaryPreview() {
     return <Screen back title="Summary"><Txt muted>This event could not be found.</Txt></Screen>;
 
   const share = async () => {
+    const text = summaryToText(summary);
+    if (Platform.OS === 'web' && !navigator.share) {
+      downloadText(`${event.id}-summary.txt`, text);
+      setReportStatus(event.id, 'exported');
+      setMessage('Saved as a text file.');
+      return;
+    }
     try {
-      const r = await Share.share({ title: summary.title, message: summaryToText(summary) });
-      if (r.action === Share.sharedAction) {
+      const r = await Share.share({ title: summary.title, message: text });
+      // The browser share sheet resolves with no result; iOS also reports a dismissed sheet.
+      if (!r || r.action === Share.sharedAction) {
         setReportStatus(event.id, 'exported');
         setMessage('Summary shared.');
       }
-    } catch {
-      // e.g. web browsers without the Web Share API
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') return; // the person closed the share sheet
       setMessage('Sharing is not available on this device. You can still review the summary below.');
     }
   };

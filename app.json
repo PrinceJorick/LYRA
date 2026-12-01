@@ -1,13 +1,16 @@
 {
   "expo": {
     "name": "LYRA Companion",
-    "slug": "lyra-companion",
+    "slug": "lyra",
     "scheme": "lyra",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "ios": { "supportsTablet": false, "bundleIdentifier": "com.lyra.companion" },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.lyra.companion"
+    },
     "android": {
       "package": "com.lyra.companion",
       "adaptiveIcon": {
@@ -18,7 +21,10 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": { "favicon": "./assets/favicon.png", "bundler": "metro" },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
     "plugins": [
       "expo-router",
       [
@@ -27,9 +33,18 @@
           "image": "./assets/splash-icon.png",
           "backgroundColor": "#F6F7F9",
           "imageWidth": 160,
-          "dark": { "image": "./assets/splash-icon-dark.png", "backgroundColor": "#000000" }
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#000000"
+          }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "540ceaee-9fe3-4e17-b574-168da675feac"
+      }
+    },
+    "owner": "daks_69"
   }
 }

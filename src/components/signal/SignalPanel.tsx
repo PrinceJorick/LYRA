@@ -82,9 +82,9 @@ function Controls({
         accessibilityLabel="Reset"
         hitSlop={6}
         onPress={onReset}
-        style={[styles.reset, { borderColor: c.glassBorder, backgroundColor: c.tint }]}
+        style={[styles.reset, { backgroundColor: c.inset }]}
       >
-        <RotateCcw size={18} color={c.primary} />
+        <RotateCcw size={18} color={c.text} />
       </PressScale>
     </View>
   );
@@ -98,6 +98,6 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 12, fontWeight: '700' },
   controls: { flexDirection: 'row', gap: space.sm },
   grow: { flex: 1 },
-  reset: { width: CONTROL_H, height: CONTROL_H, borderRadius: CONTROL_H / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  reset: { width: CONTROL_H, height: CONTROL_H, borderRadius: CONTROL_H / 2, alignItems: 'center', justifyContent: 'center' },
   note: { fontSize: 12, textAlign: 'center' },
 });

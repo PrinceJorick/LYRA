@@ -74,7 +74,7 @@ export function Dropdown<T extends string>({ label, value, options, onChange, ac
         accessibilityLabel={accessibilityLabel ?? `${label}: ${current}`}
         accessibilityState={{ expanded: open }}
         onPress={() => (open ? setOpen(false) : openMenu())}
-        style={[styles.trigger, { backgroundColor: c.surface, borderColor: c.glassBorder, boxShadow: lift(c, 2, 8) }]}
+        style={[styles.trigger, { backgroundColor: c.surface, borderColor: c.divider }]}
       >
         <Text style={[styles.label, { color: c.textMuted }]}>{label}</Text>
         <Text style={[styles.value, { color: c.text }]} numberOfLines={1}>{current}</Text>
@@ -90,7 +90,7 @@ export function Dropdown<T extends string>({ label, value, options, onChange, ac
             styles.menu,
             {
               top: anchor.y + anchor.h + 6, left: anchor.x, minWidth: Math.max(anchor.w, 180),
-              backgroundColor: c.surface, borderColor: c.glassBorder, boxShadow: `${lift(c, 12, 32)}, ${lift(c, 2, 6)}`,
+              backgroundColor: c.surface, borderColor: c.divider, boxShadow: lift(c, 10, 28),
             },
             panelStyle,
           ]}
@@ -135,7 +135,7 @@ function MenuItem({
         accessibilityRole="menuitem"
         accessibilityState={{ selected }}
         onPress={onPress}
-        style={({ pressed }) => [styles.item, pressed && { backgroundColor: c.tint }]}
+        style={({ pressed }) => [styles.item, pressed && { backgroundColor: c.highlight }]}
       >
         <Text style={[styles.itemText, { color: selected ? c.primary : c.text }]}>{label}</Text>
         {selected ? <Check size={16} color={c.primary} /> : null}
