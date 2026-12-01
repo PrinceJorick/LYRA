@@ -21,7 +21,7 @@ const ICON_BTN = 44;
 export function EventReportsTable({ events }: { events: PossibleEvent[] }) {
   const c = useTheme();
   return (
-    <View accessibilityRole="grid" style={[styles.table, { backgroundColor: c.surface, borderColor: c.divider }]}>
+    <View role="grid" style={[styles.table, { backgroundColor: c.surface, borderColor: c.divider }]}>
       <View style={[styles.head, { borderBottomColor: c.divider }]}>
         <Text style={[styles.th, { color: c.textMuted }]}>Record</Text>
         <Text style={[styles.th, { color: c.textMuted }]}>Actions</Text>
@@ -29,7 +29,7 @@ export function EventReportsTable({ events }: { events: PossibleEvent[] }) {
       {events.map((e, i) => (
         <View
           key={e.id}
-          accessibilityRole="row"
+          role="row" // `role`, not accessibilityRole: Android's accessibilityRole has no "row" and throws (fatal in release)
           style={[styles.row, i < events.length - 1 && { borderBottomColor: c.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}
         >
           <View style={styles.info}>

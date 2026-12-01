@@ -518,3 +518,81 @@ Owner brief: an end-to-end, patient-wise, cached SeizeIT2 pipeline with a C99 ex
 - **Latency:** measured from the annotated focal onset, not from the convulsive phase.
 - **IMU rule predates D19.** `ml/lyra` scales the IMU with the legacy `calibrate_imu` (median |acc|), not Kyle's Stage 3.5 rule (D19, merged afterwards). The legacy rule lacks the Z-corruption, ceiling and rest-spread rejections. Some included recordings may carry a corrupt v1.1.0 Z axis. Re-extract under D19 before relying on these numbers.
 - **`ml/seizeit2` after the merge.** The adapter now applies D19. Rerunning `ml/seizeit2/prepare.py` will not reproduce the data that `models/seizeit2` v2 was trained on.
+
+## Session 5 (2026-12-02): calendar history, ILAE-informed observation, Insights patterns, assistant, Android quit fix
+
+### Android auto-quit: root cause (verified on a phone)
+- Device: 2406APNFAG ("degas"), Android 16 / API 36, arm64, 12 GB RAM. APK from EAS build `f7663e71` (commit `dcaa737`).
+- The app did not quit at launch. It died the moment the **Reports** tab opened:
+  `JSApplicationIllegalArgumentException: Error while updating property 'accessibilityRole' … Invalid accessibility role value: row`.
+- `EventReportsTable` used `accessibilityRole="row"`. Android's `accessibilityRole` enum
+  (`ReactAccessibilityDelegate.AccessibilityRole`) has no `row`, so Fabric throws while preallocating the view; release
+  builds treat that as fatal. Fix: use the cross-platform `role` prop (`role="grid"` / `role="row"`), whose Android enum
+  does include `row`. Every other `accessibilityRole` value in `src/` was checked against the enum.
+- After the fix, Reports opened without error in Expo Go 58 on the same phone. The new APK (EAS build `e0d9367b`) still
+  needs a physical-device run.
+- Gotcha: a stale Metro (`expo start --web`, started Nov 30) on 8081/8082 served bundles with a worklets Babel mismatch
+  (0.13.0 vs 0.13.1) in Expo Go. A fresh `--clear` Metro fixed it. `node_modules` has only 0.13.0.
+
+### What changed
+- **One sample dataset**: `src/data/sampleData.ts` (Nov 26 – Dec 3, 2026). It replaces `mockEvents.ts` / `mockCheckIns.ts`.
+  5 events (2 needs review, 2 reviewed, 1 cancelled; 1 draft and 2 complete observations, 1 sample clinician
+  classification) and 5 check-ins. Nov 29 and Dec 2 have no check-in. Dec 3 is planned (no records; Insights shows it
+  as planned and keeps it out of denominators).
+- Check-ins are stored under `lyra.checkIns.v2` with the person's own entries only, merged over the samples. The v1 key
+  held old samples.
+- **History**: tapping a date in Month or Week selects it, and the list narrows to that date ("Show whole month" clears
+  it). A date with records gets a purple tint plus one dot for its most pressing status. Rows show event ID, duration,
+  classification state and an Observe / Finish observation chip.
+- **Observation** (`services/observation`): sections A–G worded after ILAE terms (Beniczky et al., Epilepsia 2025
+  updated classification; Fisher et al. 2017). Every answer is optional; Unsure / Not seen are allowed; Save draft vs
+  Save. Not an ILAE-validated instrument, and it never derives a seizure type. Clinician classification is a separate
+  field, shown separately.
+- **Insights** (`services/insights`): adherence distribution with day and event counts, sentences computed from the
+  counts, context factors (Pattern observed / Insufficient information / No clear association), and record-keeping
+  suggestions only. No risk percentages, no forecast. Self-check: `bun src/services/insights/insights.check.ts`.
+- **LYRA AI Assistant** (`/assistant`, from Insights): `services/ai`: `buildContext` picks the window and topics and
+  only those records; a records answerer composes replies from the Insights counts. Forecast, medication-change and
+  diagnosis questions get fixed refusals. No network, no stored conversation, Clear button. `LocalModelRuntime` is the
+  seam for Gemma. Self-check: `bun src/services/ai/ai.check.ts`.
+
+### Gemma (decision 2026-12-02: records-only for now)
+- Candidate: Gemma 4 E4B (or E2B on ≤ 8 GB phones) as GGUF through `llama.rn`. It is a native module, so it needs a dev
+  build (not Expo Go) and the New Architecture. Latest npm tag is `0.13.0-rc.12`. E4B Q4 is about 5 GB on disk and
+  needs about 5 GB RAM. Download on first use; never bundle. Gemma terms of use apply.
+- Not installed, to keep native crash risk out while the quit bug is fixed. Implementing `localModel` in
+  `services/ai/index.ts` is the only change the UI needs.
+
+### Not verified
+- The new APK on the phone (build queued at session end).
+- iOS.
+- Light theme on device (the phone was in dark mode).
+- `.easignore` added (the upload was 325 MB, mostly `LYRA_HQ_STILLS`). It copies `.gitignore` and adds the non-app
+  folders; keep the two files in sync.
+
+### Session 5, part 2 (2026-12-02): History alignment, assistant shortcut, streaming
+- History rows: title, time and chevron on one line; ID · duration · classification below; a divided footer with
+  pattern + status on the left and a small Observe / Finish / Observed pill on the right. The pill sits beside the
+  row button (absolute), not inside it, because nested buttons are invalid on web. "Show whole month" is a text link.
+- `KeyValue` stacks values longer than 24 characters under the label (left-aligned) everywhere. Event Details groups
+  answered observation questions by section and only counts unanswered ones.
+- `AssistantButton` (sparkles) sits in every tab header via `Screen top`. The Insights bottom button is removed.
+- Assistant replies come from `brief()` in `services/ai`: one short paragraph or list per topic, ≤ 12 non-empty lines
+  (checked in `ai.check.ts`). `contextText()` stays the full fact list for a future Gemma prompt. `ask()` takes
+  `onText`. Records replies are revealed 1–2 words per 30–75 ms after a 350 ms pause; a model runtime streams
+  through the same callback. Stop button aborts mid-reply.
+- Checked on web at 400 px. Not re-checked on the phone (it was in use). EAS build `e0d9367b` predates part 2.
+
+### Session 5, part 3 (2026-12-02): assistant thinking and streaming polish, release
+- Thinking phase: `thinkingSteps(context)` lists the real work for the question (e.g. "Reading 5 events in the last
+  7 days", "Checking 5 medication check-ins"), ending with "Writing a short answer". `ask()` now takes an options
+  object `{ signal, onText, onThink, now }`. `ThinkingPanel` (`components/assistant/Reply.tsx`) shows a breathing
+  sparkle, bouncing dots, done steps with checks and the current step shimmering. It collapses to "Thought for
+  X s · N steps" once the answer starts. Stop during thinking shows "Stopped while thinking".
+- Streaming: `StreamText` lays the reply out word by word; each word fades and rises 4 pt over 320 ms, with a glowing
+  caret. Lines ending in ":" are bold.
+- Gotcha: reanimated layout `entering` animations with `withInitialValues` leave elements `position: absolute` on
+  web, so words overlapped. Words use a mount-time `withTiming` instead. The thinking steps keep `FadeInDown`, which
+  behaves on web.
+- Docs: README (features, download, checks), context.md v1.5 (§13.1b, D22–D24, changelog), this log.
+- Not checked on the phone (in use); checked on web at 400 px.

@@ -11,6 +11,25 @@ and caregiver notification. No Bluetooth, SMS or calls. An experimental model tr
 SeizeIT2 dataset is exported for the pod firmware (`models/seizeit2/`, see its README). Per decision
 D11 it runs on the pod, not in the app, so the app does not use it yet. It is not clinically validated.
 
+## What the app does
+
+- **History**: month, week and day calendar. Tap a date to list its events, each with its ID, duration,
+  status and an Observe action.
+- **Observation**: a patient, witness or caregiver questionnaire (sections A–G) worded after ILAE seizure
+  terminology. Every answer is optional and drafts can be saved. It never classifies the event.
+- **Insights**: daily check-ins, medication adherence counts, and *Observed Patterns & Context* (associations
+  with their denominators). There are no risk scores and no forecasts.
+- **LYRA AI Assistant** (sparkles button on every tab): answers questions about your records on the phone,
+  showing its thinking steps and streaming the reply. In this build it uses a records engine; on-device Gemma
+  plugs into `services/ai` later.
+- **Demo data**: one sample dataset for Nov 26 – Dec 3, 2026 (`src/data/sampleData.ts`), labelled as demo
+  everywhere.
+
+## Download
+
+The latest Android APK is attached to the newest [GitHub release](https://github.com/PrinceJorick/LYRA/releases/latest).
+It is an internal test build and is not signed for the Play Store.
+
 ## Run
 
 ```bash
@@ -18,16 +37,20 @@ npm install
 npx expo start        # then press i / a, or scan the QR code with Expo Go
 npx tsc --noEmit      # typecheck
 npx eslint src        # lint
+bun src/services/insights/insights.check.ts   # Insights counts on the sample data
+bun src/services/ai/ai.check.ts               # assistant replies, streaming and length
+npx eas-cli build -p android --profile preview  # APK (EAS)
 ```
 
 ## Structure
 
 ```
 src/app/         Expo Router routes: 5 tabs (Home, History, Insights, Reports, Care) + pairing,
-                 device, event, alert, observation, summary, context-log, caregiver, settings, about
-src/data/        All mock data (device, events, signals, caregivers, reports)
-src/services/    device/ (BLE seam), ml/ (model seam), events/, notifications/, reports/
-src/state/       In-memory app state (resets on restart)
+                 device, event, alert, observation, summary, context-log, caregiver, settings, about, assistant
+src/data/        Mock and sample data; sampleData.ts is the one event / check-in dataset
+src/services/    device/ (BLE seam), ml/ (model seam), events/, notifications/, reports/,
+                 insights/ (adherence + associations), observation/ (questionnaire), ai/ (assistant)
+src/state/       App state; theme, own check-ins and action plan persist (AsyncStorage)
 src/components/  Reusable UI + brand graphics (logo from assets/lyra-mark.png, abstract pod SVG)
 ml/seizeit2/     Reproducible SeizeIT2 training pipeline (Python); dataset stays in pj-training-data/
 models/seizeit2/ Trained model (C99 header for the pod), inference config, metrics, model card

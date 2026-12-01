@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, ChevronRight, Info, Settings, X } from 'lucide-react-native';
+import { ArrowLeft, Check, ChevronRight, Info, Settings, Sparkles, X } from 'lucide-react-native';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useContext, useRef } from 'react';
 import {
@@ -61,6 +61,16 @@ export function SettingsButton() {
   );
 }
 
+/** Shortcut to the LYRA AI Assistant, on every tab page next to Settings. */
+export function AssistantButton() {
+  const c = useTheme();
+  return (
+    <IconButton label="LYRA AI Assistant" onPress={() => router.push('/assistant')}>
+      <Sparkles size={20} color={c.primary} />
+    </IconButton>
+  );
+}
+
 function goBack() {
   if (router.canGoBack()) router.back();
   else router.replace('/');
@@ -69,17 +79,17 @@ function goBack() {
 /* ---------- Screen ---------- */
 /**
  * Page frame. The top bar holds the page title (or `leading`, e.g. the logo) on the same centre line
- * as the top-bar controls. Tab pages set `top` to add Settings; stack pages set `back` or `back="close"`.
+ * as the top-bar controls. Tab pages set `top` to add the assistant shortcut and Settings; stack pages set `back` or `back="close"`.
  */
 export function Screen({
-  children, title, leading, back, top, actions, footer, scroll = true, keyboard, contentStyle,
+  children, title, leading, back, top, actions, footer, scroll = true, keyboard, contentStyle, scrollRef,
 }: {
   children: React.ReactNode;
   title?: string;
   leading?: React.ReactNode;
   /** `true` for pushed pages (arrow), `'close'` for sheets (X). */
   back?: boolean | 'close';
-  /** Tab pages: add the Settings button at the top right. */
+  /** Tab pages: add the assistant shortcut and Settings at the top right. */
   top?: boolean;
   /** Extra top-bar controls, placed before the Settings button. */
   actions?: React.ReactNode;
@@ -87,6 +97,8 @@ export function Screen({
   footer?: React.ReactNode;
   scroll?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
+  /** Lets a page scroll itself, e.g. a chat keeping its newest message in view. */
+  scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>>;
 }) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
@@ -119,6 +131,7 @@ export function Screen({
         {actions || top ? (
           <View style={styles.actions}>
             {actions}
+            {top ? <AssistantButton /> : null}
             {top ? <SettingsButton /> : null}
           </View>
         ) : null}
@@ -134,6 +147,7 @@ export function Screen({
   const pad: ViewStyle = { paddingHorizontal: GUTTER, paddingTop: GROUP_GAP, paddingBottom: bottom };
   const content = scroll ? (
     <ScrollView
+      ref={scrollRef}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       contentContainerStyle={[pad, contentStyle]}
@@ -403,10 +417,18 @@ export function Field({
   );
 }
 
+/** Label and value on one line; a long value moves under its label, left-aligned, so it reads as a sentence. */
 export function KeyValue({ label, value }: { label: string; value: string }) {
+  if (value.length > 24)
+    return (
+      <View style={{ gap: 2, paddingVertical: space.sm }}>
+        <Txt v="small" muted>{label}</Txt>
+        <Txt v="small" style={{ fontWeight: '600' }}>{value}</Txt>
+      </View>
+    );
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: space.lg, paddingVertical: space.sm }}>
-      <Txt v="small" muted style={{ flexShrink: 0, maxWidth: '45%' }}>{label}</Txt>
+      <Txt v="small" muted style={{ flexShrink: 0, maxWidth: '55%' }}>{label}</Txt>
       <Txt v="small" style={{ flex: 1, textAlign: 'right', fontWeight: '600' }}>{value}</Txt>
     </View>
   );

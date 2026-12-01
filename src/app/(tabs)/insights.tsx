@@ -2,9 +2,12 @@ import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Segmented } from '../../components/common/Segmented';
 import { Dropdown, type Option } from '../../components/Dropdown';
-import { Card, Labelled, Notice, Screen, Section, Stack, Txt } from '../../components/ui';
+import { Badge, Card, Divider, Labelled, Notice, Screen, Section, Stack, Txt, type Tone } from '../../components/ui';
+import { SAMPLE_RANGE } from '../../data/sampleData';
 import { activity, tableStatus, type ActivityRange, type ActivityUnit, type TableStatus } from '../../services/events';
-import { associations, MIN_LINKED } from '../../services/insights';
+import {
+  adherence, adherenceLabel, buildDays, factors, factorStatusLabel, fromKey, patterns, recommendations, type Adherence, type FactorStatus,
+} from '../../services/insights';
 import { useApp } from '../../state/AppState';
 import { space } from '../../theme/colors';
 import { useTheme } from '../../theme/useTheme';
@@ -28,10 +31,11 @@ const STRESS = [
 ];
 // Title and its sentence sit close together; cards keep the page gap between them.
 const TIGHT = { gap: space.xs };
-const NAMES: Record<string, string> = { sleep: 'Sleep', medication: 'Medication', stress: 'Stress or illness' };
+const STATUS_TONE: Record<FactorStatus, Tone> = { pattern: 'purple', insufficient: 'neutral', none: 'success' };
 
 export default function Insights() {
-  const { events, checkIns, saveCheckIn } = useApp();
+  const c = useTheme();
+  const { events, checkIns, contextLogs, saveCheckIn } = useApp();
   const [now] = useState(() => Date.now()); // fixed for this visit
   const today = dayKey(now);
   const saved = checkIns.find((x) => x.date === today);
@@ -39,8 +43,16 @@ export default function Insights() {
   // Saved answers can arrive after mount (storage loads asynchronously), so they sit under the draft.
   const [draft, setDraft] = useState<Partial<DailyCheckIn>>({});
   const answers: Partial<DailyCheckIn> = { ...saved, ...draft };
-  const assoc = useMemo(() => associations(events, checkIns), [events, checkIns]);
-  const sampleOnly = checkIns.every((x) => x.date < today);
+  const { days, planned } = useMemo(
+    () => buildDays(events, checkIns, contextLogs, today, SAMPLE_RANGE.last),
+    [events, checkIns, contextLogs, today],
+  );
+  const adh = useMemo(() => adherence(days), [days]);
+  const facts = useMemo(() => factors(days), [days]);
+  const lines = useMemo(() => patterns(days), [days]);
+  const tips = recommendations(days, events, facts.some((f) => f.status === 'pattern'));
+  const sampleOnly = checkIns.every((x) => x.sample || x.date < today);
+  const fill: Record<Adherence, string> = { taken: c.success, delayed: c.warning, missed: c.primaryFill, not_recorded: c.divider };
   const complete = !!(answers.sleep && answers.medication && answers.stress);
 
   const choose = (patch: Partial<DailyCheckIn>) => {
@@ -75,27 +87,70 @@ export default function Insights() {
         </Card>
       </Section>
 
-      <Section title="Observed associations">
-        <Txt v="caption" muted>Each event is matched to the check-in from its day. Descriptive only.</Txt>
-        {assoc.linked < MIN_LINKED ? (
-          <Card style={TIGHT}>
-            <Txt v="h3">Not enough yet</Txt>
-            <Txt v="small" muted>
-              {assoc.linked} of {MIN_LINKED} events {assoc.linked === 1 ? 'has' : 'have'} a same-day check-in. Patterns appear at {MIN_LINKED}.
+      <Section title="Medication adherence">
+        <Card>
+          <Txt v="small" style={{ fontWeight: '600' }}>
+            {adh.recorded} check-ins over {adh.totalDays} days · {adh.events} recorded {adh.events === 1 ? 'event' : 'events'}
+          </Txt>
+          <View
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel={adh.rows.map((r) => `${adherenceLabel[r.value]}: ${r.days} days`).join(', ')}
+            style={[styles.stack, { backgroundColor: c.inset }]}
+          >
+            {adh.rows.map((r) => (r.days ? <View key={r.value} style={{ flex: r.days, backgroundColor: fill[r.value] }} /> : null))}
+          </View>
+          {adh.rows.map((r, i) => (
+            <React.Fragment key={r.value}>
+              {i ? <Divider /> : null}
+              <View style={styles.adhRow}>
+                <View style={[styles.swatch, { backgroundColor: fill[r.value] }]} />
+                <Txt v="small" style={{ flex: 1 }}>{adherenceLabel[r.value]}</Txt>
+                <Txt v="small" muted style={styles.num}>{r.days} {r.days === 1 ? 'day' : 'days'}</Txt>
+                <Txt v="small" style={[styles.num, { fontWeight: '600' }]}>{r.events} {r.events === 1 ? 'event' : 'events'}</Txt>
+              </View>
+            </React.Fragment>
+          ))}
+          {planned.length ? (
+            <Txt v="caption" muted>
+              {planned.map((d) => formatDate(fromKey(d))).join(', ')}: planned, not yet recorded. Not counted.
             </Txt>
-          </Card>
-        ) : (
-          assoc.items.map((a) => (
-            <Card key={a.id} style={TIGHT}>
-              <Txt v="h3">{NAMES[a.id]}</Txt>
-              <Txt v="small" muted>{a.text}</Txt>
-            </Card>
-          ))
-        )}
-        <Notice>Observational only. Not a cause, prediction or medical advice.</Notice>
+          ) : null}
+        </Card>
       </Section>
 
-      {sampleOnly ? <Txt v="caption" muted>Check-ins before today are sample records.</Txt> : null}
+      <Section title="Observed Patterns & Context">
+        <Txt v="caption" muted>Counts from your records, matched by calendar day. Cancelled alerts are not counted.</Txt>
+        <Card style={TIGHT}>
+          {lines.map((l) => (
+            <Txt key={l} v="small">{l}</Txt>
+          ))}
+        </Card>
+        {facts.map((f) => (
+          <Card key={f.id} style={TIGHT}>
+            <View style={styles.factorHead}>
+              <Txt v="h3" style={{ flex: 1 }}>{f.label}</Txt>
+              <Badge label={factorStatusLabel[f.status]} tone={STATUS_TONE[f.status]} />
+            </View>
+            <Txt v="small" muted>{f.text}</Txt>
+          </Card>
+        ))}
+        <Notice>
+          These are associations in a small set of records. They do not show cause, predict events or estimate risk.
+          LYRA does not forecast seizures.
+        </Notice>
+      </Section>
+
+      <Section title="Suggestions">
+        <Card style={TIGHT}>
+          {tips.map((t) => (
+            <Txt key={t} v="small">• {t}</Txt>
+          ))}
+          <Txt v="caption" muted>Never change or stop prescribed medication without your healthcare professional.</Txt>
+        </Card>
+      </Section>
+
+      {sampleOnly ? <Txt v="caption" muted>Check-ins marked sample, and all events labelled Demo data, are simulated records.</Txt> : null}
     </Screen>
   );
 }
@@ -179,4 +234,9 @@ const styles = StyleSheet.create({
   bar: { alignSelf: 'stretch', borderRadius: 3 },
   count: { fontSize: 11, fontWeight: '600', fontVariant: ['tabular-nums'] },
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
+  stack: { flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', gap: 2 },
+  adhRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs },
+  swatch: { width: 10, height: 10, borderRadius: 5 },
+  num: { fontVariant: ['tabular-nums'], minWidth: 64, textAlign: 'right' },
+  factorHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

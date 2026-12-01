@@ -10,17 +10,55 @@ export type EventOrigin = 'demo_sample' | 'simulated_alert' | 'pod_hardware';
 /** Signal pattern the record shows. Undefined when the pod payload did not carry one. */
 export type EventPattern = 'adl' | 'tonic' | 'clonic' | 'tonic_clonic';
 
-export type Responsiveness = 'responsive' | 'partly_responsive' | 'unresponsive' | 'unsure';
-export type Reporter = 'self' | 'witness';
+/** Who filled in the observation. Kept apart from sensor data and from clinician conclusions. */
+export type Reporter = 'self' | 'witness' | 'caregiver';
+/** Every question accepts "unknown" and "not observed": a blank is never read as "no". */
+export type Answer = 'yes' | 'no' | 'unknown' | 'not_observed';
+export type Pace = 'sudden' | 'gradual' | 'unknown';
 
+/**
+ * Patient or witness account of one event, worded after ILAE seizure-description terms (consciousness =
+ * awareness + responsiveness; observable manifestations in time order). It records what was seen, never a
+ * seizure type. complete = false is a draft saved to finish later.
+ */
 export interface Observation {
   reporter: Reporter;
-  durationApprox: string; // free text, e.g. "about 1 minute"
-  movements: string[];
-  responsiveness: Responsiveness;
-  recovery: string;
-  notes: string;
+  complete: boolean;
   recordedAt: number;
+  // A. Event information
+  witnessed?: 'yes' | 'partly' | 'no';
+  startNote: string; // when it began, in the reporter's words
+  durationApprox: string; // free text, e.g. "about 1 minute"
+  durationMeasured?: 'measured' | 'estimated' | 'unknown';
+  // B. Beginning
+  activityBefore: string;
+  onset?: Pace;
+  firstChange: string;
+  // C. What was seen (FEATURE_OPTIONS ids)
+  features: string[];
+  // D. Awareness and responsiveness
+  respondedToVoice?: Answer;
+  followedInstructions?: Answer;
+  aware?: Answer;
+  remembers?: Answer;
+  // E. Progression
+  changedDuring?: Answer;
+  phases: string;
+  ending?: Pace;
+  // F. Recovery
+  recoveryTime: string;
+  tiredOrConfused?: Answer;
+  speechDifficulty?: Answer;
+  assistanceNeeded?: Answer;
+  recovery: string; // other changes afterwards
+  // G. Notes
+  notes: string;
+}
+
+/** A conclusion written by a qualified clinician. Never derived from the questionnaire or the sensors. */
+export interface ClinicianClassification {
+  label: string;
+  at: number;
 }
 
 export interface NotificationRecipientStatus {
@@ -48,6 +86,11 @@ export interface PossibleEvent {
   observation?: Observation;
   notification?: NotificationResult;
   pattern?: EventPattern;
+  /** Sensor-estimated duration in seconds (simulated for demo records). */
+  durationSec?: number;
+  /** Short description of the automated sensor observation (simulated for demo records). */
+  sensorNote?: string;
+  classification?: ClinicianClassification;
   /** Seed for the illustrative waveforms shown on the detail screen. */
   signalSeed: number;
 }
@@ -88,10 +131,17 @@ export type SleepBand = 'lt5' | '5to7' | 'gt7';
 export type MedicationAdherence = 'taken' | 'delayed' | 'missed';
 export type StressLevel = 'low' | 'moderate' | 'high';
 
-/** One daily Before-phase check-in. Self-reported; date is the local calendar day (YYYY-MM-DD). */
+/**
+ * One daily Before-phase check-in. Self-reported; date is the local calendar day (YYYYMMDD, same key as
+ * dayKey). A missing field means "not recorded", never "fine".
+ */
 export interface DailyCheckIn {
-  date: string; // local calendar day, YYYYMMDD (same key as dayKey)
-  sleep: SleepBand;
-  medication: MedicationAdherence;
-  stress: StressLevel;
+  date: string;
+  sleep?: SleepBand;
+  sleepHours?: number;
+  medication?: MedicationAdherence;
+  stress?: StressLevel;
+  illness?: boolean;
+  /** Bundled demonstration record, not the person's history. */
+  sample?: true;
 }
