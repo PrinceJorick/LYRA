@@ -8,7 +8,7 @@ import { PressScale } from '../../components/motion/PressScale';
 import { EmptyCard, Notice, Screen } from '../../components/ui';
 import { EVENT_LABEL, patternLabel, sortNewestFirst, tableStatus, tableStatusLabel, type TableStatus } from '../../services/events';
 import { useApp } from '../../state/AppState';
-import { radius, space } from '../../theme/colors';
+import { lift, radius, space } from '../../theme/colors';
 import { GROUP_GAP } from '../../theme/metrics';
 import { useTheme } from '../../theme/useTheme';
 import type { PossibleEvent } from '../../types';
@@ -76,9 +76,8 @@ export default function History() {
                 onPress={() => router.push(`/event/${e.id}`)}
                 style={[
                   styles.item,
-                  status === 'needs_review'
-                    ? { backgroundColor: c.surface, borderColor: c.warning, borderWidth: 1.5 }
-                    : { backgroundColor: c.glass, borderColor: c.glassBorder },
+                  { backgroundColor: c.surface, boxShadow: lift(c) },
+                  status === 'needs_review' ? { borderColor: c.warning, borderWidth: 1.5 } : { borderColor: c.glassBorder },
                 ]}
               >
                 <View style={styles.text}>

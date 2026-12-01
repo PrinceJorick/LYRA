@@ -2,7 +2,7 @@ import { Check, ChevronDown } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import { radius } from '../theme/colors';
+import { lift, radius } from '../theme/colors';
 import { useTheme } from '../theme/useTheme';
 import { PressScale } from './motion/PressScale';
 
@@ -74,7 +74,7 @@ export function Dropdown<T extends string>({ label, value, options, onChange, ac
         accessibilityLabel={accessibilityLabel ?? `${label}: ${current}`}
         accessibilityState={{ expanded: open }}
         onPress={() => (open ? setOpen(false) : openMenu())}
-        style={[styles.trigger, { backgroundColor: c.surface, borderColor: c.divider }]}
+        style={[styles.trigger, { backgroundColor: c.surface, borderColor: c.glassBorder, boxShadow: lift(c, 2, 8) }]}
       >
         <Text style={[styles.label, { color: c.textMuted }]}>{label}</Text>
         <Text style={[styles.value, { color: c.text }]} numberOfLines={1}>{current}</Text>
@@ -88,7 +88,10 @@ export function Dropdown<T extends string>({ label, value, options, onChange, ac
         <Animated.View
           style={[
             styles.menu,
-            { top: anchor.y + anchor.h + 6, left: anchor.x, minWidth: Math.max(anchor.w, 180), backgroundColor: c.surface, borderColor: c.divider },
+            {
+              top: anchor.y + anchor.h + 6, left: anchor.x, minWidth: Math.max(anchor.w, 180),
+              backgroundColor: c.surface, borderColor: c.glassBorder, boxShadow: `${lift(c, 12, 32)}, ${lift(c, 2, 6)}`,
+            },
             panelStyle,
           ]}
         >
@@ -149,9 +152,12 @@ const styles = StyleSheet.create({
   label: { fontSize: 12, fontWeight: '600' },
   value: { fontSize: 13, fontWeight: '700', flexShrink: 1 },
   menu: {
-    position: 'absolute', borderRadius: radius.md + 4, borderWidth: 1, paddingVertical: 6, overflow: 'hidden',
-    shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8,
+    position: 'absolute', borderRadius: radius.md + 4, borderWidth: 1, paddingVertical: 6,
   },
-  item: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, paddingHorizontal: 16, gap: 24 },
+  // Rows sit inset with their own radius, so the pressed highlight never needs the menu to clip (and hide its shadow).
+  item: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44,
+    marginHorizontal: 6, paddingHorizontal: 12, borderRadius: radius.sm, gap: 24,
+  },
   itemText: { fontSize: 14, fontWeight: '600' },
 });

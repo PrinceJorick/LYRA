@@ -47,6 +47,6 @@ export function Toggle({ value, onValueChange, label }: { value: boolean; onValu
 
 const styles = StyleSheet.create({
   track: { width: TRACK_W, height: TRACK_H, borderRadius: TRACK_H / 2, borderWidth: 1, padding: INSET, justifyContent: 'center' },
-  knob: { width: KNOB, height: KNOB, borderRadius: KNOB / 2 },
+  knob: { width: KNOB, height: KNOB, borderRadius: KNOB / 2, boxShadow: '0px 1px 3px rgba(0,0,0,0.25)' },
   hit: { minHeight: TOUCH, justifyContent: 'center' },
 });

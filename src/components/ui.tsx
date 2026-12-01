@@ -1,16 +1,28 @@
 import { ArrowLeft, Check, ChevronRight, Info, Settings, X } from 'lucide-react-native';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { createContext, useContext } from 'react';
 import {
   KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
   type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PressScale } from './motion/PressScale';
-import { radius, space, TOUCH, type Palette, getShadowSoft, getShadowMedium } from '../theme/colors';
-import { CARD_PAD, CONTENT_MAX, GROUP_GAP, GUTTER, HEADER_ROW, HEADER_TOP, SECTION_GAP } from '../theme/metrics';
+import { BRAND, brandGlow, lift, radius, space, TOUCH, type Palette } from '../theme/colors';
+import {
+  CARD_PAD, CONTENT_MAX, GROUP_GAP, GUTTER, HEADER_ROW, HEADER_TOP, SECTION_GAP, TAB_BAR_GAP, TAB_BAR_H,
+} from '../theme/metrics';
 import { useStyles, useTheme } from '../theme/useTheme';
+
+/* ---------- Surfaces ---------- */
+/** True inside a featured (gradient) card: text, badges and buttons switch to their on-gradient colours. */
+const OnBrand = createContext(false);
+export const useOnBrand = () => useContext(OnBrand);
+
+/** The brand gradient as a background layer. The parent sets the shape and clips it (overflow: hidden). */
+export function BrandFill() {
+  return <LinearGradient colors={BRAND} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />;
+}
 
 /* ---------- Text ---------- */
 type Variant = 'title' | 'h2' | 'h3' | 'body' | 'small' | 'caption';
@@ -27,21 +39,22 @@ export function Txt({
   v = 'body', muted, color, style, ...rest
 }: React.ComponentProps<typeof Text> & { v?: Variant; muted?: boolean; color?: string }) {
   const c = useTheme();
-  return <Text {...rest} style={[{ color: color ?? (muted ? c.textMuted : c.text) }, sizes[v], style]} />;
+  const onBrand = useOnBrand();
+  const base = onBrand ? (muted ? c.onPrimaryMuted : c.onPrimary) : muted ? c.textMuted : c.text;
+  return <Text {...rest} style={[{ color: color ?? base }, sizes[v], style]} />;
 }
 
 /* ---------- Top bar ---------- */
 /** Glass circle used for every top-bar control (back, close, settings, theme). Hit area 44 pt. */
 export function IconButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
   const c = useTheme();
-  const shadow = getShadowSoft(c);
   return (
     <PressScale
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       hitSlop={4}
-      style={[styles.iconBtn, { backgroundColor: c.glass, borderColor: c.glassBorder, ...shadow }]}
+      style={[styles.iconBtn, { backgroundColor: c.glass, borderColor: c.glassBorder, boxShadow: lift(c, 3, 10) }]}
     >
       {children}
     </PressScale>
@@ -92,11 +105,11 @@ export function Screen({
       <View style={styles.headerRow}>
         {back === 'close' ? (
           <IconButton label="Close" onPress={goBack}>
-            <X size={20} color={c.text} />
+            <X size={20} color={c.primary} />
           </IconButton>
         ) : back ? (
           <IconButton label="Back" onPress={goBack}>
-            <ArrowLeft size={20} color={c.text} />
+            <ArrowLeft size={20} color={c.primary} />
           </IconButton>
         ) : null}
         <View style={styles.titleSlot}>
@@ -117,7 +130,9 @@ export function Screen({
   const inner = (
     <View style={{ width: '100%', maxWidth: CONTENT_MAX, alignSelf: 'center', gap: SECTION_GAP }}>{children}</View>
   );
-  const pad: ViewStyle = { paddingHorizontal: GUTTER, paddingTop: GROUP_GAP, paddingBottom: space.xxxl };
+  // Tab pages scroll under the floating tab bar, so their last item can still scroll clear of it.
+  const bottom = top ? TAB_BAR_H + Math.max(insets.bottom, TAB_BAR_GAP) + SECTION_GAP : space.xxxl;
+  const pad: ViewStyle = { paddingHorizontal: GUTTER, paddingTop: GROUP_GAP, paddingBottom: bottom };
   const content = scroll ? (
     <ScrollView
       keyboardShouldPersistTaps="handled"
@@ -148,25 +163,44 @@ export function Screen({
 }
 
 /* ---------- Card ---------- */
-const cardStyles = (c: Palette) => {
-  const shadow = getShadowSoft(c);
-  return {
-    card: {
-      backgroundColor: c.glass,
-      borderColor: c.glassBorder,
-      borderWidth: 1,
-      borderRadius: radius.lg,
-      padding: CARD_PAD,
-      gap: GROUP_GAP,
-      overflow: 'hidden',
-      ...shadow,
-    } as ViewStyle,
-  };
-};
+const cardStyles = (c: Palette) => ({
+  card: {
+    backgroundColor: c.surface,
+    borderColor: c.glassBorder,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: CARD_PAD,
+    gap: GROUP_GAP,
+    boxShadow: lift(c),
+  } as ViewStyle,
+  featured: { borderRadius: radius.lg, padding: CARD_PAD, gap: GROUP_GAP, boxShadow: brandGlow(c, 12, 28) } as ViewStyle,
+  edge: { ...StyleSheet.absoluteFill, borderRadius: radius.lg, borderWidth: 1, borderColor: c.onPrimaryFill } as ViewStyle,
+});
 
-export function Card({ children, style }: React.ComponentProps<typeof View>) {
+/**
+ * Content card. `featured` is the one hero card of a page: violet gradient, white text, glowing edge.
+ * The gradient sits in its own clipped layer, so the card itself never clips and its shadow shows.
+ */
+export function Card({ children, style, featured }: React.ComponentProps<typeof View> & { featured?: boolean }) {
+  const c = useTheme();
   const s = useStyles(cardStyles);
-  return <View style={[s.card, style]}>{children}</View>;
+  if (!featured) return <View style={[s.card, style]}>{children}</View>;
+  return (
+    <OnBrand.Provider value>
+      <View style={[s.featured, style]}>
+        <View pointerEvents="none" style={styles.featureClip}>
+          <LinearGradient
+            colors={[c.featureStart, c.featureMid, c.featureEnd]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
+        <View pointerEvents="none" style={s.edge} />
+        {children}
+      </View>
+    </OnBrand.Provider>
+  );
 }
 
 /** Empty list state: one centred line in a card. Same wherever a list can be empty. */
@@ -181,6 +215,10 @@ export function EmptyCard({ children }: { children: string }) {
 /* ---------- Button ---------- */
 type BtnKind = 'primary' | 'secondary' | 'danger';
 
+/**
+ * Pill button. Primary: brand gradient with a soft violet glow. Secondary: lavender. Danger: soft red.
+ * On a featured card, primary and secondary become a white pill so they stand out from the gradient.
+ */
 export function Button({
   label, onPress, kind = 'primary', icon, disabled, style, accessibilityHint,
 }: {
@@ -193,48 +231,15 @@ export function Button({
   accessibilityHint?: string;
 }) {
   const c = useTheme();
-  const shadowMed = getShadowMedium(c);
-
-  if (kind === 'primary') {
-    // Primary uses gradient + shadow
-    return (
-      <PressScale
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityHint={accessibilityHint}
-        accessibilityState={{ disabled: !!disabled }}
-        disabled={disabled}
-        onPress={onPress}
-        wrapperStyle={style}
-        style={{
-          minHeight: 52, paddingHorizontal: space.xl, borderRadius: radius.pill,
-          alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm,
-          opacity: disabled ? 0.45 : 1,
-          overflow: 'hidden',
-          ...shadowMed,
-        }}
-      >
-        <LinearGradient
-          colors={[c.purpleGradStart, c.purpleGradMid, c.purpleGradEnd] as const}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{ flex: 1, paddingHorizontal: space.xl, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm }}
-        >
-          {icon}
-          <Text style={{ color: c.onPrimary, fontSize: 16, fontWeight: '600' }}>{label}</Text>
-        </LinearGradient>
-      </PressScale>
-    );
-  }
-
-  // Secondary and danger with shadows
-  const palette: Record<BtnKind, { bg: string; fg: string }> = {
-    primary: { bg: '', fg: '' }, // Not used (handled above)
-    secondary: { bg: c.accentTint, fg: c.accentInk },
+  const look = useOnBrand() && kind !== 'danger' ? 'inverse' : kind;
+  const p = {
+    primary: { bg: undefined, fg: c.onPrimary },
+    secondary: { bg: c.tint, fg: c.primary },
     danger: { bg: c.dangerBg, fg: c.danger },
-  };
-  const p = palette[kind];
-
+    inverse: { bg: c.onPrimary, fg: c.featureEnd },
+  }[look];
+  // Layout styles (width, alignSelf, flex) go on the outer wrapper, so the pill really fills its slot.
+  // The glow sits on that wrapper too: the pill clips its gradient, and a clipping view would hide its own shadow.
   return (
     <PressScale
       accessibilityRole="button"
@@ -243,17 +248,17 @@ export function Button({
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      wrapperStyle={style}
-      style={{
-        minHeight: 52, paddingHorizontal: space.xl, borderRadius: radius.pill,
-        backgroundColor: p.bg,
-        alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm,
-        opacity: disabled ? 0.45 : 1,
-        ...shadowMed,
-      }}
+      wrapperStyle={[styles.btnWrap, look === 'primary' && !disabled && { boxShadow: brandGlow(c) }, style]}
+      style={[
+        styles.btn,
+        { backgroundColor: p.bg, opacity: disabled ? 0.45 : 1 },
+        look === 'secondary' && { borderWidth: 1, borderColor: c.glassBorder },
+      ]}
     >
-      {icon}
-      <Text style={{ color: p.fg, fontSize: 16, fontWeight: '600' }}>{label}</Text>
+      {look === 'primary' ? <BrandFill /> : null}
+      {/* Wrapped so the icon stacks above the gradient on web, where a bare svg paints under positioned layers. */}
+      {icon ? <View>{icon}</View> : null}
+      <Text style={[styles.btnText, { color: p.fg }]}>{label}</Text>
     </PressScale>
   );
 }
@@ -271,12 +276,12 @@ export function Chip({
       style={{
         minHeight: TOUCH, paddingHorizontal: space.lg, borderRadius: radius.pill,
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-        backgroundColor: selected ? c.primary : c.surface,
+        backgroundColor: selected ? c.tint : c.surface,
         borderWidth: 1, borderColor: selected ? c.primary : c.divider,
       }}
     >
-      {selected && role !== 'button' ? <Check size={16} color={c.onPrimary} /> : null}
-      <Text style={{ color: selected ? c.onPrimary : c.text, fontWeight: '600', fontSize: 14 }}>{label}</Text>
+      {selected && role !== 'button' ? <Check size={16} color={c.primary} /> : null}
+      <Text style={{ color: selected ? c.primary : c.text, fontWeight: '600', fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -286,12 +291,14 @@ export type Tone = 'purple' | 'success' | 'warning' | 'neutral';
 
 export function Badge({ label, tone = 'purple', icon }: { label: string; tone?: Tone; icon?: React.ReactNode }) {
   const c = useTheme();
-  const t = {
-    purple: { bg: c.tint, fg: c.primary },
-    success: { bg: c.successBg, fg: c.successText },
-    warning: { bg: c.warningBg, fg: c.warningText },
-    neutral: { bg: c.inset, fg: c.textMuted },
-  }[tone];
+  const t = useOnBrand()
+    ? { bg: c.onPrimaryFill, fg: c.onPrimary }
+    : {
+        purple: { bg: c.tint, fg: c.primary },
+        success: { bg: c.successBg, fg: c.successText },
+        warning: { bg: c.warningBg, fg: c.warningText },
+        neutral: { bg: c.inset, fg: c.textMuted },
+      }[tone];
   return (
     <View
       style={{
@@ -446,6 +453,13 @@ const styles = StyleSheet.create({
   pageTitle: { fontSize: 22, fontWeight: '700', lineHeight: 28, letterSpacing: -0.2 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   iconBtn: { width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  featureClip: { ...StyleSheet.absoluteFill, borderRadius: radius.lg, overflow: 'hidden' },
+  btnWrap: { borderRadius: radius.pill },
+  btn: {
+    minHeight: 52, paddingHorizontal: space.xl, borderRadius: radius.pill, overflow: 'hidden',
+    alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm,
+  },
+  btnText: { fontSize: 16, fontWeight: '600' },
   footer: { paddingHorizontal: GUTTER, paddingTop: GROUP_GAP },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 28 },
 });

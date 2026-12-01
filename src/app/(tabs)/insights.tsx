@@ -48,7 +48,7 @@ export default function Insights() {
   return (
     <Screen top title="Insights">
       <Section title="Today's check-in">
-        <Card>
+        <Card featured>
           <Txt v="caption" muted>{formatDate(now, true)}</Txt>
           <Stack gap={space.xl}>
             <Labelled label="Sleep">

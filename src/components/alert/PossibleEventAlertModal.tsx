@@ -1,7 +1,6 @@
 import { TriangleAlert, X } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeOut } from 'react-native-reanimated';
 import { space } from '../../theme/colors';
 import { useTheme } from '../../theme/useTheme';
 import { RollingNumber } from '../common/RollingNumber';
@@ -18,8 +17,8 @@ interface Props {
 }
 
 /**
- * Centred warning content for a possible event. The ring empties in step with the displayed second and
- * fades out at 0; the number rolls down to 0 in the centre. Simulated: it never contacts anyone.
+ * Centred warning content for a possible event. The ring drains continuously and is empty at 12 o'clock
+ * when the number in the centre reaches 0. Simulated: it never contacts anyone.
  */
 export function PossibleEventAlertModal({ secondsLeft, total, onCancel, footnote }: Props) {
   const c = useTheme();
@@ -34,11 +33,9 @@ export function PossibleEventAlertModal({ secondsLeft, total, onCancel, footnote
         <Txt muted style={styles.center}>Are you okay? Cancel if this was a mistake.</Txt>
       </View>
       <View style={styles.dial}>
-        {secondsLeft > 0 ? (
-          <Animated.View exiting={FadeOut.duration(320)} style={StyleSheet.absoluteFill}>
-            <CountdownRing progress={secondsLeft / total} size={DIAL} stroke={12} color={c.warning} />
-          </Animated.View>
-        ) : null}
+        <View style={StyleSheet.absoluteFill}>
+          <CountdownRing durationMs={total * 1000} size={DIAL} stroke={12} color={c.warning} />
+        </View>
         <View style={styles.centre} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${secondsLeft} ${unit} to cancel`}>
           <RollingNumber value={secondsLeft} size={60} width={120} />
           <Txt v="caption" muted>{unit}</Txt>

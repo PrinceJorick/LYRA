@@ -3,7 +3,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   cancelAnimation, Easing, runOnJS, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming,
 } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 import { seizeitPulse } from '../../services/signal/pulse';
 import { useTheme } from '../../theme/useTheme';
 
@@ -14,6 +14,7 @@ const WAVE_W = 240; // same width as the wordmark block, so the trace is centred
 const WAVE_H = 40;
 const AMP = 17; // half-height of the trace in points
 const SAMPLES = 72; // 18 s of recording at 4 Hz
+const HALO = 220;
 const DRAW_MS = 1500;
 const TOTAL_MS = 2300;
 
@@ -68,7 +69,7 @@ export function LyraLoadingScreen({ onDone }: Props) {
     transform: [{ translateY: 14 * (1 - mark.value) }, { scale: 0.92 + 0.08 * mark.value }],
   }));
   const haloStyle = useAnimatedStyle(() => ({
-    opacity: 0.08 + 0.12 * halo.value,
+    opacity: 0.22 + 0.22 * halo.value,
     transform: [{ scale: 0.9 + 0.16 * halo.value }],
   }));
   const wordStyle = useAnimatedStyle(() => ({ opacity: word.value, transform: [{ translateY: 8 * (1 - word.value) }] }));
@@ -77,7 +78,19 @@ export function LyraLoadingScreen({ onDone }: Props) {
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.root, { backgroundColor: c.background }, root]} accessibilityLabel="Loading LYRA">
       <View style={styles.stack}>
-        <Animated.View style={[styles.halo, { backgroundColor: c.primary }, haloStyle]} />
+        {/* Soft violet glow that fades to nothing at its edge, so it breathes without a visible rim. */}
+        <Animated.View style={[styles.halo, haloStyle]}>
+          <Svg width={HALO} height={HALO}>
+            <Defs>
+              <RadialGradient id="halo" cx="50%" cy="50%" r="50%">
+                <Stop offset="0" stopColor={c.primary} stopOpacity={1} />
+                <Stop offset="0.55" stopColor={c.primary} stopOpacity={0.35} />
+                <Stop offset="1" stopColor={c.primary} stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Circle cx={HALO / 2} cy={HALO / 2} r={HALO / 2} fill="url(#halo)" />
+          </Svg>
+        </Animated.View>
         <Animated.View style={markStyle}>
           <Image source={MARK} style={styles.mark} resizeMode="contain" tintColor={c.isDark ? '#FFFFFF' : undefined} />
         </Animated.View>
@@ -105,7 +118,7 @@ export function LyraLoadingScreen({ onDone }: Props) {
 const styles = StyleSheet.create({
   root: { alignItems: 'center', justifyContent: 'center', gap: 28, zIndex: 10 },
   stack: { width: 220, height: 220, alignItems: 'center', justifyContent: 'center' },
-  halo: { position: 'absolute', width: 200, height: 200, borderRadius: 100 },
+  halo: { position: 'absolute', width: HALO, height: HALO },
   mark: { width: 170, height: 170 },
   wordWrap: { alignItems: 'center', gap: 4, width: WAVE_W },
   wave: { marginVertical: 10 },

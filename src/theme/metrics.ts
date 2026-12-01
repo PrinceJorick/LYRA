@@ -14,3 +14,6 @@ export const GROUP_GAP = 12;
 export const CARD_PAD = 16;
 /** Maximum content width on large screens; content centres beyond it. */
 export const CONTENT_MAX = 560;
+/** Floating tab bar: pill height, and its minimum gap to the bottom edge. Tab pages pad their content past it. */
+export const TAB_BAR_H = 64;
+export const TAB_BAR_GAP = 12;

@@ -1,9 +1,11 @@
 import React, { useEffect, useId, useState } from 'react';
 import { Image, Text, View, type LayoutChangeEvent } from 'react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedProps, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation, Easing, ReduceMotion, useAnimatedProps, useSharedValue, withRepeat, withTiming,
+} from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '../theme/useTheme';
-import { Txt } from './ui';
+import { Txt, useOnBrand } from './ui';
 
 /* ---------- Brand ---------- */
 // assets/lyra-mark.png is the supplied side-profile head logo, converted to a transparent
@@ -101,9 +103,12 @@ export function Waveform({ values, height = 56, color }: { values: number[]; hei
 /* ---------- Battery ---------- */
 export function Battery({ percent }: { percent: number }) {
   const c = useTheme();
+  const onBrand = useOnBrand();
   const level = Math.max(0, Math.min(100, Math.round(percent)));
   const low = level <= 20;
-  const fill = low ? c.warning : c.success;
+  const fill = onBrand ? (low ? c.warningOnBrand : c.successOnBrand) : low ? c.warning : c.success;
+  const frame = onBrand ? c.onPrimaryMuted : c.textMuted;
+  const number = onBrand ? c.onPrimary : low ? c.warningText : c.successText;
   return (
     <View
       accessible
@@ -113,33 +118,42 @@ export function Battery({ percent }: { percent: number }) {
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <View
           style={{
-            width: 34, height: 16, borderRadius: 6, borderWidth: 1.5, borderColor: c.textMuted,
+            width: 34, height: 16, borderRadius: 6, borderWidth: 1.5, borderColor: frame,
             padding: 2, justifyContent: 'center',
           }}
         >
           <View style={{ width: `${Math.max(6, level)}%`, height: '100%', borderRadius: 3, backgroundColor: fill }} />
         </View>
-        <View style={{ width: 2.5, height: 6, marginLeft: 1, borderTopRightRadius: 2, borderBottomRightRadius: 2, backgroundColor: c.textMuted }} />
+        <View style={{ width: 2.5, height: 6, marginLeft: 1, borderTopRightRadius: 2, borderBottomRightRadius: 2, backgroundColor: frame }} />
       </View>
-      <Text style={{ color: low ? c.warningText : c.successText, fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'], lineHeight: 16 }}>
+      <Text style={{ color: number, fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'], lineHeight: 16 }}>
         {level}%
       </Text>
     </View>
   );
 }
 
+/**
+ * Countdown dial, like a kitchen timer: full at mount, it drains at a constant rate for `durationMs` and
+ * ends empty at 12 o'clock. The arc's free end runs back round to the top as time runs out.
+ */
 export function CountdownRing({
-  progress, size = 240, stroke = 14, color, children,
-}: { progress: number; size?: number; stroke?: number; color?: string; children?: React.ReactNode }) {
+  durationMs, size = 240, stroke = 14, color, children,
+}: { durationMs: number; size?: number; stroke?: number; color?: string; children?: React.ReactNode }) {
   const c = useTheme();
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
-  // Depletion eases between the 1 s ticks, so the ring stays in step with the real remaining time.
-  const animated = useSharedValue(1);
+  const left = useSharedValue(1);
   useEffect(() => {
-    animated.value = withTiming(Math.max(0, Math.min(1, progress)), { duration: 950, easing: Easing.linear });
-  }, [progress, animated]);
-  const arc = useAnimatedProps(() => ({ strokeDashoffset: circ * (1 - animated.value) }));
+    // Runs even with reduced motion: it carries the time left, and skipping to empty would misread as 0.
+    left.value = withTiming(0, { duration: durationMs, easing: Easing.linear, reduceMotion: ReduceMotion.Never });
+    return () => cancelAnimation(left);
+  }, [durationMs, left]);
+  const arc = useAnimatedProps(() => ({
+    strokeDashoffset: circ * (1 - left.value),
+    // A round cap leaves a dot at 12 o'clock even at zero length, so the last 2% fades as it arrives there.
+    strokeOpacity: Math.min(1, left.value * 50),
+  }));
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>

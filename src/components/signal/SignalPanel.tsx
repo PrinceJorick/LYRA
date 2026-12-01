@@ -82,9 +82,9 @@ function Controls({
         accessibilityLabel="Reset"
         hitSlop={6}
         onPress={onReset}
-        style={[styles.reset, { borderColor: c.divider, backgroundColor: c.surface }]}
+        style={[styles.reset, { borderColor: c.glassBorder, backgroundColor: c.tint }]}
       >
-        <RotateCcw size={18} color={c.text} />
+        <RotateCcw size={18} color={c.primary} />
       </PressScale>
     </View>
   );

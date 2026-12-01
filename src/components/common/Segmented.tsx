@@ -3,6 +3,7 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, View, type LayoutChange
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../theme/useTheme';
+import { BrandFill, useOnBrand } from '../ui';
 
 export interface SegOption<T extends string> {
   value: T;
@@ -10,8 +11,9 @@ export interface SegOption<T extends string> {
 }
 
 /**
- * Segmented control on an inset track. The active capsule slides with a spring; reduced motion moves
- * it at once. `value` may be null (nothing chosen yet).
+ * Segmented control on an inset track. The active capsule (brand gradient) slides with a spring; reduced
+ * motion moves it at once. On a featured card the track is frosted and the capsule white. `value` may be
+ * null (nothing chosen yet).
  */
 export function Segmented<T extends string>({
   options, value, onChange, accessibilityLabel, compact,
@@ -23,6 +25,7 @@ export function Segmented<T extends string>({
   compact?: boolean;
 }) {
   const c = useTheme();
+  const onBrand = useOnBrand();
   const [width, setWidth] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
   const index = Math.max(0, options.findIndex((o) => o.value === value));
@@ -48,11 +51,15 @@ export function Segmented<T extends string>({
   return (
     <View
       onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
-      style={[styles.track, { backgroundColor: c.inset }]}
+      style={[styles.track, { backgroundColor: onBrand ? c.onPrimaryFill : c.inset }]}
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
     >
-      {seg && hasValue ? <Animated.View pointerEvents="none" style={[styles.capsule, { backgroundColor: c.primary }, capsule]} /> : null}
+      {seg && hasValue ? (
+        <Animated.View style={[styles.capsule, onBrand && { backgroundColor: c.onPrimary }, capsule]}>
+          {onBrand ? null : <BrandFill />}
+        </Animated.View>
+      ) : null}
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -69,7 +76,11 @@ export function Segmented<T extends string>({
             style={styles.seg}
           >
             <Text
-              style={[styles.label, compact && styles.labelCompact, { color: on ? c.onPrimary : c.textMuted, fontWeight: on ? '700' : '600' }]}
+              style={[
+                styles.label,
+                compact && styles.labelCompact,
+                { color: on ? (onBrand ? c.featureEnd : c.onPrimary) : onBrand ? c.onPrimary : c.textMuted, fontWeight: on ? '700' : '600' },
+              ]}
               numberOfLines={1}
             >
               {o.label}
@@ -83,7 +94,7 @@ export function Segmented<T extends string>({
 
 const styles = StyleSheet.create({
   track: { flexDirection: 'row', borderRadius: 999, padding: 4 },
-  capsule: { position: 'absolute', top: 4, bottom: 4, left: 4, borderRadius: 999 },
+  capsule: { position: 'absolute', top: 4, bottom: 4, left: 4, borderRadius: 999, overflow: 'hidden', pointerEvents: 'none' },
   seg: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   label: { fontSize: 14 },
   labelCompact: { fontSize: 13 },

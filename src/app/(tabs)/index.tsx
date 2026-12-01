@@ -33,14 +33,14 @@ export default function Home() {
       </Enter>
 
       <Enter index={1}>
-        <Card style={styles.pod}>
+        <Card featured style={styles.pod}>
           <View style={styles.podRow}>
             <View style={styles.podText}>
               <DemoBadge label="Demo" />
               <Txt v="h2">LYRA Pod</Txt>
               <View style={styles.status}>
-                <ConnectionLink color={connected ? c.success : c.textMuted} connected={connected} />
-                <Txt v="small" color={connected ? c.successText : c.textMuted} style={{ fontWeight: '600' }}>
+                <ConnectionLink color={connected ? c.successOnBrand : c.onPrimaryMuted} connected={connected} />
+                <Txt v="small" muted={!connected} style={{ fontWeight: '600' }}>
                   {connected ? 'Connected (Demo)' : 'Not connected'}
                 </Txt>
               </View>

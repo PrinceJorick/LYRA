@@ -50,7 +50,7 @@ export default function Care() {
           ))
         )}
         {dial ? <Txt v="caption" muted accessibilityLiveRegion="polite">{dial}</Txt> : null}
-        <Button kind="secondary" label="Add contact" icon={<UserPlus size={18} color={c.accentInk} />} onPress={() => router.push('/caregiver')} />
+        <Button kind="secondary" label="Add contact" icon={<UserPlus size={18} color={c.primary} />} onPress={() => router.push('/caregiver')} />
       </Section>
 
       <Section title="Simulated message">
