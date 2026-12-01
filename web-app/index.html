@@ -8,7 +8,7 @@
 <meta name="description" content="Interactive, fully simulated demonstration of the LYRA upper-arm sEMG + IMU research prototype. No physical pod exists yet.">
 <style>
 :root {
-  --ground: #F2F2F7;
+  --ground: #F6F5FB;
   --surface: #FFFFFF;
   --surface-2: #F7F7FA;
   --ink: #1C1C1E;
@@ -79,7 +79,7 @@ button { font: inherit; color: inherit; }
 .topbar { position: sticky; top: 0; z-index: 50; padding: 10px 16px 0; pointer-events: none; }
 .topbar .wrap { position: relative; isolation: isolate; pointer-events: auto; display: flex; align-items: center; gap: 10px; width: max-content; max-width: 100%; height: 56px; margin: 0 auto; padding: 0 6px 0 18px; border-radius: 999px; }
 .topbar .wrap::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgba(255,255,255,0.96); border: 1px solid rgba(60,60,67,0.10); box-shadow: 0 10px 30px rgba(30,20,60,0.10), 0 1px 2px rgba(0,0,0,0.05); } /* glass on a pseudo-element: a filter on .wrap would trap the fixed phone tab bar inside it */
-.wordmark { font-weight: 700; letter-spacing: 0.22em; font-size: 1.05rem; text-decoration: none; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.wordmark { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin-left: -12px; text-decoration: none; }
 .wordmark img { display: block; height: 26px; width: auto; }
 .navlinks { position: relative; display: flex; gap: 2px; margin-left: 6px; }
 .navlinks::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--w, 0); transform: translateX(var(--x, 0)); border-radius: 999px; background: var(--tint-soft); opacity: var(--o, 0); transition: transform 260ms var(--ease-out), width 260ms var(--ease-out), opacity var(--t-out); }
@@ -201,7 +201,8 @@ th { font-weight: 600; color: var(--muted); }
 
 /* ---------- Homepage story ---------- */
 .btn.small { min-height: 34px; padding: 0 14px; font-size: var(--step--1); }
-.topbar .btn.small { flex: none; min-height: 44px; padding: 0 18px; font-size: 0.875rem; }
+.topbar .btn.small { flex: none; min-height: 44px; padding: 0 18px; font-size: 0.875rem; background: var(--tint-soft); border-color: transparent; color: var(--violet-ink); font-weight: 600; }
+.topbar .btn.small:hover { background: var(--tint-soft-2); }
 /* Phones and tablets: the section links become a floating tab bar at the bottom, in thumb reach */
 @media (max-width: 960px) {
   .topbar .wrap { width: 100%; justify-content: space-between; }
@@ -211,56 +212,66 @@ th { font-weight: 600; color: var(--muted); }
   .navlinks .lg { display: none; } .navlinks .sm { display: inline; }
   body { padding-bottom: 88px; } /* the last content clears the tab bar */
 }
-/* Dashboard: the live simulator is the hero, the 3D a small look-only preview. iOS patterns: large title, grouped cards, segmented control, sheet alert. */
-.dash { padding: 14px 0 32px; }
-.dash-head { max-width: 1480px; margin: 0 auto 14px; padding: 0 16px; display: grid; gap: 12px 40px; align-items: end; }
-@media (min-width: 900px) { .dash-head { grid-template-columns: minmax(0, 1fr) auto; } }
-.dash h1 { font-size: clamp(1.75rem, 1rem + 1.6vw, 2.5rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; }
-.dash-head .hero-note { margin-top: 6px; max-width: 78ch; font-size: 0.9375rem; line-height: 1.4; color: var(--muted); }
-.dash-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.dash-actions .btn { min-height: 48px; padding: 0 22px; font-weight: 600; font-size: 1.0625rem; }
-.dash-actions .btn:not(.primary), .topbar .btn.small { background: var(--tint-soft); border-color: transparent; color: var(--violet-ink); font-weight: 600; }
-.dash-actions .btn:not(.primary):hover, .topbar .btn.small:hover { background: var(--tint-soft-2); }
-@media (max-width: 640px) { .dash-actions .btn { flex: 1 1 100%; } .dash-actions [data-open="hardware"] { display: none; } } /* the top bar keeps the 3D button on phones */
-.dash-grid { max-width: 1480px; margin: 0 auto; padding: 0 16px; display: grid; gap: 16px; }
+/* Dashboard: the monitor is the page. One white panel (controls, signals, interpretation) with the phone beside it. */
+.dash { --gap: clamp(20px, min(3vw, 4vh), 48px); padding: var(--gap) 0; } /* one unit above, below and between: the margins mirror */
+.dash .lab { gap: var(--gap); }
+.dash-grid { max-width: 1400px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 56px); display: grid; gap: 16px; }
 .dash-test { display: grid; gap: 12px; align-content: start; min-width: 0; }
-.dash-test-head { display: grid; gap: 8px; }
-/* Progress strip: the four segments fill in turn; red only on Possible Event */
-.demo-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.demo-steps li { position: relative; min-width: 0; padding-top: 12px; font: 600 0.8125rem/1.25 var(--font); color: var(--muted); transition: color var(--t-in) var(--ease-out); }
-.demo-steps li::before, .demo-steps li::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 4px; background: var(--fill); }
+/* Step strip in the Event status cell: four bars fill in turn, red only on Possible Event; the labels are for screen readers */
+.demo-steps { list-style: none; margin: 2px 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.demo-steps li { position: relative; min-width: 0; height: 4px; font-size: 0; overflow: hidden; }
+.demo-steps li::before, .demo-steps li::after { content: ""; position: absolute; inset: 0; border-radius: 4px; background: var(--fill); }
 .demo-steps li::after { background: var(--violet); transform: scaleX(0); transform-origin: left; transition: transform var(--t-in) var(--ease-out), background var(--t-in); }
-.demo-steps li[data-s="done"] { color: var(--ink); }
 .demo-steps li[data-s="done"]::after, .demo-steps li[data-s="now"]::after { transform: scaleX(1); }
-.demo-steps li[data-s="now"] { color: var(--violet-ink); }
-.demo-steps li[data-s="now"][data-n="3"] { color: var(--alert); }
 .demo-steps li[data-s="now"][data-n="3"]::after { background: var(--alert); }
-@media (max-width: 640px) { .demo-steps li { min-height: calc(12px + 2.5em); font-size: 0.75rem; } } /* live labels wrap to two lines without moving the page */
-/* Simulator card: the step tracker tells the story here; the full simulation shows the numbers */
-.dash .lab-main { border: 0; border-radius: var(--radius-card); }
+/* Simulator panel */
+.dash .lab-main { border: 1px solid var(--hair); border-radius: var(--radius-card); box-shadow: 0 1px 2px rgba(30,20,60,0.04), 0 14px 36px -18px rgba(30,20,60,0.18); }
 .dash .telemetry, .dash .coh, .dash .coh + p, .dash .scope-key, .dash #simGap, .dash #simReset, .dash .podbtn-wrap .seg { display: none; }
-.dash .scope-foot { gap: 4px 12px; padding: 8px 14px 10px; font-size: 0.75rem; }
-.dash .scenario-bar { padding: 10px 12px; }
+.dash .scope-foot { gap: 4px 18px; padding: 10px 28px 18px; font-size: 0.75rem; border-top: 0; }
+.dash .scenario-bar { padding: 18px 24px; }
+.dash .scope-head { padding: 22px 28px 6px; }
+.dash .scope-wrap { padding: 8px 20px 4px; }
+/* Interpretation: three cells under the signals; only values the simulator computes */
+.interp { display: none; }
+.dash .interp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--hair); }
+.ip { display: grid; gap: 6px; align-content: start; padding: 20px 28px 24px; min-width: 0; }
+.ip + .ip { border-left: 1px solid var(--hair); }
+.ip-k { font-size: 0.75rem; font-weight: 500; color: var(--muted); }
+.ip-v { display: flex; align-items: center; gap: 8px; font-size: 1.0625rem; font-weight: 600; line-height: 1.25; }
+.ip-s { font-size: 0.75rem; line-height: 1.4; color: var(--muted); }
+#iState::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+#iState[data-s="ACCUMULATING"]::before { background: var(--warn); }
+#iState[data-s="POSSIBLE_EVENT"] { color: var(--alert); } #iState[data-s="POSSIBLE_EVENT"]::before { background: var(--alert); }
+#iState[data-s="COOLDOWN"]::before { background: var(--info); }
+.ip-bar { position: relative; height: 6px; margin: 3px 0 1px; border-radius: 6px; background: var(--fill); }
+.ip-bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: #A9A49A; transition: width 400ms var(--ease-out), background 400ms; }
+.ip-bar s { position: absolute; top: -3px; bottom: -3px; left: 97%; width: 2px; border-radius: 1px; background: var(--alert); }
+@media (max-width: 640px) {
+  .dash .interp { grid-template-columns: 1fr; } .ip + .ip { border-left: 0; border-top: 1px solid var(--hair); }
+  .dash .scenario-bar { padding: 16px; } .dash .scope-head { padding: 18px 18px 4px; } .dash .scope-wrap { padding: 8px 10px 4px; } .dash .scope-foot { padding: 10px 18px 16px; } .ip { padding: 18px 20px 20px; }
+}
 /* Phone: laid out at its real 300 × 620 size, then zoomed to fit by fitPhone(), so it keeps true iPhone proportions */
-.dash .podbtn-shell { gap: 12px; padding: 6px 16px 6px 6px; }
-.dash .podbtn { width: 44px; height: 44px; flex: none; }
-.dash .podbtn-shell .t span { display: block; line-height: 1.3; }
+.dash .podbtn-shell { width: min(100%, var(--pw, 300px)); }
 @media (min-width: 1100px) {
-  .dash { display: flex; flex-direction: column; height: calc(100svh - 66px); min-height: 560px; max-height: 1100px; padding-bottom: 16px; }
-  .dash-head { width: 100%; } /* auto margins in a flex column would shrink it */
+  .dash { display: flex; flex-direction: column; height: calc(100svh - 66px); min-height: 600px; max-height: 1100px; }
   .dash-grid { flex: 1 1 auto; min-height: 0; width: 100%; }
-  .dash-test { grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
-  .dash .lab { grid-template-columns: minmax(0, 1fr) var(--pw, 300px); grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 16px; min-height: 0; }
+  .dash-test { grid-template-rows: minmax(0, 1fr); min-height: 0; }
+  .dash .lab { grid-template-columns: minmax(0, 1fr) var(--pw, 300px); grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 0; }
   .dash .lab-main { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
-  .dash .scope-wrap { flex: 1 1 auto; min-height: 180px; }
-  .dash #scope { position: absolute; inset: 8px 8px 4px; width: calc(100% - 16px); height: calc(100% - 12px); }
+  .dash .scope-wrap { flex: 1 1 auto; min-height: 220px; }
+  .dash #scope { position: absolute; inset: 8px 20px 4px; width: calc(100% - 40px); height: calc(100% - 12px); }
   .dash .lab-side { position: static; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
-  .dash .phone-col { gap: 10px; }
+  .dash .phone-col { gap: 16px; }
+}
+@media (min-width: 1100px) and (max-height: 820px) { /* projector heights: keep the air, give the signals the height */
+  .dash .scenario-bar { padding: 12px 24px; }
+  .dash .scope-head { padding: 14px 28px 2px; }
+  .dash .scope-foot { padding: 6px 28px 12px; }
+  .ip { padding: 14px 28px 16px; }
 }
 .status-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; color: var(--violet-ink); background: var(--violet-soft); padding: 6px 11px; border-radius: 999px; margin-bottom: 22px; }
 .status-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
 .ctas { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; }
-.hero-note { margin-top: 18px; font-size: var(--step--1); color: var(--muted); max-width: 46ch; }
 .arch-visual img { width: 100%; height: auto; display: block; }
 .arch-visual figcaption { font-size: 0.75rem; color: var(--muted); margin-top: 6px; text-align: right; }
 .story { padding: 88px 0; }
@@ -461,15 +472,28 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .lab { display: grid; gap: 20px; }
 @media (min-width: 1100px) { .lab { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; } .lab-side { position: sticky; top: 72px; } }
 .lab-main { container-type: inline-size; }
-.scenario-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--hair); }
-.seg-scn { position: relative; display: inline-flex; padding: 0 3px; border-radius: 999px; background: var(--fill); }
-.seg-scn::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 0; width: var(--w, 0); transform: translateX(var(--x, 0)); border-radius: 999px; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 1px rgba(0,0,0,0.04); transition: transform 260ms var(--ease-out), width 260ms var(--ease-out); }
-.scenario-bar .sbtn { position: relative; min-height: 44px; padding: 0 13px; border: 0; border-radius: 999px; background: none; font: 600 0.8125rem var(--font); color: var(--ink); white-space: nowrap; cursor: pointer; }
+.scenario-bar { display: flex; gap: 8px 10px; flex-wrap: wrap; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--hair); }
+.scn-scroll { display: flex; gap: 8px; align-items: center; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.scn-scroll::-webkit-scrollbar { display: none; }
+.lab-view .scn-scroll { flex-wrap: wrap; overflow: visible; }
+.seg-scn { position: relative; flex: none; display: inline-flex; padding: 0 3px; border-radius: 999px; background: #F0EEF7; }
+.seg-scn::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 0; width: var(--w, 0); transform: translateX(var(--x, 0)); border-radius: 999px; background: var(--violet); box-shadow: 0 2px 6px rgba(94,68,214,0.30); transition: transform 260ms var(--ease-out), width 260ms var(--ease-out); }
+.scenario-bar .sbtn { position: relative; min-height: 44px; padding: 0 13px; border: 0; border-radius: 999px; background: none; font: 600 0.8125rem var(--font); color: var(--ink-2); white-space: nowrap; cursor: pointer; transition: color 200ms; }
+.scenario-bar .sbtn[aria-pressed="true"] { color: #fff; }
 .sbtn .sm { display: none; }
 @container (max-width: 640px) { .sbtn .lg { display: none; } .sbtn .sm { display: inline; } }
-.scenario-bar .act { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--fill); font: 600 0.8125rem var(--font); color: var(--ink); cursor: pointer; }
-.scenario-bar .to-lab { margin-left: auto; min-height: 44px; padding: 0 4px 0 10px; border: 0; background: none; font: 600 0.875rem var(--font); color: var(--violet-ink); cursor: pointer; }
-.lab-view .to-lab { display: none; }
+.scenario-bar .act { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #F0EEF7; font: 600 0.8125rem var(--font); color: var(--ink); cursor: pointer; }
+.scenario-bar .run { margin-left: auto; min-height: 44px; padding: 0 18px; font-weight: 600; font-size: 0.875rem; }
+@container (max-width: 640px) { .scn-scroll { flex-basis: 100%; } .scenario-bar .run { margin-left: 0; } }
+.scenario-bar .to-lab { min-height: 44px; padding: 0 4px 0 10px; border: 0; background: none; font: 600 0.875rem var(--font); color: var(--violet-ink); cursor: pointer; }
+.lab-view .to-lab, .lab-view .run { display: none; }
+/* Signal overview header with the time range */
+.scope-head { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; padding: 12px 16px 0; }
+.scope-head h3 { font-size: 0.9375rem; font-weight: 600; }
+.rng { margin-left: auto; display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #F0EEF7; }
+.rng button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: none; font: 600 0.75rem var(--font); color: var(--ink-2); cursor: pointer; }
+.rng button[aria-pressed="true"] { background: var(--violet); color: #fff; }
+@media (pointer: coarse) { .rng button { min-height: 44px; } }
 .scope-wrap { position: relative; padding: 8px 8px 4px; }
 #scope { width: 100%; height: 470px; display: block; }
 @media (max-width: 640px) { #scope { height: 430px; } }
@@ -524,6 +548,16 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .ios-card { background: #fff; border-radius: 12px; padding: 12px 14px; }
 .ios-card .k { font-size: 11px; color: var(--muted); }
 .ios-card .v { font-size: 15px; font-weight: 600; margin-top: 1px; }
+#phStatus { display: flex; align-items: center; gap: 7px; }
+#phStatus::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+#phStatus[data-m="alert"] { color: var(--alert); } #phStatus[data-m="alert"]::before { background: var(--alert); }
+#phStatus[data-m="cancel"]::before { background: var(--muted); } #phStatus[data-m="dispatch"]::before { background: var(--warn); }
+.ios-list { background: #fff; border-radius: 12px; padding-left: 14px; }
+.ios-list div { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 14px 9px 0; font-size: 13px; }
+.ios-list div + div { border-top: 0.5px solid #C6C6C8; }
+.ios-list span { color: var(--ink-2); }
+.ios-list b { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.ios-list .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
 .hist { flex: 1; min-height: 0; overflow: auto; }
 .hist h5 { margin: 4px 0 6px 14px; font-size: 11px; color: var(--muted); font-weight: 500; }
 .hist ul { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 12px; }
@@ -555,11 +589,19 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .ios-btn.done { background: #E5E5EA; color: var(--ink); }
 .result-icon { width: 64px; height: 64px; border-radius: 99px; display: grid; place-items: center; }
 .podbtn-wrap { display: grid; justify-items: center; gap: 8px; width: 100%; }
-.podbtn-shell { display: flex; align-items: center; gap: 16px; background: var(--surface); border: 1px solid var(--hair); border-radius: 999px; padding: 10px 18px 10px 10px; }
-.podbtn { width: 56px; height: 56px; border-radius: 99px; border: 0; cursor: pointer; background: radial-gradient(circle at 35% 30%, #F4F2FF 0%, #D9D3F5 55%, #BDB3EC 100%); box-shadow: 0 3px 0 #8F82D4, 0 6px 12px rgba(60,40,140,0.25), inset 0 1px 0 #fff; transition: transform .07s, box-shadow .07s; }
-.podbtn:active, .podbtn.pressed { transform: translateY(3px); box-shadow: 0 0 0 #8F82D4, 0 2px 4px rgba(60,40,140,0.25), inset 0 1px 0 #fff; }
-.podbtn-shell .t b { display: block; font-size: var(--step--1); }
-.podbtn-shell .t span { font-size: 0.75rem; color: var(--muted); }
+.podbtn-shell { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--hair); border-radius: 22px; padding: 9px 18px 9px 9px; box-shadow: 0 1px 2px rgba(30,20,60,0.04), 0 14px 36px -18px rgba(30,20,60,0.18); }
+/* pearl cap like real hardware: sinks on press, springs back */
+.podbtn { position: relative; flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 50% 28%, #FFFFFF 0%, #F5F3FA 55%, #E3DEF1 100%); box-shadow: inset 0 -1px 2px rgba(60,40,140,0.10), 0 0 0 1px rgba(30,20,60,0.08), 0 1px 1px rgba(30,20,60,0.10), 0 6px 14px -4px rgba(60,40,140,0.32); transition: transform 420ms var(--spring), box-shadow 420ms var(--ease-out); }
+.podbtn::after { content: ""; position: absolute; inset: 16px; border: 2px solid var(--violet); border-radius: 50%; transition: border-color var(--t-in); }
+.podbtn:active, .podbtn.pressed { transform: scale(0.92); box-shadow: inset 0 1px 3px rgba(60,40,140,0.20), 0 0 0 1px rgba(30,20,60,0.10), 0 1px 2px rgba(30,20,60,0.12); transition-duration: 80ms; }
+.podbtn-shell .t b { display: block; font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; }
+.podbtn-shell .t span { display: block; font-size: 0.75rem; line-height: 1.35; color: var(--muted); }
+/* while the phone shows the alert, a ring pings from the button: it is the other way to cancel */
+.podbtn::before { content: ""; position: absolute; inset: -1px; border: 2px solid var(--alert); border-radius: 50%; opacity: 0; pointer-events: none; }
+.phone-col:has(#phAlert.show) .podbtn::before { animation: podPing 1.4s var(--ease-out) infinite; }
+.phone-col:has(#phAlert.show) .podbtn::after { border-color: var(--alert); }
+@keyframes podPing { from { opacity: 0.7; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .phone-col:has(#phAlert.show) .podbtn::before { opacity: 0.6; transform: scale(1.15); } }
 
 /* Lifecycle */
 .life { display: grid; gap: 16px; }
@@ -637,7 +679,6 @@ footer .wrap { display: grid; gap: 14px; }
   <div class="wrap">
     <a class="wordmark" href="#top" aria-label="LYRA, back to top">
       <img src="assets/lyra-mark.png" width="18" height="24" alt="">
-      LYRA
     </a>
     <nav class="navlinks" aria-label="Sections">
       <a href="#dash" aria-label="Live demo"><span class="lg">Live demo</span><span class="sm">Demo</span></a>
@@ -653,29 +694,9 @@ footer .wrap { display: grid; gap: 14px; }
 <main id="top">
 
 <section class="dash" id="dash" aria-labelledby="hero-title">
-  <div class="dash-head">
-    <div>
-      <h1 id="hero-title">Understanding the signals. Recognizing the event.</h1>
-      <p class="hero-note">Upper-arm research prototype for possible convulsive seizures. Everything here is simulated.</p>
-    </div>
-    <div class="dash-actions">
-      <button type="button" class="btn primary" id="demoRun">Run the live demo</button>
-      <button type="button" class="btn" data-open="hardware">Try the 3D model</button>
-    </div>
-  </div>
+  <h1 id="hero-title" class="sr">LYRA live demo: simulated upper-arm signals and companion phone</h1>
   <div class="dash-grid">
-    <div class="dash-test" id="dashTest" role="region" aria-labelledby="dashTestTitle">
-      <div class="dash-test-head">
-        <h2 id="dashTestTitle" class="sr">Live demo</h2>
-        <ol class="demo-steps" id="demoSteps">
-          <li data-n="1">Signals rise</li>
-          <li data-n="2">3 windows in a row</li>
-          <li data-n="3">Possible Event</li>
-          <li data-n="4">Cancel or notify</li>
-        </ol>
-        <p class="sr" id="demoSay" aria-live="polite"></p>
-      </div>
-    </div>
+    <div class="dash-test" id="dashTest" role="region" aria-label="Live demo"></div>
   </div>
 </section>
 
@@ -1018,6 +1039,7 @@ footer .wrap { display: grid; gap: 14px; }
     <div class="lab">
       <div class="card lab-main">
         <div class="scenario-bar">
+          <div class="scn-scroll">
           <div class="seg-scn" role="group" aria-label="Scenario">
             <button class="sbtn" data-scn="RESTING" aria-pressed="true">Resting</button>
             <button class="sbtn" data-scn="ARM_MOTION" aria-pressed="false" aria-label="Arm motion"><span class="lg">Arm motion</span><span class="sm">Motion</span></button>
@@ -1027,16 +1049,52 @@ footer .wrap { display: grid; gap: 14px; }
           <button class="act" id="simPlay" aria-label="Pause simulation">Pause</button>
           <button class="act" id="simGap">Inject &gt;6 s gap</button>
           <button class="act" id="simReset">Reset FSM</button>
+          </div>
+          <button type="button" class="btn primary run" id="demoRun">Run live demo</button>
           <button type="button" class="to-lab" data-open="lab">Full simulation</button>
+        </div>
+        <div class="scope-head">
+          <h3>Signal overview</h3><span class="chip warn">Simulated</span>
+          <div class="rng" role="group" aria-label="Time range">
+            <button type="button" data-range="10" aria-pressed="true">10 s</button>
+            <button type="button" data-range="60" aria-pressed="false">60 s</button>
+            <button type="button" data-range="300" aria-pressed="false">5 min</button>
+            <button type="button" data-range="600" aria-pressed="false">10 min</button>
+            <button type="button" data-range="3600" aria-pressed="false">1 h</button>
+          </div>
         </div>
         <div class="scope-wrap"><canvas id="scope" role="img" aria-label="Simulated oscilloscope: envelope, accelerometer, gyroscope, clonic band and window score"></canvas></div>
         <div class="scope-foot">
           <span><i class="legend-dot" style="background:var(--lane-env)"></i>ENV</span>
-          <span><i class="legend-dot" style="background:var(--lane-x)"></i>x</span>
-          <span><i class="legend-dot" style="background:var(--lane-y)"></i>y</span>
-          <span><i class="legend-dot" style="background:var(--lane-z)"></i>z</span>
+          <span><i class="legend-dot" style="background:var(--lane-x)"></i>x axis</span>
+          <span><i class="legend-dot" style="background:var(--lane-y)"></i>y axis</span>
+          <span><i class="legend-dot" style="background:var(--lane-z)"></i>z axis</span>
           <span class="scope-key">Shaded band: newest 4 s window. Hatched: data gap.</span>
-          <span>Score is a demo stand-in, not the trained model.</span>
+          <span class="scope-key">Score is a demo stand-in, not the trained model.</span>
+        </div>
+        <div class="interp">
+          <div class="ip">
+            <span class="ip-k">Current status</span>
+            <b class="ip-v" id="iState" data-s="IDLE">Monitoring</b>
+            <span class="ip-s" id="iQual">Waiting for the first window</span>
+          </div>
+          <div class="ip">
+            <span class="ip-k">Window score (demo)</span>
+            <b class="ip-v" id="iScore">–</b>
+            <div class="ip-bar" aria-hidden="true"><i id="iBar"></i><s id="iEntry"></s></div>
+            <span class="ip-s" id="iTh">Entry threshold 0.97. A demo stand-in, not the trained model.</span>
+          </div>
+          <div class="ip">
+            <span class="ip-k">Event status</span>
+            <b class="ip-v" id="iEvent">No event</b>
+            <ol class="demo-steps" id="demoSteps">
+              <li data-n="1">Signals rise</li>
+              <li data-n="2">3 windows in a row</li>
+              <li data-n="3">Possible Event</li>
+              <li data-n="4">Cancel or notify</li>
+            </ol>
+            <p class="ip-s" id="demoSay" aria-live="polite"></p>
+          </div>
         </div>
         <dl class="telemetry" id="telemetry" style="margin:0">
           <div><dt>Scenario</dt><dd id="tScn">Resting</dd></div>
@@ -1073,7 +1131,12 @@ footer .wrap { display: grid; gap: 14px; }
               </div>
               <div class="app-head"><b>LYRA</b><span class="podchip">Simulated pod</span></div>
               <div class="app-body">
-                <div class="ios-card"><div class="k">Status</div><div class="v" id="phStatus">Monitoring</div></div>
+                <div class="ios-card"><div class="k">Status</div><div class="v" id="phStatus" data-m="monitoring">Monitoring</div></div>
+                <div class="ios-list">
+                  <div><span>Pod</span><b><i class="dot"></i>Connected</b></div>
+                  <div><span>Battery</span><b>82%</b></div>
+                  <div><span>Sensors</span><b id="phSensors">–</b></div>
+                </div>
                 <div class="hist"><h5>Event history</h5><div id="phHist"><div class="none">No events yet.</div></div></div>
               </div>
               <div class="alert-sheet" id="phAlert" role="alertdialog" aria-labelledby="phAlertTitle" aria-hidden="true">
@@ -1097,7 +1160,7 @@ footer .wrap { display: grid; gap: 14px; }
           <div class="podbtn-wrap">
             <div class="podbtn-shell">
               <button class="podbtn" id="podBtn" aria-label="Pod cancel button (simulated)"></button>
-              <span class="t"><b>Pod button</b><span>Cancels the alert</span></span>
+              <span class="t"><b>Pod button</b><span>Press to cancel an alert</span></span>
             </div>
             <div class="seg" role="group" aria-label="Countdown length">
               <button data-cd="8" aria-pressed="true">8 s, app default</button>
@@ -1480,9 +1543,27 @@ const sim = new Simulation();
 let playing = true;
 
 /* ---------- Scope ---------- */
-const SCOPE_SPAN = 10; // seconds shown
+const SCOPE_SPAN = 10; // the live view, in seconds
+let scopeRange = SCOPE_SPAN, lastSlowDraw = 0;
+/* History for the longer ranges: min and max per 0.1 s of what the simulator actually produced, up to 1 h.
+   The engine keeps only 14 s of samples; time it never simulated stays empty, nothing is filled in. */
+const TREND_DT = 0.1, TREND_MAX = 36000;
+const trend = { e: [], i: [], w: [], envN: -1, imuN: -1 };
+function pushTrend(arr, k, vals) {
+  const b = arr[arr.length - 1];
+  if (!b || b.k !== k) { arr.push({ k, lo: vals.slice(), hi: vals.slice() }); if (arr.length > TREND_MAX + 1000) arr.splice(0, arr.length - TREND_MAX); return; }
+  for (let c = 0; c < vals.length; c++) { if (vals[c] < b.lo[c]) b.lo[c] = vals[c]; if (vals[c] > b.hi[c]) b.hi[c] = vals[c]; }
+}
+function ingestTrend() {
+  for (const s of sim.sig.env) if (s.n > trend.envN) { pushTrend(trend.e, Math.floor(s.t / TREND_DT), [s.v]); trend.envN = s.n; }
+  for (const s of sim.sig.imu) if (s.n > trend.imuN) { pushTrend(trend.i, Math.floor(s.t / TREND_DT), s.v); trend.imuN = s.n; }
+}
+sim.on((type, data) => {
+  if (type === 'reset') { trend.e = []; trend.i = []; trend.w = []; trend.envN = trend.imuN = -1; }
+  if (type === 'window') { trend.w.push(data.w); if (trend.w.length > 1900) trend.w.splice(0, 100); }
+});
 function drawLane(ctx, x0, y0, w, h, t0, t1, samples, pick, lo, hi, color) {
-  ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.beginPath();
+  ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.beginPath();
   let pen = false, lastN = null;
   for (const s of samples) {
     if (s.t < t0) continue;
@@ -1492,10 +1573,35 @@ function drawLane(ctx, x0, y0, w, h, t0, t1, samples, pick, lo, hi, color) {
   }
   ctx.stroke();
 }
+/* Long ranges: one vertical stroke per pixel column from the lowest to the highest value in it, joined to its neighbour. */
+function drawTrend(ctx, x0, y0, w, h, t0, t1, arr, ch, lo, hi, color) {
+  const n = Math.max(1, Math.floor(w)), mn = new Float32Array(n).fill(Infinity), mx = new Float32Array(n).fill(-Infinity), sc = n / (t1 - t0);
+  let a = 0, b = arr.length, k0 = Math.floor(t0 / TREND_DT);
+  while (a < b) { const m = (a + b) >> 1; if (arr[m].k < k0) a = m + 1; else b = m; }
+  for (let i = a; i < arr.length; i++) {
+    const bk = arr[i], ca = Math.max(0, Math.floor((bk.k * TREND_DT - t0) * sc)), cb = Math.min(n - 1, Math.max(ca, Math.ceil(((bk.k + 1) * TREND_DT - t0) * sc) - 1));
+    if (ca >= n) break;
+    for (let c = ca; c <= cb; c++) { if (bk.lo[ch] < mn[c]) mn[c] = bk.lo[ch]; if (bk.hi[ch] > mx[c]) mx[c] = bk.hi[ch]; }
+  }
+  const Y = v => y0 + h - (clamp(v, lo, hi) - lo) / (hi - lo) * h;
+  ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.beginPath();
+  for (let c = 0; c < n; c++) {
+    if (mx[c] === -Infinity) continue;
+    let l = mn[c], u = mx[c]; if (c && mx[c - 1] !== -Infinity) { l = Math.min(l, mx[c - 1]); u = Math.max(u, mn[c - 1]); }
+    ctx.moveTo(x0 + c + 0.5, Y(u) - 0.5); ctx.lineTo(x0 + c + 0.5, Y(l) + 0.5);
+  }
+  ctx.stroke();
+}
+const TICKS = { 10: 2, 60: 10, 300: 60, 600: 120, 3600: 600 };
+const fmtAxis = (s, step) => step >= 60 ? `${Math.round(s / 60)} min` : `${s} s`;
 function drawScope() {
+  ingestTrend();
+  const span = scopeRange, long = span > SCOPE_SPAN, now = performance.now();
+  if (span >= 300 && now - lastSlowDraw < 250) return; // 5 min and longer: four redraws a second are plenty
+  lastSlowDraw = now;
   const c = $('#scope'); const { ctx, w, h } = fitCanvas(c);
   ctx.clearRect(0, 0, w, h);
-  const L = 58, R = 10, plotW = w - L - R, t1 = Math.max(sim.t, SCOPE_SPAN), t0 = t1 - SCOPE_SPAN;
+  const L = 62, R = 12, plotW = w - L - R, t1 = long ? sim.t : Math.max(sim.t, span), t0 = t1 - span;
   const lanes = [
     { key: 'env', name: 'ENV', unit: 'sim. units', h: 0.22, lo: 0, hi: 2.2 },
     { key: 'acc', name: 'ACC', unit: 'g', h: 0.2, lo: -1.6, hi: 1.8 },
@@ -1503,13 +1609,16 @@ function drawScope() {
     { key: 'band', name: 'Clonic', unit: '1.5–5 Hz', h: 0.14, lo: 0, hi: 1 },
     { key: 'score', name: 'Score', unit: 'demo', h: 0.16, lo: 0, hi: 1 },
   ];
-  const axisH = 18, gap = 8, usable = h - axisH - gap * (lanes.length - 1) - 6;
+  const axisH = 20, gap = 10, usable = h - axisH - gap * (lanes.length - 1) - 6;
   let y = 4;
-  const xOf = t => L + (t - t0) / SCOPE_SPAN * plotW;
-  // window and gap overlays span all lanes
-  const top = 4, bottom = h - axisH;
+  const xOf = t => L + (t - t0) / span * plotW;
+  const top = 4, bottom = h - axisH, step = TICKS[span] || 2;
+  // vertical grid at each time tick, behind everything
+  ctx.fillStyle = '#EFEDF5';
+  for (let s = Math.ceil(t0 / step) * step; s <= t1 + 1e-6; s += step) if (s >= 0) ctx.fillRect(Math.round(xOf(s)), top, 1, bottom - top);
+  // newest window (live view) and data gaps span all lanes
   const last = sim.windows[sim.windows.length - 1];
-  if (last && last.end > t0) { ctx.fillStyle = 'rgba(94,68,214,0.07)'; ctx.fillRect(xOf(Math.max(last.start, t0)), top, xOf(last.end) - xOf(Math.max(last.start, t0)), bottom - top); }
+  if (!long && last && last.end > t0) { ctx.fillStyle = 'rgba(94,68,214,0.07)'; ctx.fillRect(xOf(Math.max(last.start, t0)), top, xOf(last.end) - xOf(Math.max(last.start, t0)), bottom - top); }
   for (const [a, b] of sim.sig.gaps) {
     const xa = xOf(Math.max(a, t0)), xb = xOf(Math.min(b, sim.t)); if (xb <= xa) continue;
     ctx.save(); ctx.beginPath(); ctx.rect(xa, top, xb - xa, bottom - top); ctx.clip();
@@ -1518,46 +1627,56 @@ function drawScope() {
     for (let k = xa - (bottom - top); k < xb; k += 9) { ctx.beginPath(); ctx.moveTo(k, bottom); ctx.lineTo(k + (bottom - top), top); ctx.stroke(); }
     ctx.restore();
   }
-  ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
+  if (t0 < 0) { // before the simulation started there is no data
+    const xs = xOf(0); ctx.fillStyle = 'rgba(118,118,128,0.06)'; ctx.fillRect(L, top, xs - L, bottom - top);
+    ctx.fillStyle = COLORS.muted; ctx.font = '500 11px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.textAlign = 'right';
+    if (xs - L > 150) ctx.fillText('Before the simulation started', xs - 8, top + 16);
+  }
   for (const ln of lanes) {
     const lh = usable * ln.h;
-    ctx.strokeStyle = COLORS.hair; ctx.lineWidth = 1; ctx.strokeRect(L + 0.5, y + 0.5, plotW - 1, lh - 1);
-    ctx.fillStyle = COLORS.ink; ctx.textAlign = 'right'; ctx.fillText(ln.name, L - 8, y + 13);
-    ctx.fillStyle = COLORS.muted; ctx.font = '400 10px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.fillText(ln.unit, L - 8, y + 26);
-    ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
-    if (ln.lo < 0) { const zy = y + lh - (0 - ln.lo) / (ln.hi - ln.lo) * lh; ctx.strokeStyle = '#EFEDE8'; ctx.beginPath(); ctx.moveTo(L, zy); ctx.lineTo(L + plotW, zy); ctx.stroke(); }
+    ctx.strokeStyle = '#E6E4EE'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, Math.round(y + lh) + 0.5); ctx.lineTo(L + plotW, Math.round(y + lh) + 0.5); ctx.stroke(); // lane baseline
+    ctx.fillStyle = COLORS.ink; ctx.textAlign = 'right'; ctx.font = '600 12px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.fillText(ln.name, L - 10, y + 13);
+    ctx.fillStyle = COLORS.muted; ctx.font = '400 10.5px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.fillText(ln.unit, L - 10, y + 27);
+    if (ln.lo < 0) { const zy = Math.round(y + lh - (0 - ln.lo) / (ln.hi - ln.lo) * lh) + 0.5; ctx.strokeStyle = '#ECEAF2'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(L, zy); ctx.lineTo(L + plotW, zy); ctx.stroke(); ctx.setLineDash([]); }
     ctx.save(); ctx.beginPath(); ctx.rect(L, y, plotW, lh); ctx.clip();
-    if (ln.key === 'env') drawLane(ctx, L, y, plotW, lh, t0, t1, sim.sig.env, s => s.v, ln.lo, ln.hi, COLORS.env);
-    if (ln.key === 'acc') ['x', 'y', 'z'].forEach((k, i) => drawLane(ctx, L, y, plotW, lh, t0, t1, sim.sig.imu, s => s.v[i], ln.lo, ln.hi, COLORS[k]));
-    if (ln.key === 'gyr') ['x', 'y', 'z'].forEach((k, i) => drawLane(ctx, L, y, plotW, lh, t0, t1, sim.sig.imu, s => s.v[3 + i], ln.lo, ln.hi, COLORS[k]));
+    if (ln.key === 'env') long ? drawTrend(ctx, L, y, plotW, lh, t0, t1, trend.e, 0, ln.lo, ln.hi, COLORS.env) : drawLane(ctx, L, y, plotW, lh, t0, t1, sim.sig.env, s => s.v, ln.lo, ln.hi, COLORS.env);
+    if (ln.key === 'acc' || ln.key === 'gyr') ['x', 'y', 'z'].forEach((k, i) => { const ch = ln.key === 'acc' ? i : 3 + i; long ? drawTrend(ctx, L, y, plotW, lh, t0, t1, trend.i, ch, ln.lo, ln.hi, COLORS[k]) : drawLane(ctx, L, y, plotW, lh, t0, t1, sim.sig.imu, s => s.v[ch], ln.lo, ln.hi, COLORS[k]); });
     if (ln.key === 'band' || ln.key === 'score') {
-      const th = sim.fsm.th;
-      if (ln.key === 'score') for (const [v, col, lab] of [[th.entry, COLORS.alert, 'entry'], [th.exit, COLORS.info, 'exit']]) {
-        const yy = y + lh - v * lh; ctx.setLineDash([4, 4]); ctx.strokeStyle = col; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(L + plotW, yy); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-        ctx.fillStyle = col; ctx.textAlign = 'right'; ctx.font = '500 9.5px -apple-system, sans-serif'; ctx.fillText(`${lab} ${v}`, L + plotW - 4, yy - y < 14 ? yy + 12 : yy - 3);
-      }
-      for (const wv of sim.windows) {
+      const th = sim.fsm.th, pad = long ? 0 : 1;
+      for (const wv of long ? trend.w : sim.windows) {
         if (wv.end < t0) continue;
-        const xa = xOf(wv.end - CFG.STEP_S), xb = xOf(wv.end);
-        if (!wv.features) { ctx.fillStyle = 'rgba(184,58,42,0.18)'; ctx.fillRect(xa + 1, y + 2, xb - xa - 2, lh - 4); continue; }
+        const xa = xOf(wv.end - CFG.STEP_S) + pad, bw = Math.max(1, xOf(wv.end) - xOf(wv.end - CFG.STEP_S) - 2 * pad);
+        if (!wv.features) { ctx.fillStyle = 'rgba(184,58,42,0.18)'; ctx.fillRect(xa, y + 2, bw, lh - 4); continue; }
         if (ln.key === 'band') {
           const hb = wv.features.envBand * (lh / 2 - 3), hi2 = wv.features.imuBand * (lh / 2 - 3);
-          ctx.fillStyle = COLORS.env; ctx.globalAlpha = 0.75; ctx.fillRect(xa + 1, y + lh / 2 - hb, xb - xa - 2, hb);
-          ctx.fillStyle = COLORS.x; ctx.fillRect(xa + 1, y + lh / 2, xb - xa - 2, hi2); ctx.globalAlpha = 1;
+          ctx.fillStyle = COLORS.env; ctx.globalAlpha = 0.75; ctx.fillRect(xa, y + lh / 2 - hb, bw, hb);
+          ctx.fillStyle = COLORS.x; ctx.fillRect(xa, y + lh / 2, bw, hi2); ctx.globalAlpha = 1;
         } else {
           const v = wv.score, yy = y + lh - v * lh;
           ctx.fillStyle = v >= th.entry ? COLORS.alert : v >= th.exit ? COLORS.warn : '#A9A49A';
-          ctx.fillRect(xa + 1, yy, xb - xa - 2, y + lh - yy);
+          ctx.fillRect(xa, yy, bw, y + lh - yy);
         }
+      }
+      if (ln.key === 'score') for (const [v, col, lab, side] of [[th.entry, COLORS.alert, 'entry', 'right'], [th.exit, COLORS.info, 'exit', 'left']]) {
+        const yy = Math.round(y + lh - v * lh) + 0.5; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.strokeStyle = col; ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(L + plotW, yy); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+        ctx.fillStyle = col; ctx.textAlign = side; ctx.font = '600 10px -apple-system, BlinkMacSystemFont, sans-serif'; // entry labelled right, exit left: they never collide on short lanes
+        const tx = side === 'right' ? L + plotW - 4 : L + 4, ty = yy - y < 14 ? yy + 12 : yy - 4;
+        const tw = ctx.measureText(`${lab} ${v}`).width, px = side === 'right' ? tx - tw - 5 : tx - 5;
+        ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.beginPath(); ctx.roundRect(px, ty - 10, tw + 10, 14, 7); ctx.fill(); // white pill: readable over score bars
+        ctx.fillStyle = col; ctx.fillText(`${lab} ${v}`, tx, ty);
       }
     }
     ctx.restore();
     y += lh + gap;
   }
   // time axis
-  ctx.fillStyle = COLORS.muted; ctx.textAlign = 'center'; ctx.font = '400 10px -apple-system, sans-serif';
-  for (let s = Math.ceil(t0 / 2) * 2; s <= t1 + 1e-6; s += 2) { const x = xOf(s); ctx.fillText(`${s} s`, x, h - 5); ctx.fillStyle = '#E8E6E1'; ctx.fillRect(x, bottom - 3, 1, 3); ctx.fillStyle = COLORS.muted; }
+  ctx.fillStyle = COLORS.muted; ctx.textAlign = 'center'; ctx.font = '500 10.5px -apple-system, BlinkMacSystemFont, sans-serif';
+  for (let s = Math.ceil(t0 / step) * step; s <= t1 + 1e-6; s += step) if (s >= 0) ctx.fillText(fmtAxis(s, step), xOf(s), h - 5);
 }
+$$('[data-range]').forEach(b => b.addEventListener('click', () => {
+  $$('[data-range]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  scopeRange = Number(b.dataset.range); lastSlowDraw = 0; drawScope();
+}));
 
 /* ---------- Static window lanes (section 04) ---------- */
 function drawStaticLanes() {
@@ -1634,6 +1753,15 @@ function renderTelemetry() {
   const coh = w && w.features ? w.features.agree : null;
   $('#cohVal').textContent = coh === null ? (w ? 'n/a' : '–') : coh.toFixed(2);
   $('#cohBar').style.width = `${coh === null ? 0 : Math.round(coh * 100)}%`;
+  // Interpretation panel and phone: the same live values, in plain words
+  const is = $('#iState'), th = sim.fsm.th, sc = w && w.score !== null ? w.score : 0;
+  is.dataset.s = sim.fsm.state; is.textContent = { IDLE: 'Monitoring', ACCUMULATING: 'Evidence building', POSSIBLE_EVENT: 'Possible Event', COOLDOWN: 'Cooldown' }[sim.fsm.state];
+  $('#iQual').textContent = !w ? 'Waiting for the first window' : sim.fsm.state === S.COOL ? 'New evidence is held for 60 s' : w.status === 'VALID' ? 'Signal quality: valid' : 'Signal quality: data missing, held';
+  $('#iScore').textContent = w ? (w.score === null ? 'None (data missing)' : w.score.toFixed(2)) : '–';
+  $('#iBar').style.width = `${Math.round(sc * 100)}%`; $('#iBar').style.background = sc >= th.entry ? 'var(--alert)' : sc >= th.exit ? 'var(--warn)' : '#A9A49A';
+  $('#iEntry').style.left = `${th.entry * 100}%`;
+  $('#iTh').textContent = `Entry threshold ${th.entry}. A demo stand-in, not the trained model.`;
+  $('#phSensors').textContent = w ? (w.status === 'VALID' ? 'Valid' : 'Data missing') : '–';
 }
 
 /* ---------- Phone ---------- */
@@ -1656,7 +1784,7 @@ function phoneShowResult(kind, e) {
 function phoneHideResult() { const r = $('#phResult'); r.classList.remove('show'); r.setAttribute('aria-hidden', 'true'); phoneMode = 'monitoring'; renderPhoneStatus(); }
 function renderPhoneStatus() {
   const map = { monitoring: 'Monitoring', alert: 'Possible event, countdown running', cancel: 'Last alert cancelled', dispatch: 'Notification simulated' };
-  $('#phStatus').textContent = map[phoneMode];
+  $('#phStatus').textContent = map[phoneMode]; $('#phStatus').dataset.m = phoneMode;
   const ev = sim.log.events;
   $('#phHist').innerHTML = ev.length ? `<ul>${ev.slice().reverse().slice(0, 8).map(e => `<li><span>#${e.id} Possible event · ${fmtT(e.detectedAt)}</span><span class="o">${esc(e.outcome === 'Cancelled by user' ? `Cancelled (${e.source})` : e.outcome === 'Countdown running' ? 'Countdown' : 'Notified (sim)')}</span></li>`).join('')}</ul>` : '<div class="none">No events yet.</div>';
 }
@@ -1791,7 +1919,7 @@ const phoneEl = $('.phone'), labSide = $('.lab-side'), podRow = $('.podbtn-wrap'
 function fitPhone() {
   if (labBlock.parentElement !== dashTest) { phoneEl.style.zoom = ''; labBlock.style.removeProperty('--pw'); return; }
   const z = matchMedia('(min-width: 1100px)').matches
-    ? Math.min(1.2, (labSide.clientHeight - podRow.offsetHeight - 10) / 620) // side by side: the row height decides
+    ? Math.min(1.15, (labSide.clientHeight - podRow.offsetHeight - 16) / 620) // side by side: the row height decides
     : Math.min(1, labSide.clientWidth / 300);
   phoneEl.style.zoom = Math.max(0.5, z);
   labBlock.style.setProperty('--pw', `${Math.max(240, Math.round(300 * Math.max(0.5, z)))}px`);
@@ -1811,6 +1939,7 @@ let demoOn = false, demoDone = null, stepKey = '';
 const pressScenario = id => $$('.scenario-bar .sbtn').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.scn === id)));
 function runDemo() {
   demoOn = true; demoDone = null;
+  $('[data-range="10"]').click(); // the story reads on the live 10 s view
   sim.reset(); for (let i = 0; i < 80; i++) sim.step(0.05); // 4 s of resting signal first, so the rise shows on the scope
   sim.setScenario('FBTCS'); pressScenario('FBTCS');
   if (!playing) $('#simPlay').click();
@@ -1832,16 +1961,17 @@ function renderSteps() {
   if (key === stepKey) return; stepKey = key;
   $$('#demoSteps li').forEach(li => { const k = Number(li.dataset.n); li.dataset.s = k < n || (n === 4 && k === 4) ? 'done' : k === n ? 'now' : ''; });
   const by = demoDone && demoDone.by ? (demoDone.by === 'Pod switch' ? 'pod' : 'phone') : null;
+  $('#iEvent').textContent = ['No event', 'Signals rising', `${sim.fsm.count} of ${CFG.CONSEC} windows`, `Possible Event, ${left} s left`, by ? `Cancelled on the ${by}` : 'Notification simulated'][n];
   $('#demoSteps [data-n="2"]').textContent = n === 2 ? `${sim.fsm.count} of ${CFG.CONSEC} windows` : `${CFG.CONSEC} windows in a row`;
   $('#demoSteps [data-n="4"]').textContent = n === 4 ? (by ? `Cancelled on the ${by}` : 'Notification simulated') : 'Cancel or notify';
   $('#demoSay').textContent = [
-    '',
+    `${CFG.CONSEC} high windows in a row would raise a possible event.`,
     'Simulated FBTCS burst: muscle and motion signals rise together.',
-    `Evidence building: ${sim.fsm.count} of ${CFG.CONSEC} windows in a row above the threshold.`,
-    `Possible Event. Cancel within ${left} s on the phone or the pod, or let the countdown run out.`,
-    demoDone && demoDone.by ? `Cancelled on the ${demoDone.by === 'Pod switch' ? 'pod' : 'phone'}. The detector resets; no notification.` : 'Countdown ended: a caregiver notification is simulated. Nothing was sent.',
+    'Each 2 s window above the entry threshold adds to the run.',
+    'Cancel on the phone or the pod, or let the countdown run out.',
+    by ? 'The detector resets. No notification.' : 'A caregiver notification is simulated. Nothing was sent.',
   ][n];
-  $('#demoRun').textContent = n === 4 ? 'Run it again' : 'Run the live demo';
+  $('#demoRun').textContent = n === 4 ? 'Run it again' : 'Run live demo';
 }
 
 /* ====================================================================
