@@ -1,10 +1,9 @@
 import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import { defaultPrefs, mockCaregivers, mockContextLogs } from '../data/mockCaregivers';
-import { DEFAULT_ACTION_PLAN, mockCheckIns } from '../data/mockCheckIns';
 import { KEYS, loadJson, saveJson } from '../services/storage';
 import { initialDevice } from '../data/mockDevice';
-import { mockEvents } from '../data/mockEvents';
+import { DEFAULT_ACTION_PLAN, sampleCheckIns, sampleEvents } from '../data/sampleData';
 import { nextEventId } from '../services/events';
 import { notificationService } from '../services/notifications';
 import { decodeDeviceStatus, decodeEventStatus, PayloadError, podLink, type PayloadOrigin } from '../services/pod';
@@ -53,12 +52,12 @@ type Action =
 const init = (): State => ({
   podAlert: null,
   device: initialDevice(),
-  events: mockEvents(),
+  events: sampleEvents(),
   caregivers: mockCaregivers(),
   prefs: defaultPrefs(),
   contextLogs: mockContextLogs(),
   themeMode: 'system',
-  checkIns: mockCheckIns(),
+  checkIns: sampleCheckIns(),
   actionPlan: DEFAULT_ACTION_PLAN,
 });
 
@@ -105,6 +104,13 @@ function reducer(s: State, a: Action): State {
   }
 }
 
+/** Later entries replace earlier ones for the same day; sorted oldest first. */
+const mergeCheckIns = (base: DailyCheckIn[], over: DailyCheckIn[]) => {
+  const byDay = new Map(base.map((c) => [c.date, c]));
+  for (const c of over) if (c && typeof c.date === 'string') byDay.set(c.date, c);
+  return [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date));
+};
+
 const Ctx = createContext<ReturnType<typeof useValue> | null>(null);
 
 function useValue() {
@@ -126,7 +132,8 @@ function useValue() {
       ]);
       if (!alive) return;
       if (theme === 'light' || theme === 'dark' || theme === 'system') dispatch({ type: 'theme', mode: theme });
-      if (Array.isArray(checkIns)) dispatch({ type: 'checkIns', checkIns });
+      // Only the person's own check-ins are stored; they sit over the bundled samples for the same day.
+      if (Array.isArray(checkIns)) dispatch({ type: 'checkIns', checkIns: mergeCheckIns(sampleCheckIns(), checkIns) });
       if (typeof plan === 'string') dispatch({ type: 'actionPlan', text: plan });
     })();
     return () => {
@@ -170,8 +177,9 @@ function useValue() {
       setReview: (id: string, review: ReviewStatus) => dispatch({ type: 'patchEvent', id, patch: { review } }),
       setReportStatus: (id: string, reportStatus: ReportStatus) =>
         dispatch({ type: 'patchEvent', id, patch: { reportStatus } }),
+      /** A draft is kept on the event but does not make the summary ready. */
       saveObservation: (id: string, observation: Observation) =>
-        dispatch({ type: 'patchEvent', id, patch: { observation, reportStatus: 'ready' } }),
+        dispatch({ type: 'patchEvent', id, patch: observation.complete ? { observation, reportStatus: 'ready' } : { observation } }),
       upsertCaregiver: (caregiver: Caregiver) => dispatch({ type: 'upsertCaregiver', caregiver }),
       removeCaregiver: (id: string) => dispatch({ type: 'removeCaregiver', id }),
       setPrefs: (patch: Partial<NotificationPrefs>) => dispatch({ type: 'prefs', patch }),
@@ -183,10 +191,9 @@ function useValue() {
       },
       /** Adds or replaces the check-in for the same day. */
       saveCheckIn: (entry: DailyCheckIn) => {
-        const next = (stateRef.current.checkIns.filter((x) => x.date !== entry.date).concat(entry))
-          .sort((a, b) => a.date.localeCompare(b.date));
+        const next = mergeCheckIns(stateRef.current.checkIns, [entry]);
         dispatch({ type: 'checkIns', checkIns: next });
-        void saveJson(KEYS.checkIns, next);
+        void saveJson(KEYS.checkIns, next.filter((x) => !x.sample));
       },
       setActionPlan: (text: string) => {
         dispatch({ type: 'actionPlan', text });

@@ -9,7 +9,7 @@ export const defaultPrefs = (): NotificationPrefs => ({ notifyOnTimeout: true, c
 export const mockContextLogs = (): ContextLog[] => [
   {
     id: 'ctx-sample-1',
-    at: new Date(2026, 10, 18, 9, 0).getTime(),
+    at: new Date(2026, 10, 28, 9, 0).getTime(),
     triggers: ['Poor sleep'],
     medicationNote: 'Sample entry: morning medication taken as usual.',
     notes: 'Sample note for demonstration only.',

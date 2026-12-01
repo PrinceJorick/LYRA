@@ -5,7 +5,7 @@ import { EVENT_LABEL, tableStatus, tableStatusLabel, type TableStatus } from '..
 import { radius, space, TOUCH, type Palette } from '../theme/colors';
 import { useTheme } from '../theme/useTheme';
 import type { PossibleEvent } from '../types';
-import { dayKey, formatDate, formatTime, LONG_MONTHS, MONTHS } from '../utils/format';
+import { addDays, dayKey, formatDate, formatTime, LONG_MONTHS, MONTHS } from '../utils/format';
 import { Segmented } from './common/Segmented';
 import { Card } from './ui';
 
@@ -28,11 +28,6 @@ const tone = (c: Palette, s: TableStatus) =>
     canceled: { mark: c.textMuted, bg: c.inset, fg: c.textMuted },
   })[s];
 
-/** Calendar-date arithmetic, so daylight saving never shifts a day. */
-export const addDays = (ts: number, n: number) => {
-  const d = new Date(ts);
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime();
-};
 export const startOfDay = (ts: number) => addDays(ts, 0);
 /** Sunday that starts the week holding `ts`. */
 const weekStart = (ts: number) => addDays(ts, -new Date(ts).getDay());
@@ -71,12 +66,13 @@ export function stepPeriod(view: CalendarView, at: number, dir: number) {
 }
 
 /**
- * Month, week or day view of the records, like a phone calendar kept simple. Month shows a dot per status
- * on each date; Week places each record at its time of day across seven columns; Day lays the day out by
- * hour with a block per record. Tapping a date opens its day. History owns the view and the date shown.
+ * Month, week or day view of the records, like a phone calendar kept simple. Month tints each date with a
+ * record (purple) and adds one dot for its most pressing status; Week places each record at its time of day
+ * across seven columns; Day lays the day out by hour with a block per record. Tapping a date selects it, and
+ * History lists that date's records. History owns the view, the date shown and the selection.
  */
 export function EventCalendar({
-  events, view, onView, at, onAt, now, onOpen,
+  events, view, onView, at, onAt, now, onOpen, selected, onSelect,
 }: {
   events: PossibleEvent[];
   view: CalendarView;
@@ -85,6 +81,8 @@ export function EventCalendar({
   onAt: (ts: number) => void;
   now: number;
   onOpen: (id: string) => void;
+  selected: number | null; // start of the selected day
+  onSelect: (ts: number | null) => void;
 }) {
   const c = useTheme();
   const period = periodOf(view, at);
@@ -92,10 +90,7 @@ export function EventCalendar({
     () => events.filter((e) => e.timestamp >= period.start && e.timestamp < period.end),
     [events, period.start, period.end],
   );
-  const openDay = (ts: number) => {
-    onView('day');
-    onAt(ts);
-  };
+  const openDay = (ts: number) => onSelect(selected === ts ? null : ts);
 
   return (
     <Card style={styles.card}>
@@ -117,14 +112,18 @@ export function EventCalendar({
       </View>
 
       {view === 'month' ? (
-        <MonthGrid start={period.start} events={inPeriod} now={now} onDay={openDay} />
+        <MonthGrid start={period.start} events={inPeriod} now={now} onDay={openDay} selected={selected} />
       ) : view === 'week' ? (
-        <WeekGrid start={period.start} events={inPeriod} now={now} onDay={openDay} />
+        <WeekGrid start={period.start} events={inPeriod} now={now} onDay={openDay} selected={selected} />
       ) : (
         <DayGrid start={period.start} events={inPeriod} now={now} onOpen={onOpen} />
       )}
 
       <View style={styles.legend} importantForAccessibility="no-hide-descendants">
+        <View style={styles.key}>
+          <View style={[styles.dot, { backgroundColor: c.primaryFill }]} />
+          <Text style={[styles.keyText, { color: c.textMuted }]}>Recorded</Text>
+        </View>
         {ORDER.map((s) => (
           <View key={s} style={styles.key}>
             <View style={[styles.dot, { backgroundColor: tone(c, s).mark }]} />
@@ -136,8 +135,10 @@ export function EventCalendar({
   );
 }
 
-/** Dates of the month with a dot per status; today is filled. */
-function MonthGrid({ start, events, now, onDay }: { start: number; events: PossibleEvent[]; now: number; onDay: (ts: number) => void }) {
+/** Dates of the month: a record tints the date, one dot shows its most pressing status; today is filled. */
+function MonthGrid({
+  start, events, now, onDay, selected,
+}: { start: number; events: PossibleEvent[]; now: number; onDay: (ts: number) => void; selected: number | null }) {
   const c = useTheme();
   const counts = useMemo(() => {
     const m = new Map<string, Record<TableStatus, number>>();
@@ -173,22 +174,32 @@ function MonthGrid({ start, events, now, onDay }: { start: number; events: Possi
             const ts = new Date(y, mo, d).getTime();
             const day = counts.get(dayKey(ts));
             const isToday = dayKey(ts) === today;
+            const isSel = selected === ts;
+            const top = day ? ORDER.find((s) => day[s]) : undefined; // ORDER runs most to least pressing
             const what = day ? ORDER.filter((s) => day[s]).map((s) => `${day[s]} ${tableStatusLabel[s].toLowerCase()}`).join(', ') : 'no records';
             return (
               <Pressable
                 key={i}
                 accessibilityRole="button"
-                accessibilityLabel={`${LONG_MONTHS[mo]} ${d}${isToday ? ', today' : ''}, ${what}. Opens the day.`}
+                accessibilityLabel={`${LONG_MONTHS[mo]} ${d}${isToday ? ', today' : ''}, ${what}`}
+                accessibilityState={{ selected: isSel }}
                 onPress={() => onDay(ts)}
                 style={styles.cell}
               >
-                <View style={[styles.num, isToday && { backgroundColor: c.primaryFill }]}>
+                <View
+                  style={[
+                    styles.num,
+                    day && { backgroundColor: c.tint },
+                    isToday && { backgroundColor: c.primaryFill },
+                    isSel && { borderWidth: 2, borderColor: c.primary },
+                  ]}
+                >
                   <Text style={[styles.numText, { color: isToday ? c.onPrimary : day ? c.text : c.textMuted, fontWeight: day || isToday ? '700' : '500' }]}>
                     {d}
                   </Text>
                 </View>
                 <View style={styles.dots}>
-                  {day ? ORDER.filter((s) => day[s]).map((s) => <View key={s} style={[styles.dot, { backgroundColor: tone(c, s).mark }]} />) : null}
+                  {top ? <View style={[styles.dot, { backgroundColor: tone(c, top).mark }]} /> : null}
                 </View>
               </Pressable>
             );
@@ -203,7 +214,9 @@ const WEEK_HOUR = 12; // points per hour in the week view
 const WEEK_AXIS = 24;
 
 /** Seven columns on a 24-hour axis; each record is a mark at its time of day. */
-function WeekGrid({ start, events, now, onDay }: { start: number; events: PossibleEvent[]; now: number; onDay: (ts: number) => void }) {
+function WeekGrid({
+  start, events, now, onDay, selected,
+}: { start: number; events: PossibleEvent[]; now: number; onDay: (ts: number) => void; selected: number | null }) {
   const c = useTheme();
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   const today = dayKey(now);
@@ -222,12 +235,13 @@ function WeekGrid({ start, events, now, onDay }: { start: number; events: Possib
             <Pressable
               key={ts}
               accessibilityRole="button"
-              accessibilityLabel={`${LONG_WEEKDAYS[d.getDay()]}, ${LONG_MONTHS[d.getMonth()]} ${d.getDate()}. Opens the day.`}
+              accessibilityLabel={`${LONG_WEEKDAYS[d.getDay()]}, ${LONG_MONTHS[d.getMonth()]} ${d.getDate()}`}
+              accessibilityState={{ selected: selected === ts }}
               onPress={() => onDay(ts)}
               style={styles.weekHead}
             >
               <Text style={[styles.letter, { color: c.textMuted }]}>{LETTERS[d.getDay()]}</Text>
-              <View style={[styles.num, isToday && { backgroundColor: c.primaryFill }]}>
+              <View style={[styles.num, isToday && { backgroundColor: c.primaryFill }, selected === ts && { borderWidth: 2, borderColor: c.primary }]}>
                 <Text style={[styles.numText, { color: isToday ? c.onPrimary : c.text, fontWeight: '700' }]}>{d.getDate()}</Text>
               </View>
             </Pressable>

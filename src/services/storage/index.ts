@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 /** Small on-device key-value store for preferences. Nothing here leaves the phone. */
 export const KEYS = {
   theme: 'lyra.theme',
-  checkIns: 'lyra.checkIns',
+  checkIns: 'lyra.checkIns.v2', // v2: the person's own check-ins only (v1 also held old samples)
   actionPlan: 'lyra.actionPlan',
 } as const;
 

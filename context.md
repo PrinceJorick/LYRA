@@ -1353,6 +1353,17 @@ sequenceDiagram
 
 ---
 
+### 13.1b Status update (2026-12-02): companion app
+
+| Component | Status | Evidence |
+|---|---|---|
+| Android APK auto-quit | **Fixed, root cause verified** on a 2406APNFAG (Android 16). Reports tab crashed on `accessibilityRole="row"`, which Android rejects; the fix uses `role`. | `PROGRESS.md` session 5 |
+| History calendar | **Implemented**: date selection, status dots, date-filtered list | `src/app/(tabs)/history.tsx` |
+| Observation questionnaire | **Implemented**, ILAE-informed wording, not a validated instrument | `src/services/observation/` |
+| Insights (adherence, associations) | **Implemented**: descriptive counts only | `src/services/insights/` |
+| LYRA AI Assistant | **Implemented with a records engine**; on-device Gemma not integrated | `src/services/ai/` |
+| Sample dataset | Nov 26 – Dec 3, 2026, one source | `src/data/sampleData.ts` |
+
 ## 14. Technical decisions
 
 ### 14.1 Established decisions
@@ -1420,6 +1431,15 @@ Still open: U6, U7, U9, U12–U17.
 | D19 | **SeizeIT2 IMU scale rule (Stage 3.5, from the read-only Step 1 investigation):** stored ACC/GYR = sensor / D with D ∈ {6, 2} per recording. ACC × D → g (±8 g); GYR × 125·D → deg/s (±1000 deg/s; the factor 125 is medium confidence). The IMU is rejected per recording (INVALID, never partial) for: unit ≠ g; corrupted Z (header bound ≥ 30 or > 1% at ±32.767); an axis more than 50% at the 8/D ceiling; failed D test (resting \|g\| outside 0.155–0.180 / 0.45–0.60, axis disagreement > 10%, a value above 8/D, quiet-block spread); converted resting \|g\| outside 0.93–1.08 g. Window saturation limits ±8 g / ±1000 deg/s. Applied blind to held-out (aggregate counts only). | Stage 4 blocker 1 |
 | D21 | **Operating points (owner decision after CV, before held-out):** at the locked entry threshold 0.65, CV gave about 48 interictal FA/24h. Each configuration therefore reports the locked 0.65 point and a CV-selected entry threshold (the lowest of 0.65–0.99 with pooled CV interictal FA ≤ 1/24h). The CV-selected point is primary, and other confirmation parameters stay at D17. Selected: multimodal 0.95, multimodal + fallback 0.97, SIMULATED_ENV 0.97, IMU 0.99. | D17 (entry threshold, for evaluation) |
 | D20 | **Stage 4 rules:** split sub-001–096 / sub-097–125 locked on `main`; inference on the ESP32-S3; branch `seizeit2-model` stays fully independent (no merge, no borrowed window length, hyperparameters, threshold or metrics). IGNORE, unusable and impedance-check (sub-031, sub-043) windows are excluded from the loss but kept for event evaluation. Three tracks (multimodal, SIMULATED_ENV-only, IMU-only), no zero-imputation; a missing required feature → SUPPRESSED. Event TP = POSSIBLE_EVENT entry within [onset − 30 s, offset + 30 s], one per FBTCS; interictal FA/24h reported separately from the non-FBTCS seizure alert rate. Gap > 6 s: ACCUMULATING → IDLE, POSSIBLE_EVENT → 60 s cooldown (the REFRACTORY state). | Stage 4 blocker 2, U11 |
+
+
+### 14.5 Decisions recorded 2026-12-02 `[DOC: owner briefs]`
+
+| # | Decision |
+|---|---|
+| D22 | The observation questionnaire records what was seen, in ILAE terms (Beniczky et al., Epilepsia 2025; Fisher et al. 2017). It never derives a seizure type. A clinician classification is a separate field. Sensor, patient, witness and clinician sources stay distinct. |
+| D23 | Insights are descriptive only: counts with denominators, matched by calendar day. Factor status is *Pattern observed* / *Insufficient information* / *No clear association*. There are no risk percentages and no forecasts, and forecasting stays disabled until a validated dataset and method exist. |
+| D24 | The assistant answers from local records only, with no network calls and no stored chat. Forecast, medication-change and diagnosis questions get fixed refusals. On-device Gemma (4 E4B/E2B GGUF through `llama.rn`, dev build) is deferred by the owner and plugs into `LocalModelRuntime`. |
 
 ---
 
@@ -1566,6 +1586,7 @@ Still open: U6, U7, U9, U12–U17.
 | 2026-11-22 | 1.3 | Step 1 (read-only, Train/CV) and Stage 3.5: SeizeIT2 IMU is value / D (D = 6 or 2). v1.0.0 exported Z as a copy of Y, and the v1.1.0 Z re-export is corrupt in 374 recordings. IMU converted or rejected per recording (D19), features recomputed, re-audited with 0 problems and non-IMU arrays bit-identical. Usable FBTCS (overall / SIMULATED_ENV): 29 / 30 of 33 Train/CV, 15 / 21 of 22 held-out. Stage 4 rules recorded (D20). |
 | 2026-11-22 | 1.4 | Stage 4: RF/LR/XGBoost CV on Train/CV; RF frozen per track; operating points D21; single held-out run: primary multimodal + SIMULATED_ENV fallback at entry 0.97 detected 17/21 FBTCS (macro 83%; 7/11 without sub-115/116) at 0.68 interictal FA/24h (locked 0.65: 19/21, 49.9 FA/24h). C99 export exact on the host; ESP32-S3 sizes not measured. Research estimates only. |
 
+| 2026-12-02 | 1.5 | Companion app: Android quit root cause and fix, calendar history, ILAE-informed observation, descriptive Insights, records-based assistant with thinking and streaming, Nov 26 – Dec 3 sample data (§13.1b, D22–D24). |
 ---
 
 *End of document. If a statement here conflicts with reality, reality wins — update this file and record why.*

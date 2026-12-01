@@ -6,9 +6,9 @@ import { OriginBadge, PatternTag, ReviewBadge } from '../../components/EventCard
 import { Waveform } from '../../components/graphics';
 import { NotificationStatus } from '../../components/NotificationStatus';
 import { Button, Card, Divider, KeyValue, Notice, Screen, Section, Stack, Txt } from '../../components/ui';
-import { RESPONSIVENESS_OPTIONS } from '../../data/mockReports';
 import { emgSample, ILLUSTRATIVE_LABEL, imuSample } from '../../data/mockSignals';
 import { EVENT_LABEL, outcomeLabel } from '../../services/events';
+import { formatDuration, observationRows, observationState, observationStateLabel, reporterLabel } from '../../services/observation';
 import { reportStatusLabel } from '../../services/reports';
 import { useApp } from '../../state/AppState';
 import { space } from '../../theme/colors';
@@ -50,6 +50,15 @@ export default function EventDetails() {
       </View>
 
       <Section title="Automated sensor data">
+        <Card>
+          <KeyValue label="Duration" value={formatDuration(event.durationSec)} />
+          {event.sensorNote ? (
+            <>
+              <Divider />
+              <Txt v="small">{event.sensorNote}</Txt>
+            </>
+          ) : null}
+        </Card>
         {signals.map((s) => (
           <Card key={s.name}>
             <Txt v="small" style={{ fontWeight: '600' }}>{s.name}</Txt>
@@ -79,16 +88,25 @@ export default function EventDetails() {
         />
       </Section>
 
+      <Section title="Clinician-reviewed classification">
+        <Card>
+          {event.classification ? (
+            <>
+              <Txt v="small" style={{ fontWeight: '600' }}>{event.classification.label}</Txt>
+              <Txt v="caption" muted>Entered {formatDateTime(event.classification.at, true)}</Txt>
+            </>
+          ) : (
+            <Txt muted>Not established. LYRA does not classify events.</Txt>
+          )}
+        </Card>
+      </Section>
+
       <Section title="Witness or patient notes">
         <Card>
           {o ? (
             <>
-              <Txt v="caption" muted>{o.reporter === 'witness' ? 'Witness-reported' : 'Self-reported'}</Txt>
-              <KeyValue label="Duration" value={o.durationApprox || '—'} />
-              <Divider />
-              <KeyValue label="Movements" value={o.movements.join(', ') || '—'} />
-              <Divider />
-              <KeyValue label="Responsiveness" value={RESPONSIVENESS_OPTIONS.find((r) => r.value === o.responsiveness)?.label ?? '—'} />
+              <Txt v="caption" muted>{reporterLabel[o.reporter]} · {observationStateLabel[observationState(o)]}</Txt>
+              <ObservationGroups rows={observationRows(o)} />
             </>
           ) : (
             <Txt muted>No observations recorded yet.</Txt>
@@ -96,7 +114,7 @@ export default function EventDetails() {
           <Txt v="caption" muted>{reportStatusLabel[event.reportStatus]}</Txt>
         </Card>
         <Stack gap={space.sm}>
-          <Button kind="secondary" label={o ? 'Edit observations' : 'Add observations'} onPress={() => router.push(`/observation/${event.id}`)} />
+          <Button kind="secondary" label={!o ? 'Add observations' : o.complete ? 'Edit observations' : 'Continue observations'} onPress={() => router.push(`/observation/${event.id}`)} />
           <Button label="Export summary" onPress={() => router.push(`/summary/${event.id}`)} />
         </Stack>
       </Section>
@@ -106,5 +124,30 @@ export default function EventDetails() {
 
 const styles = StyleSheet.create({
   head: { gap: space.xs },
+  group: { marginTop: space.sm },
+  groupTitle: { fontWeight: '700', letterSpacing: 0.6 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm, marginTop: space.sm },
 });
+
+/** Answered questions under their questionnaire section; unanswered ones are counted, not listed. */
+function ObservationGroups({ rows }: { rows: ReturnType<typeof observationRows> }) {
+  const answered = rows.filter((r) => r.answered);
+  const sections = [...new Set(answered.map((r) => r.section))];
+  const skipped = rows.length - answered.length;
+  return (
+    <>
+      {sections.map((sec) => (
+        <View key={sec} style={styles.group}>
+          <Txt v="caption" muted style={styles.groupTitle}>{sec.toUpperCase()}</Txt>
+          {answered.filter((r) => r.section === sec).map((r, i) => (
+            <React.Fragment key={r.label}>
+              {i ? <Divider /> : null}
+              <KeyValue label={r.label} value={r.value} />
+            </React.Fragment>
+          ))}
+        </View>
+      ))}
+      {skipped ? <Txt v="caption" muted>{skipped} {skipped === 1 ? 'question' : 'questions'} not answered.</Txt> : null}
+    </>
+  );
+}

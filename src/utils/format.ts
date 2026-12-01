@@ -42,3 +42,9 @@ export function dayKey(ts: number): string {
 
 export const newId = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+/** Calendar-date arithmetic, so daylight saving never shifts a day. */
+export const addDays = (ts: number, n: number) => {
+  const d = new Date(ts);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime();
+};

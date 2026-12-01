@@ -1,0 +1,84 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+# generated native folders
+/ios
+/android
+
+# Python (mlm/)
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# datasets and model artifacts never go in git
+mlm/data/
+mlm/models/
+# generated C (scripts/export_c99.py); regenerate from the frozen models
+mlm/export/
+
+# Local training datasets (SeizeIT2 / prototype recordings)
+pj-training-data/
+
+# SeizeIT2 ML pipeline (ml/seizeit2/): experiment runs/checkpoints, compiled Python
+ml/seizeit2/runs/
+ml/lyra/cache/
+ml/lyra/runs/
+*.py[cod]
+
+# ESP-IDF size-probe build outputs
+firmware/esp32s3_app/build/
+firmware/esp32s3_app/sdkconfig*
+firmware/esp32s3_app/dependencies.lock
+firmware/esp32s3_app/build.log
+firmware/model/lyra_model_test
+
+# Playwright MCP session logs and screenshots
+.playwright-mcp/
+
+# EAS only: folders the app build never reads (Python ML, firmware, renders, web, docs)
+/LYRA_HQ_STILLS/
+/screenshots/
+/reports/
+/web-app/
+/mlm/
+/ml/
+/firmware/
+/models/
+/docs/
