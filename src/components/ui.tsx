@@ -6,8 +6,9 @@ import {
   type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { PressScale } from './motion/PressScale';
-import { radius, space, TOUCH, type Palette } from '../theme/colors';
+import { radius, space, TOUCH, type Palette, getShadowSoft, getShadowMedium } from '../theme/colors';
 import { CARD_PAD, CONTENT_MAX, GROUP_GAP, GUTTER, HEADER_ROW, HEADER_TOP, SECTION_GAP } from '../theme/metrics';
 import { useStyles, useTheme } from '../theme/useTheme';
 
@@ -33,13 +34,14 @@ export function Txt({
 /** Glass circle used for every top-bar control (back, close, settings, theme). Hit area 44 pt. */
 export function IconButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
   const c = useTheme();
+  const shadow = getShadowSoft(c);
   return (
     <PressScale
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       hitSlop={4}
-      style={[styles.iconBtn, { backgroundColor: c.glass, borderColor: c.glassBorder }]}
+      style={[styles.iconBtn, { backgroundColor: c.glass, borderColor: c.glassBorder, ...shadow }]}
     >
       {children}
     </PressScale>
@@ -146,17 +148,21 @@ export function Screen({
 }
 
 /* ---------- Card ---------- */
-const cardStyles = (c: Palette) => ({
-  card: {
-    backgroundColor: c.glass,
-    borderColor: c.glassBorder,
-    borderWidth: 1,
-    borderRadius: radius.lg,
-    padding: CARD_PAD,
-    gap: GROUP_GAP,
-    overflow: 'hidden',
-  } as ViewStyle,
-});
+const cardStyles = (c: Palette) => {
+  const shadow = getShadowSoft(c);
+  return {
+    card: {
+      backgroundColor: c.glass,
+      borderColor: c.glassBorder,
+      borderWidth: 1,
+      borderRadius: radius.lg,
+      padding: CARD_PAD,
+      gap: GROUP_GAP,
+      overflow: 'hidden',
+      ...shadow,
+    } as ViewStyle,
+  };
+};
 
 export function Card({ children, style }: React.ComponentProps<typeof View>) {
   const s = useStyles(cardStyles);
@@ -187,14 +193,48 @@ export function Button({
   accessibilityHint?: string;
 }) {
   const c = useTheme();
-  // Secondary and danger are soft tints of their colour with no outline, like Home's Pod details.
+  const shadowMed = getShadowMedium(c);
+
+  if (kind === 'primary') {
+    // Primary uses gradient + shadow
+    return (
+      <PressScale
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint={accessibilityHint}
+        accessibilityState={{ disabled: !!disabled }}
+        disabled={disabled}
+        onPress={onPress}
+        wrapperStyle={style}
+        style={{
+          minHeight: 52, paddingHorizontal: space.xl, borderRadius: radius.pill,
+          alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm,
+          opacity: disabled ? 0.45 : 1,
+          overflow: 'hidden',
+          ...shadowMed,
+        }}
+      >
+        <LinearGradient
+          colors={[c.purpleGradStart, c.purpleGradMid, c.purpleGradEnd] as const}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ flex: 1, paddingHorizontal: space.xl, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm }}
+        >
+          {icon}
+          <Text style={{ color: c.onPrimary, fontSize: 16, fontWeight: '600' }}>{label}</Text>
+        </LinearGradient>
+      </PressScale>
+    );
+  }
+
+  // Secondary and danger with shadows
   const palette: Record<BtnKind, { bg: string; fg: string }> = {
-    primary: { bg: c.primary, fg: c.onPrimary },
+    primary: { bg: '', fg: '' }, // Not used (handled above)
     secondary: { bg: c.accentTint, fg: c.accentInk },
     danger: { bg: c.dangerBg, fg: c.danger },
   };
   const p = palette[kind];
-  // Layout styles (width, alignSelf, flex) go on the outer wrapper, so the pill really fills its slot.
+
   return (
     <PressScale
       accessibilityRole="button"
@@ -209,6 +249,7 @@ export function Button({
         backgroundColor: p.bg,
         alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm,
         opacity: disabled ? 0.45 : 1,
+        ...shadowMed,
       }}
     >
       {icon}

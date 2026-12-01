@@ -5,6 +5,7 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, View, type LayoutChange
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
+import { getShadowSoft } from '../../theme/colors';
 
 const BAR_HEIGHT = 60;
 const PILL_W = 56;
@@ -41,10 +42,18 @@ export function LyraTabBar({ state, descriptors, navigateToTab }: BottomTabBarPr
     transform: [{ translateX: x.value }],
   }));
 
+  const shadow = getShadowSoft(c);
+
   return (
     <View
       onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
-      style={[styles.bar, { backgroundColor: c.isDark ? c.background : c.surface, borderTopColor: c.divider, paddingBottom: insets.bottom, height: BAR_HEIGHT + insets.bottom }]}
+      style={[styles.bar, {
+        backgroundColor: c.isDark ? c.background : c.surface,
+        borderTopColor: c.divider,
+        paddingBottom: insets.bottom,
+        height: BAR_HEIGHT + insets.bottom,
+        ...shadow,
+      }]}
     >
       <Animated.View pointerEvents="none" style={[styles.pill, { backgroundColor: c.tint }, pill]} />
       {state.routes.map((route, i) => {

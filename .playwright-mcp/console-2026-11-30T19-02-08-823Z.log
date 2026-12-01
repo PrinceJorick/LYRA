@@ -1,0 +1,28 @@
+[21300707ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:237061
+[21478625ms] Unable to resolve module react-native-linear-gradient from /home/shadow/Documents/Projects/LYRA/src/components/ui.tsx: react-native-linear-gradient could not be found within the project or in these directories:
+  node_modules
+   7 | } from 'react-native';
+   8 | import { useSafeAreaInsets } from 'react-native-safe-area-context';
+>  9 | import LinearGradient from 'react-native-linear-gradient';
+     |                             ^
+  10 | import { PressScale } from './motion/PressScale';
+  11 | import { radius, space, TOUCH, type Palette, getShadowSoft, getShadowMedium, getPurpleGradient } from '../theme/colors';
+  12 | import { CARD_PAD, CONTENT_MAX, GROUP_GAP, GUTTER, HEADER_ROW, HEADER_TOP, SECTION_GAP } from '../theme/metrics';
+[21486596ms] Unable to resolve module react-native-linear-gradient from /home/shadow/Documents/Projects/LYRA/src/components/ui.tsx: react-native-linear-gradient could not be found within the project or in these directories:
+  node_modules
+   7 | } from 'react-native';
+   8 | import { useSafeAreaInsets } from 'react-native-safe-area-context';
+>  9 | import LinearGradient from 'react-native-linear-gradient';
+     |                             ^
+  10 | import { PressScale } from './motion/PressScale';
+  11 | import { radius, space, TOUCH, type Palette, getShadowSoft, getShadowMedium, getPurpleGradient } from '../theme/colors';
+  12 | import { CARD_PAD, CONTENT_MAX, GROUP_GAP, GUTTER, HEADER_ROW, HEADER_TOP, SECTION_GAP } from '../theme/metrics';
+[21490685ms] Unable to resolve module react-native-linear-gradient from /home/shadow/Documents/Projects/LYRA/src/components/ui.tsx: react-native-linear-gradient could not be found within the project or in these directories:
+  node_modules
+   7 | } from 'react-native';
+   8 | import { useSafeAreaInsets } from 'react-native-safe-area-context';
+>  9 | import LinearGradient from 'react-native-linear-gradient';
+     |                             ^
+  10 | import { PressScale } from './motion/PressScale';
+  11 | import { radius, space, TOUCH, type Palette, getShadowSoft, getShadowMedium, getPurpleGradient } from '../theme/colors';
+  12 | import { CARD_PAD, CONTENT_MAX, GROUP_GAP, GUTTER, HEADER_ROW, HEADER_TOP, SECTION_GAP } from '../theme/metrics';

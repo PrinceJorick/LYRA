@@ -38,6 +38,11 @@ export interface Palette {
   dangerBg: string; // soft fill behind danger text (destructive buttons)
   glass: string; // translucent card fill
   glassBorder: string;
+  glassLuminous: string; // brighter glass border for elevated surfaces
+  purpleGradStart: string; // featured card gradient start
+  purpleGradMid: string; // featured card gradient middle
+  purpleGradEnd: string; // featured card gradient end
+  lavenderSurface: string; // soft secondary card background
   isDark: boolean;
 }
 
@@ -73,6 +78,11 @@ export const LIGHT: Palette = {
   dangerBg: '#FDECEC',
   glass: 'rgba(255,255,255,0.82)',
   glassBorder: 'rgba(26,29,36,0.08)',
+  glassLuminous: 'rgba(26,29,36,0.12)',
+  purpleGradStart: '#B69AEF',
+  purpleGradMid: '#8754DE',
+  purpleGradEnd: '#6734C5',
+  lavenderSurface: '#F4F0FC',
   isDark: false,
 };
 
@@ -108,6 +118,11 @@ export const DARK: Palette = {
   dangerBg: 'rgba(252,165,165,0.14)',
   glass: 'rgba(255,255,255,0.06)',
   glassBorder: 'rgba(255,255,255,0.09)',
+  glassLuminous: 'rgba(255,255,255,0.14)',
+  purpleGradStart: '#8B5CF6',
+  purpleGradMid: '#A78BFA',
+  purpleGradEnd: '#7C3AED',
+  lavenderSurface: '#2A2145',
   isDark: true,
 };
 
@@ -159,3 +174,29 @@ export const radius = { sm: 10, md: 14, lg: 20, pill: 999 };
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 };
 /** Minimum touch target (points). */
 export const TOUCH = 44;
+
+/** Shadow utilities for elevated components. */
+export const shadowSoft = {
+  light: { shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  dark: { shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+};
+
+export const shadowMedium = {
+  light: { shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
+  dark: { shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
+};
+
+/** Purple gradient for featured cards. Returns colors array for LinearGradient. */
+export function getPurpleGradient(c: Palette): string[] {
+  return [c.purpleGradStart, c.purpleGradMid, c.purpleGradEnd];
+}
+
+/** Get shadow props for a surface based on theme. */
+export function getShadowSoft(c: Palette) {
+  return c.isDark ? shadowSoft.dark : shadowSoft.light;
+}
+
+/** Get shadow props for elevated components. */
+export function getShadowMedium(c: Palette) {
+  return c.isDark ? shadowMedium.dark : shadowMedium.light;
+}
