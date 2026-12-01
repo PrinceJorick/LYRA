@@ -1,14 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Segmented } from '../../components/common/Segmented';
+import { Dropdown, type Option } from '../../components/Dropdown';
 import { Card, Labelled, Notice, Screen, Section, Stack, Txt } from '../../components/ui';
-import { eventStats } from '../../services/events';
+import { activity, tableStatus, type ActivityRange, type ActivityUnit, type TableStatus } from '../../services/events';
 import { associations, MIN_LINKED } from '../../services/insights';
 import { useApp } from '../../state/AppState';
 import { space } from '../../theme/colors';
 import { useTheme } from '../../theme/useTheme';
 import type { DailyCheckIn, MedicationAdherence, PossibleEvent, SleepBand, StressLevel } from '../../types';
-import { dayKey, formatDate } from '../../utils/format';
+import { dayKey, formatDate, MONTHS } from '../../utils/format';
 
 const SLEEP = [
   { value: 'lt5' as SleepBand, label: '< 5 h' },
@@ -100,42 +101,80 @@ export default function Insights() {
 }
 
 const BAR_MAX = 64; // tallest bar, points
+const RANGES: { value: ActivityRange; label: string }[] = [
+  { value: '7d', label: '7D' },
+  { value: '14d', label: '14D' },
+  { value: '30d', label: '30D' },
+  { value: '90d', label: '90D' },
+  { value: '1y', label: '1Y' },
+];
+const STATUSES: Option<'all' | TableStatus>[] = [
+  { value: 'all', label: 'All' },
+  { value: 'needs_review', label: 'Needs review' },
+  { value: 'reviewed', label: 'Reviewed' },
+  { value: 'canceled', label: 'Cancelled' },
+];
 
-/** Events per day for the 14 days up to the latest record, as bars. */
+/** Start of a bin as an axis or screen-reader label. */
+function binLabel(ts: number, unit: ActivityUnit) {
+  const d = new Date(ts);
+  return unit === 'month' ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : formatDate(ts);
+}
+
+/** Events per day, week or month up to the latest record, as bars. Range and status are chosen above it. */
 function ActivityChart({ events }: { events: PossibleEvent[] }) {
   const c = useTheme();
-  const st = useMemo(() => eventStats(events), [events]);
-  const max = Math.max(1, ...st.perDay.map((d) => d.count));
-  const total = st.perDay.reduce((n, d) => n + d.count, 0);
-  const days = st.perDay.filter((d) => d.count).map((d) => `${formatDate(d.ts)}: ${d.count}`).join('; ');
+  const [range, setRange] = useState<ActivityRange>('14d');
+  const [status, setStatus] = useState<'all' | TableStatus>('all');
+  const [now] = useState(() => Date.now()); // fixed for this visit
+  // The window ends at the newest record of any status, so changing the status keeps the same dates.
+  const latest = useMemo(() => events.reduce((m, e) => Math.max(m, e.timestamp), 0) || now, [events, now]);
+  const { bins, unit } = useMemo(
+    () => activity(events.filter((e) => status === 'all' || tableStatus(e) === status), range, latest),
+    [events, status, range, latest],
+  );
+  const max = Math.max(1, ...bins.map((b) => b.count));
+  const total = bins.reduce((n, b) => n + b.count, 0);
+  const counts = bins.length <= 14; // numbers above the bars only while they fit
+  const said = bins.filter((b) => b.count).map((b) => `${unit === 'week' ? 'week of ' : ''}${binLabel(b.start, unit)}: ${b.count}`).join('; ');
   return (
     <Card>
-      <Txt v="caption" muted>
-        {total} {total === 1 ? 'event' : 'events'} in the 14 days to {formatDate(st.anchor)}, the latest record.
-      </Txt>
-      <View accessible accessibilityRole="image" accessibilityLabel={`Bar chart of events per day. ${days || 'No events'}`} style={styles.chart}>
-        {st.perDay.map((d) => (
-          <View key={d.key} style={styles.col}>
-            {d.count ? <Text style={[styles.count, { color: c.textMuted }]}>{d.count}</Text> : null}
+      <Segmented options={RANGES} value={range} onChange={setRange} accessibilityLabel="Time range" compact />
+      <View style={styles.row}>
+        <Dropdown label="Show" value={status} options={STATUSES} onChange={setStatus} />
+        <Txt v="small" style={styles.total}>{total} {total === 1 ? 'event' : 'events'}</Txt>
+      </View>
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={`Bar chart of events per ${unit}. ${said || 'No events'}`}
+        style={[styles.chart, { gap: counts ? 5 : 2 }]}
+      >
+        {bins.map((b) => (
+          <View key={b.start} style={styles.col}>
+            {counts && b.count ? <Text style={[styles.count, { color: c.textMuted }]}>{b.count}</Text> : null}
             <View
               style={[
                 styles.bar,
-                { height: d.count ? 8 + (d.count / max) * (BAR_MAX - 8) : 3, backgroundColor: d.count ? c.primaryFill : c.divider },
+                { height: b.count ? 8 + (b.count / max) * (BAR_MAX - 8) : 3, backgroundColor: b.count ? c.primaryFill : c.divider },
               ]}
             />
           </View>
         ))}
       </View>
       <View style={styles.axis}>
-        <Txt v="caption" muted>{formatDate(st.perDay[0].ts)}</Txt>
-        <Txt v="caption" muted>{formatDate(st.anchor)}</Txt>
+        <Txt v="caption" muted>{binLabel(bins[0].start, unit)}</Txt>
+        <Txt v="caption" muted>{binLabel(unit === 'month' ? bins[bins.length - 1].start : latest, unit)}</Txt>
       </View>
+      <Txt v="caption" muted>One bar per {unit}, ending at the latest record.</Txt>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, height: BAR_MAX + 18 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  total: { fontWeight: '600' },
+  chart: { flexDirection: 'row', alignItems: 'flex-end', height: BAR_MAX + 18 },
   col: { flex: 1, alignItems: 'center', gap: 4 },
   bar: { alignSelf: 'stretch', borderRadius: 3 },
   count: { fontSize: 11, fontWeight: '600', fontVariant: ['tabular-nums'] },

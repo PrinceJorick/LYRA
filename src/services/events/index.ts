@@ -23,25 +23,36 @@ export function nextEventId(events: PossibleEvent[], ts: number): string {
   return `${prefix}${String(n).padStart(3, '0')}`;
 }
 
-export function eventStats(events: PossibleEvent[]) {
-  const sorted = sortNewestFirst(events);
-  const latest = sorted[0]?.timestamp ?? Date.now();
-  const DAY = 86_400_000;
-  // Windows end at the most recent record so bundled sample dates stay meaningful.
-  const inLast = (days: number) => events.filter((e) => latest - e.timestamp < days * DAY).length;
-  const perDay = Array.from({ length: 14 }, (_, i) => {
-    const ts = latest - (13 - i) * DAY;
-    return { key: dayKey(ts), ts, count: events.filter((e) => dayKey(e.timestamp) === dayKey(ts)).length };
-  });
+export type ActivityRange = '7d' | '14d' | '30d' | '90d' | '1y';
+export type ActivityUnit = 'day' | 'week' | 'month';
+
+const RANGES: Record<ActivityRange, { bins: number; unit: ActivityUnit }> = {
+  '7d': { bins: 7, unit: 'day' },
+  '14d': { bins: 14, unit: 'day' },
+  '30d': { bins: 30, unit: 'day' },
+  '90d': { bins: 13, unit: 'week' },
+  '1y': { bins: 12, unit: 'month' },
+};
+
+/**
+ * Event counts per day, week or month over a range that ends on the day of `end` (the newest record, so
+ * bundled sample dates stay meaningful). Bins step by calendar date, so daylight saving cannot shift them.
+ */
+export function activity(events: PossibleEvent[], range: ActivityRange, end: number) {
+  const { bins, unit } = RANGES[range];
+  const d = new Date(end);
+  const [y, m, day] = [d.getFullYear(), d.getMonth(), d.getDate()];
   return {
-    total: events.length,
-    needsReview: events.filter((e) => e.review === 'needs_review').length,
-    reviewed: events.filter((e) => e.review === 'reviewed').length,
-    cancelled: events.filter((e) => e.outcome === 'cancelled').length,
-    last7: inLast(7),
-    last14: inLast(14),
-    perDay,
-    anchor: latest,
+    unit,
+    bins: Array.from({ length: bins }, (_, i) => {
+      const k = bins - 1 - i; // bins back from the newest
+      const [from, to] =
+        unit === 'day' ? [new Date(y, m, day - k), new Date(y, m, day - k + 1)]
+        : unit === 'week' ? [new Date(y, m, day - 7 * k - 6), new Date(y, m, day - 7 * k + 1)]
+        : [new Date(y, m - k, 1), new Date(y, m - k + 1, 1)];
+      const [a, b] = [from.getTime(), to.getTime()];
+      return { start: a, end: b, count: events.filter((e) => e.timestamp >= a && e.timestamp < b).length };
+    }),
   };
 }
 

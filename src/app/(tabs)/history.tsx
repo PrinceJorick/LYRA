@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { CalendarMonth } from '../../components/CalendarMonth';
+import { addDays, CalendarMonth, startOfDay, weekLabel, weekStart, type CalendarScope } from '../../components/CalendarMonth';
 import { Dropdown, type Option } from '../../components/Dropdown';
 import { PatternTag, StatusBadge } from '../../components/EventCard';
 import { PressScale } from '../../components/motion/PressScale';
@@ -13,7 +13,7 @@ import { radius, space, TOUCH } from '../../theme/colors';
 import { GROUP_GAP } from '../../theme/metrics';
 import { useTheme } from '../../theme/useTheme';
 import type { PossibleEvent } from '../../types';
-import { dayKey, formatDate, formatTime } from '../../utils/format';
+import { dayKey, formatDate, formatTime, LONG_MONTHS } from '../../utils/format';
 
 type Filter = 'all' | TableStatus;
 type Sort = 'newest' | 'oldest';
@@ -36,17 +36,65 @@ const EMPTY: Record<Filter, string> = {
   canceled: 'No cancelled alerts.',
 };
 
-/** Calendar plus a chronological timeline grouped by day. Picking a day narrows the list; each row opens the record. */
+/**
+ * Calendar plus a chronological timeline grouped by day. The calendar's scope (All, Month, Week, Day) narrows
+ * the list; each row opens the record.
+ */
 export default function History() {
   const c = useTheme();
   const { events } = useApp();
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<Sort>('newest');
+  const [scope, setScope] = useState<CalendarScope>('all');
   const [day, setDay] = useState<number | null>(null); // start of the picked calendar day
+  // Months away from the newest record's month. Records load after mount, so the base month follows them.
+  const [offset, setOffset] = useState(0);
+  const [now] = useState(() => Date.now()); // fixed for this visit
 
   const byStatus = useMemo(() => events.filter((e) => filter === 'all' || tableStatus(e) === filter), [events, filter]);
+  const newest = new Date(events.reduce((m, e) => Math.max(m, e.timestamp), 0) || now);
+  const month = new Date(newest.getFullYear(), newest.getMonth() + offset, 1);
+  const monthEnd = new Date(month.getFullYear(), month.getMonth() + 1, 1).getTime();
+  const period =
+    scope === 'month'
+      ? { start: month.getTime(), end: monthEnd, label: `${LONG_MONTHS[month.getMonth()]} ${month.getFullYear()}` }
+      : scope === 'week' && day !== null
+        ? { start: weekStart(day), end: addDays(weekStart(day), 7), label: weekLabel(weekStart(day)) }
+        : scope === 'day' && day !== null
+          ? { start: day, end: addDays(day, 1), label: formatDate(day, true) }
+          : null;
+  const from = period?.start ?? null;
+  const to = period?.end ?? null;
+  const shown = useMemo(
+    () => (from === null || to === null ? byStatus : byStatus.filter((e) => e.timestamp >= from && e.timestamp < to)),
+    [byStatus, from, to],
+  );
+
+  const chooseScope = (s: CalendarScope) => {
+    setScope(s);
+    if (s === 'all') return setDay(null);
+    // Week and Day start on the newest record in the shown month, or on its first day.
+    if ((s === 'week' || s === 'day') && day === null) {
+      const inMonth = byStatus.filter((e) => e.timestamp >= month.getTime() && e.timestamp < monthEnd);
+      setDay(startOfDay(sortNewestFirst(inMonth)[0]?.timestamp ?? month.getTime()));
+    }
+  };
+  const pick = (ts: number) => {
+    if (scope === 'day' && day === ts) {
+      // Tapping the picked day again shows everything.
+      setScope('all');
+      return setDay(null);
+    }
+    setDay(ts);
+    if (scope === 'all' || scope === 'month') setScope('day');
+  };
+  const clear = () => {
+    setScope('all');
+    setDay(null);
+  };
+
   const groups = useMemo(() => {
-    const newest = sortNewestFirst(day === null ? byStatus : byStatus.filter((e) => dayKey(e.timestamp) === dayKey(day)));
+    const newest = sortNewestFirst(shown);
     const list = sort === 'newest' ? newest : [...newest].reverse();
     const map = new Map<string, { label: string; items: PossibleEvent[] }>();
     for (const e of list) {
@@ -55,7 +103,7 @@ export default function History() {
       map.get(key)!.items.push(e);
     }
     return [...map.values()];
-  }, [byStatus, day, sort]);
+  }, [shown, sort]);
 
   return (
     <Screen top title="History">
@@ -64,18 +112,28 @@ export default function History() {
         <Dropdown label="Sort" value={sort} options={SORTS} onChange={setSort} />
       </View>
 
-      <CalendarMonth events={byStatus} selected={day} onSelect={setDay} />
+      <CalendarMonth
+        events={byStatus}
+        month={month}
+        onMonth={(d) => setOffset((o) => o + d)}
+        scope={scope}
+        onScope={chooseScope}
+        picked={day}
+        onPick={pick}
+      />
 
-      {day !== null ? (
+      {period ? (
         <View style={styles.dayBar}>
-          <Txt v="small" style={styles.dayLabel}>Showing {formatDate(day, true)}</Txt>
-          <Pressable accessibilityRole="button" onPress={() => setDay(null)} style={styles.clear}>
-            <Txt v="small" color={c.primary} style={styles.dayLabel}>Show all days</Txt>
+          <Txt v="small" style={[styles.dayLabel, styles.grow]} accessibilityLiveRegion="polite">
+            {period.label} · {shown.length} {shown.length === 1 ? 'event' : 'events'}
+          </Txt>
+          <Pressable accessibilityRole="button" onPress={clear} style={styles.clear}>
+            <Txt v="small" color={c.primary} style={styles.dayLabel}>Show all</Txt>
           </Pressable>
         </View>
       ) : null}
 
-      {groups.length === 0 ? <EmptyCard>{day !== null ? 'Nothing on this day for this filter.' : EMPTY[filter]}</EmptyCard> : null}
+      {groups.length === 0 ? <EmptyCard>{period ? 'Nothing in this period for this filter.' : EMPTY[filter]}</EmptyCard> : null}
 
       {groups.map((g) => (
         <View key={g.label} style={styles.group}>
@@ -90,8 +148,7 @@ export default function History() {
                 onPress={() => router.push(`/event/${e.id}`)}
                 style={[
                   styles.item,
-                  { backgroundColor: c.surface },
-                  status === 'needs_review' ? { borderColor: c.warning, borderWidth: 1.5 } : { borderColor: c.divider },
+                  { backgroundColor: c.surface, borderColor: c.divider },
                 ]}
               >
                 <View style={styles.text}>
@@ -120,6 +177,7 @@ const styles = StyleSheet.create({
   filters: { flexDirection: 'row', gap: space.sm, zIndex: 2 },
   dayBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: -space.md },
   dayLabel: { fontWeight: '600' },
+  grow: { flex: 1 },
   clear: { minHeight: TOUCH, justifyContent: 'center', paddingLeft: space.md },
   group: { gap: GROUP_GAP },
   day: { fontSize: 14, fontWeight: '600', paddingLeft: 2 },
