@@ -56,7 +56,7 @@ export default function Home() {
             <PodGraphic size={104} connected={connected} />
           </View>
           {connected ? (
-            <Button kind="ghost" label="Pod details" onPress={() => router.push('/device')} style={styles.fullWidth} />
+            <Button kind="secondary" label="Pod details" onPress={() => router.push('/device')} style={styles.fullWidth} />
           ) : (
             <Button label="Find pod" onPress={() => router.push('/device')} style={styles.fullWidth} />
           )}

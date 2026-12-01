@@ -121,7 +121,7 @@ export function Battery({ percent }: { percent: number }) {
         </View>
         <View style={{ width: 2.5, height: 6, marginLeft: 1, borderTopRightRadius: 2, borderBottomRightRadius: 2, backgroundColor: c.textMuted }} />
       </View>
-      <Text style={{ color: fill, fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'], lineHeight: 16 }}>
+      <Text style={{ color: low ? c.warningText : c.successText, fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'], lineHeight: 16 }}>
         {level}%
       </Text>
     </View>

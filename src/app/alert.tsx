@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { PossibleEventAlertModal } from '../components/alert/PossibleEventAlertModal';
 import { Button, Card, Screen, Txt } from '../components/ui';
+import { reviewLabel } from '../services/events';
 import { encodePhoneCommand, podLink } from '../services/pod';
 import { useApp } from '../state/AppState';
 import { useTheme } from '../theme/useTheme';
@@ -152,7 +153,7 @@ export default function AlertScreen() {
       contentStyle={styles.fill}
       footer={
         <>
-          <Button label="View event" icon={<Bell size={18} color={c.onPrimary} />} onPress={() => router.replace(`/event/${phase.event.id}`)} />
+          <Button label="View event" onPress={() => router.replace(`/event/${phase.event.id}`)} />
           <Button kind="secondary" label="Back to Home" onPress={() => router.dismissAll()} />
         </>
       }
@@ -181,7 +182,7 @@ export default function AlertScreen() {
             <Txt v="caption" muted>Delivery and reply: not simulated.</Txt>
           </Card>
         ) : null}
-        <Txt v="caption" muted>{phase.event.id} · Needs Review</Txt>
+        <Txt v="caption" muted>{phase.event.id} · {reviewLabel.needs_review}</Txt>
       </View>
     </Screen>
   );

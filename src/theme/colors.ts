@@ -35,6 +35,7 @@ export interface Palette {
   warningText: string;
   warningBg: string;
   danger: string;
+  dangerBg: string; // soft fill behind danger text (destructive buttons)
   glass: string; // translucent card fill
   glassBorder: string;
   isDark: boolean;
@@ -69,6 +70,7 @@ export const LIGHT: Palette = {
   warningText: '#9A3B12',
   warningBg: '#FCEBDD',
   danger: '#B42318',
+  dangerBg: '#FDECEC',
   glass: 'rgba(255,255,255,0.82)',
   glassBorder: 'rgba(26,29,36,0.08)',
   isDark: false,
@@ -103,6 +105,7 @@ export const DARK: Palette = {
   warningText: '#FFC7A6',
   warningBg: 'rgba(255,159,107,0.14)',
   danger: '#FCA5A5',
+  dangerBg: 'rgba(252,165,165,0.14)',
   glass: 'rgba(255,255,255,0.06)',
   glassBorder: 'rgba(255,255,255,0.09)',
   isDark: true,

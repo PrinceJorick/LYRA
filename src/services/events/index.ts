@@ -1,7 +1,7 @@
 import type { EventOutcome, EventPattern, PossibleEvent, ReviewStatus } from '../../types';
 import { dayKey } from '../../utils/format';
 
-export const EVENT_LABEL = 'Possible Event'; // never "Seizure Detected/Confirmed"
+export const EVENT_LABEL = 'Possible event'; // never "Seizure detected/confirmed"
 
 export const outcomeLabel: Record<EventOutcome, string> = {
   sample_record: 'Demo sample',
@@ -10,15 +10,12 @@ export const outcomeLabel: Record<EventOutcome, string> = {
 };
 
 export const reviewLabel: Record<ReviewStatus, string> = {
-  needs_review: 'Needs Review',
+  needs_review: 'Needs review',
   reviewed: 'Reviewed',
 };
 
 export const sortNewestFirst = (events: PossibleEvent[]) =>
   [...events].sort((a, b) => b.timestamp - a.timestamp);
-
-export const filterByReview = (events: PossibleEvent[], f: 'all' | ReviewStatus) =>
-  f === 'all' ? events : events.filter((e) => e.review === f);
 
 export function nextEventId(events: PossibleEvent[], ts: number): string {
   const prefix = `EVT-${dayKey(ts)}-`;
@@ -56,12 +53,12 @@ export const patternLabel: Record<EventPattern | 'none', string> = {
   none: 'Not recorded',
 };
 
-/** Table status: a cancelled alert reads as Canceled, otherwise the review state. */
+/** Table status: a cancelled alert reads as Cancelled, otherwise the review state. */
 export type TableStatus = 'needs_review' | 'reviewed' | 'canceled';
 export const tableStatusLabel: Record<TableStatus, string> = {
-  needs_review: 'Needs Review',
+  needs_review: 'Needs review',
   reviewed: 'Reviewed',
-  canceled: 'Canceled',
+  canceled: 'Cancelled',
 };
 export const tableStatus = (e: PossibleEvent): TableStatus =>
   e.outcome === 'cancelled' ? 'canceled' : e.review;

@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import React, { useEffect } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { TOUCH } from '../../theme/colors';
 import { useTheme } from '../../theme/useTheme';
 
 const TRACK_W = 50;
@@ -31,6 +32,7 @@ export function Toggle({ value, onValueChange, label }: { value: boolean; onValu
       accessibilityLabel={label}
       accessibilityState={{ checked: value }}
       hitSlop={8}
+      style={styles.hit}
       onPress={() => {
         Haptics.selectionAsync().catch(() => undefined);
         onValueChange(!value);
@@ -46,4 +48,5 @@ export function Toggle({ value, onValueChange, label }: { value: boolean; onValu
 const styles = StyleSheet.create({
   track: { width: TRACK_W, height: TRACK_H, borderRadius: TRACK_H / 2, borderWidth: 1, padding: INSET, justifyContent: 'center' },
   knob: { width: KNOB, height: KNOB, borderRadius: KNOB / 2 },
+  hit: { minHeight: TOUCH, justifyContent: 'center' },
 });

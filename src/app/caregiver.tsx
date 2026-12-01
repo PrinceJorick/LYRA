@@ -54,7 +54,7 @@ export default function CaregiverForm() {
         <Notice>Stored on this phone for the demo. No messages or calls are made.</Notice>
         <Field label="Name" value={name} onChangeText={setName} error={errors.name} autoCapitalize="words" textContentType="name" />
         <Field label="Relationship (optional)" value={relationship} onChangeText={setRelationship} autoCapitalize="words" />
-        <Field label="Phone number" value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" textContentType="telephoneNumber" />
+        <Field label="Phone number" placeholder="e.g. +63 912 345 6789" value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" textContentType="telephoneNumber" />
       </Stack>
     </Screen>
   );

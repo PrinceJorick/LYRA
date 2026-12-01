@@ -23,6 +23,7 @@ interface Props {
  */
 export function PossibleEventAlertModal({ secondsLeft, total, onCancel, footnote }: Props) {
   const c = useTheme();
+  const unit = secondsLeft === 1 ? 'second' : 'seconds';
   return (
     <View style={styles.col} accessibilityRole="alert">
       <View style={[styles.badge, { backgroundColor: c.warningBg }]}>
@@ -38,9 +39,9 @@ export function PossibleEventAlertModal({ secondsLeft, total, onCancel, footnote
             <CountdownRing progress={secondsLeft / total} size={DIAL} stroke={12} color={c.warning} />
           </Animated.View>
         ) : null}
-        <View style={styles.centre} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${secondsLeft} seconds to cancel`}>
+        <View style={styles.centre} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${secondsLeft} ${unit} to cancel`}>
           <RollingNumber value={secondsLeft} size={60} width={120} />
-          <Txt v="caption" muted>seconds</Txt>
+          <Txt v="caption" muted>{unit}</Txt>
         </View>
       </View>
       <Button

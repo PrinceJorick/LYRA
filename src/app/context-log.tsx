@@ -51,7 +51,7 @@ export default function ContextLogForm() {
       {contextLogs.length ? (
         <Section title="Earlier notes">
           {contextLogs.map((l) => (
-            <Card key={l.id}>
+            <Card key={l.id} style={{ gap: space.xs }}>
               <Txt v="caption" muted>{formatDateTime(l.at, true)}</Txt>
               {l.triggers.length ? <Txt v="small">Triggers: {l.triggers.join(', ')}</Txt> : null}
               {l.medicationNote ? <Txt v="small">Medication: {l.medicationNote}</Txt> : null}

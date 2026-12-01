@@ -1,11 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 import { Segmented } from '../../components/common/Segmented';
-import { Card, Notice, Screen, Section, Txt } from '../../components/ui';
+import { Card, Labelled, Notice, Screen, Section, Stack, Txt } from '../../components/ui';
 import { associations, MIN_LINKED } from '../../services/insights';
 import { useApp } from '../../state/AppState';
 import { space } from '../../theme/colors';
-import { GROUP_GAP } from '../../theme/metrics';
 import type { DailyCheckIn, MedicationAdherence, SleepBand, StressLevel } from '../../types';
 import { dayKey, formatDate } from '../../utils/format';
 
@@ -24,6 +22,8 @@ const STRESS = [
   { value: 'moderate' as StressLevel, label: 'Moderate' },
   { value: 'high' as StressLevel, label: 'High' },
 ];
+// Title and its sentence sit close together; cards keep the page gap between them.
+const TIGHT = { gap: space.xs };
 const NAMES: Record<string, string> = { sleep: 'Sleep', medication: 'Medication', stress: 'Stress or illness' };
 
 export default function Insights() {
@@ -50,15 +50,17 @@ export default function Insights() {
       <Section title="Today's check-in">
         <Card>
           <Txt v="caption" muted>{formatDate(now, true)}</Txt>
-          <Field label="Sleep">
-            <Segmented options={SLEEP} value={draft.sleep ?? null} onChange={(v) => choose({ sleep: v })} accessibilityLabel="Sleep duration" />
-          </Field>
-          <Field label="Medication">
-            <Segmented options={MEDS} value={draft.medication ?? null} onChange={(v) => choose({ medication: v })} accessibilityLabel="Medication adherence" />
-          </Field>
-          <Field label="Stress or illness">
-            <Segmented options={STRESS} value={draft.stress ?? null} onChange={(v) => choose({ stress: v })} accessibilityLabel="Stress or illness" />
-          </Field>
+          <Stack gap={space.xl}>
+            <Labelled label="Sleep">
+              <Segmented options={SLEEP} value={draft.sleep ?? null} onChange={(v) => choose({ sleep: v })} accessibilityLabel="Sleep duration" />
+            </Labelled>
+            <Labelled label="Medication">
+              <Segmented options={MEDS} value={draft.medication ?? null} onChange={(v) => choose({ medication: v })} accessibilityLabel="Medication adherence" />
+            </Labelled>
+            <Labelled label="Stress or illness">
+              <Segmented options={STRESS} value={draft.stress ?? null} onChange={(v) => choose({ stress: v })} accessibilityLabel="Stress or illness" />
+            </Labelled>
+          </Stack>
           <Txt v="caption" muted>{complete ? 'Saved for today.' : 'Choose all three to save.'}</Txt>
         </Card>
       </Section>
@@ -66,15 +68,15 @@ export default function Insights() {
       <Section title="Observed associations">
         <Txt v="caption" muted>Each event is matched to the check-in from its day. Descriptive only.</Txt>
         {assoc.linked < MIN_LINKED ? (
-          <Card>
+          <Card style={TIGHT}>
             <Txt v="h3">Not enough yet</Txt>
             <Txt v="small" muted>
-              {assoc.linked} of {MIN_LINKED} events have a same-day check-in. Patterns appear at {MIN_LINKED}.
+              {assoc.linked} of {MIN_LINKED} events {assoc.linked === 1 ? 'has' : 'have'} a same-day check-in. Patterns appear at {MIN_LINKED}.
             </Txt>
           </Card>
         ) : (
           assoc.items.map((a) => (
-            <Card key={a.id}>
+            <Card key={a.id} style={TIGHT}>
               <Txt v="h3">{NAMES[a.id]}</Txt>
               <Txt v="small" muted>{a.text}</Txt>
             </Card>
@@ -87,16 +89,3 @@ export default function Insights() {
     </Screen>
   );
 }
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <View style={styles.field}>
-      <Txt v="small" style={{ fontWeight: '600' }}>{label}</Txt>
-      {children}
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  field: { gap: space.sm, marginTop: GROUP_GAP },
-});

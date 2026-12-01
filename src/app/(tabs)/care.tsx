@@ -4,10 +4,10 @@ import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Toggle } from '../../components/common/Toggle';
 import { RollingNumber } from '../../components/common/RollingNumber';
-import { Button, Card, Divider, Notice, Screen, Section, Txt } from '../../components/ui';
+import { Button, Card, Divider, EmptyCard, Notice, Screen, Section, Txt } from '../../components/ui';
 import { sortNewestFirst } from '../../services/events';
 import { useApp } from '../../state/AppState';
-import { space } from '../../theme/colors';
+import { radius, space, TOUCH } from '../../theme/colors';
 import { GROUP_GAP } from '../../theme/metrics';
 import { useTheme } from '../../theme/useTheme';
 import { formatDateTime } from '../../utils/format';
@@ -30,7 +30,7 @@ export default function Care() {
 
       <Section title="Emergency contacts">
         {caregivers.length === 0 ? (
-          <Card><Txt muted>No contacts yet.</Txt></Card>
+          <EmptyCard>No contacts yet.</EmptyCard>
         ) : (
           caregivers.map((cg) => (
             <Card key={cg.id}>
@@ -50,7 +50,7 @@ export default function Care() {
           ))
         )}
         {dial ? <Txt v="caption" muted accessibilityLiveRegion="polite">{dial}</Txt> : null}
-        <Button kind="secondary" label="Add contact" icon={<UserPlus size={18} color={c.primary} />} onPress={() => router.push('/caregiver')} />
+        <Button kind="secondary" label="Add contact" icon={<UserPlus size={18} color={c.accentInk} />} onPress={() => router.push('/caregiver')} />
       </Section>
 
       <Section title="Simulated message">
@@ -79,7 +79,7 @@ export default function Care() {
             placeholder="Steps for the person caring for the wearer"
             placeholderTextColor={c.textMuted}
             accessibilityLabel="Action plan"
-            style={[styles.plan, { color: c.text }]}
+            style={[styles.plan, { color: c.text, borderColor: c.divider, backgroundColor: c.surface }]}
           />
           <Txt v="caption" muted>Saved on this phone when you leave the field.</Txt>
         </Card>
@@ -146,8 +146,11 @@ const styles = StyleSheet.create({
   pair: { flexDirection: 'row', gap: space.sm },
   half: { flex: 1 },
   bubble: { borderRadius: 16, padding: space.md },
-  plan: { minHeight: 110, fontSize: 15, lineHeight: 22, textAlignVertical: 'top' },
+  plan: {
+    minHeight: 140, fontSize: 16, lineHeight: 22, textAlignVertical: 'top',
+    borderWidth: 1, borderRadius: radius.md, padding: space.md,
+  },
   setting: { flexDirection: 'row', alignItems: 'center', gap: GROUP_GAP, minHeight: 48 },
   settingText: { flex: 1, gap: 2 },
-  stepper: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  stepper: { width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2, alignItems: 'center', justifyContent: 'center' },
 });

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Check, ChevronRight, CircleAlert, X } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { EVENT_LABEL, patternLabel, reviewLabel } from '../services/events';
+import { EVENT_LABEL, patternLabel, reviewLabel, tableStatus, tableStatusLabel } from '../services/events';
 import { space, type Palette } from '../theme/colors';
 import { GROUP_GAP } from '../theme/metrics';
 import { useTheme } from '../theme/useTheme';
@@ -18,6 +18,14 @@ export function ReviewBadge({ event }: { event: PossibleEvent }) {
   ) : (
     <Badge label={reviewLabel.needs_review} tone="warning" icon={<CircleAlert size={13} color={c.warningText} />} />
   );
+}
+
+/** Record status as one badge: needs review, reviewed or cancelled. Shared by History and Reports. */
+export function StatusBadge({ event }: { event: PossibleEvent }) {
+  const c = useTheme();
+  if (tableStatus(event) === 'canceled')
+    return <Badge label={tableStatusLabel.canceled} tone="neutral" icon={<X size={13} color={c.textMuted} />} />;
+  return <ReviewBadge event={event} />;
 }
 
 /** Colour for each seizure pattern. The label text always shows too, so colour is never the only cue. */
@@ -44,13 +52,17 @@ export function PatternTag({ pattern }: { pattern?: EventPattern }) {
   );
 }
 
-/** Small tag that makes demo/simulated provenance explicit. */
-export function OriginBadge({ event }: { event: PossibleEvent }) {
+const ORIGIN_LABEL: Record<PossibleEvent['origin'], string> = { demo_sample: 'Demo data', simulated_alert: 'Simulated', pod_hardware: 'LYRA Pod' };
+
+/**
+ * Small tag that makes demo/simulated provenance explicit. On its own (event details) a cancelled alert
+ * says so instead; next to a StatusBadge, `provenanceOnly` avoids saying "cancelled" twice.
+ */
+export function OriginBadge({ event, provenanceOnly }: { event: PossibleEvent; provenanceOnly?: boolean }) {
   const c = useTheme();
-  if (event.outcome === 'cancelled')
+  if (event.outcome === 'cancelled' && !provenanceOnly)
     return <Badge label="Cancelled by user" tone="neutral" icon={<X size={13} color={c.textMuted} />} />;
-  const label = { demo_sample: 'Demo data', simulated_alert: 'Simulated', pod_hardware: 'LYRA Pod' }[event.origin];
-  return <Badge label={label} tone="neutral" />;
+  return <Badge label={ORIGIN_LABEL[event.origin]} tone="neutral" />;
 }
 
 /** One record: icon, title, date and provenance. Tapping opens the event details. */
@@ -59,7 +71,7 @@ export function EventCard({ event, flat }: { event: PossibleEvent; flat?: boolea
   const body = (
     <PressScale
       accessibilityRole="button"
-      accessibilityLabel={`${EVENT_LABEL}, ${formatDateTime(event.timestamp, true)}, ${reviewLabel[event.review]}`}
+      accessibilityLabel={`${EVENT_LABEL}, ${formatDateTime(event.timestamp, true)}, ${tableStatusLabel[tableStatus(event)]}`}
       onPress={() => router.push(`/event/${event.id}`)}
       style={styles.row}
     >
@@ -70,8 +82,9 @@ export function EventCard({ event, flat }: { event: PossibleEvent; flat?: boolea
         <Txt v="h3">{EVENT_LABEL}</Txt>
         <Txt v="caption" muted>{formatDateTime(event.timestamp)}</Txt>
         <View style={styles.badges}>
-          <ReviewBadge event={event} />
-          <OriginBadge event={event} />
+          <PatternTag pattern={event.pattern} />
+          <StatusBadge event={event} />
+          <OriginBadge event={event} provenanceOnly />
         </View>
       </View>
       <ChevronRight size={18} color={c.textMuted} />
@@ -84,7 +97,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: GROUP_GAP, minHeight: 56 },
   icon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: 4, minWidth: 0 },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: 2 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm, marginTop: 2 },
   pattern: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   patternText: { fontSize: 13, fontWeight: '600' },

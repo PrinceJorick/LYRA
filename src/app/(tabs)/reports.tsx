@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Dropdown, type Option } from '../../components/Dropdown';
 import { EventReportsTable, type SortKey } from '../../components/reports/EventReportsTable';
-import { Notice, Screen } from '../../components/ui';
+import { EmptyCard, Screen } from '../../components/ui';
 import { tableStatus, type TableStatus } from '../../services/events';
 import { useApp } from '../../state/AppState';
 import { space } from '../../theme/colors';
@@ -13,7 +13,7 @@ const FILTERS: Option<Filter>[] = [
   { value: 'all', label: 'All' },
   { value: 'needs_review', label: 'Needs review' },
   { value: 'reviewed', label: 'Reviewed' },
-  { value: 'canceled', label: 'Canceled' },
+  { value: 'canceled', label: 'Cancelled' },
 ];
 const SORTS: Option<SortKey>[] = [
   { value: 'newest', label: 'Newest first' },
@@ -42,7 +42,7 @@ export default function Reports() {
         <Dropdown label="Sort" value={sort} options={SORTS} onChange={setSort} />
       </View>
 
-      {rows.length === 0 ? <Notice tone="purple">No records match.</Notice> : <EventReportsTable events={rows} />}
+      {rows.length === 0 ? <EmptyCard>No records match this filter.</EmptyCard> : <EventReportsTable events={rows} />}
     </Screen>
   );
 }

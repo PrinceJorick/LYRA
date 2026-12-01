@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Segmented } from '../../components/common/Segmented';
-import { OriginBadge, ReviewBadge } from '../../components/EventCard';
+import { OriginBadge, PatternTag, ReviewBadge } from '../../components/EventCard';
 import { Waveform } from '../../components/graphics';
 import { NotificationStatus } from '../../components/NotificationStatus';
 import { Button, Card, Divider, KeyValue, Notice, Screen, Section, Stack, Txt } from '../../components/ui';
@@ -42,6 +42,7 @@ export default function EventDetails() {
         <Txt v="h2">{EVENT_LABEL}</Txt>
         <Txt v="small" muted>{formatDateTime(event.timestamp, true)} · {event.id}</Txt>
         <View style={styles.badges}>
+          <PatternTag pattern={event.pattern} />
           <ReviewBadge event={event} />
           <OriginBadge event={event} />
         </View>
@@ -105,5 +106,5 @@ export default function EventDetails() {
 
 const styles = StyleSheet.create({
   head: { gap: space.xs },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm, marginTop: space.sm },
 });

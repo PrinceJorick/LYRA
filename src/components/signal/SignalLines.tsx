@@ -111,7 +111,7 @@ export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartId
               return (
                 <React.Fragment key={`${tr.label}-${v}`}>
                   <Line x1={PAD_L} x2={width - PAD_R} y1={yy} y2={yy} stroke={t.grid} strokeWidth={1} strokeDasharray="3 4" />
-                  <SvgText x={PAD_L - 6} y={yy + 3} fill={t.tick} fontSize={9} textAnchor="end">{v.toFixed(1)}</SvgText>
+                  <SvgText x={PAD_L - 6} y={yy + 3} fill={t.tick} fontSize={10} textAnchor="end">{v.toFixed(1)}</SvgText>
                 </React.Fragment>
               );
             }),
@@ -125,7 +125,7 @@ export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartId
           <Rect x={width - PAD_R - 1} y={0} width={1} height={TRACK_H * 2 + GAP} fill={t.playhead} />
           <Line x1={PAD_L} x2={width - PAD_R} y1={TRACK_H * 2 + GAP + 2} y2={TRACK_H * 2 + GAP + 2} stroke={t.grid} strokeWidth={1} />
           {labels.map((l) => (
-            <SvgText key={l.text} x={l.x} y={H - 6} fill={t.tick} fontSize={9} textAnchor="middle">{l.text}</SvgText>
+            <SvgText key={l.text} x={l.x} y={H - 6} fill={t.tick} fontSize={10} textAnchor="middle">{l.text}</SvgText>
           ))}
         </Svg>
       )}
@@ -137,5 +137,5 @@ export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartId
 }
 
 const styles = StyleSheet.create({
-  track: { position: 'absolute', fontSize: 10, fontWeight: '700', letterSpacing: 0.4 },
+  track: { position: 'absolute', fontSize: 11, fontWeight: '700', letterSpacing: 0.4 },
 });

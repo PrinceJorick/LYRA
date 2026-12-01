@@ -59,14 +59,14 @@ export function Segmented<T extends string>({
           <Pressable
             key={o.value}
             accessibilityRole="radio"
-            accessibilityState={{ selected: on }}
+            accessibilityState={{ checked: on }}
             accessibilityLabel={o.label}
             onPress={() => {
               if (on) return;
               Haptics.selectionAsync().catch(() => undefined);
               onChange(o.value);
             }}
-            style={[styles.seg, { minHeight: compact ? 36 : 44 }]}
+            style={styles.seg}
           >
             <Text
               style={[styles.label, compact && styles.labelCompact, { color: on ? c.onPrimary : c.textMuted, fontWeight: on ? '700' : '600' }]}
@@ -84,7 +84,7 @@ export function Segmented<T extends string>({
 const styles = StyleSheet.create({
   track: { flexDirection: 'row', borderRadius: 999, padding: 4 },
   capsule: { position: 'absolute', top: 4, bottom: 4, left: 4, borderRadius: 999 },
-  seg: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  seg: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   label: { fontSize: 14 },
   labelCompact: { fontSize: 13 },
 });

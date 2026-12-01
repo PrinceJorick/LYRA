@@ -143,7 +143,7 @@ function MenuItem({
 
 const styles = StyleSheet.create({
   trigger: {
-    flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40,
+    flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44,
     paddingLeft: 14, paddingRight: 10, borderRadius: 999, borderWidth: 1,
   },
   label: { fontSize: 12, fontWeight: '600' },

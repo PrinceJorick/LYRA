@@ -21,4 +21,4 @@ export function imuSample(seed: number, phase = 0, n = 64): number[] {
     0.6 * Math.sin(i / 5 + phase + seed) + 0.25 * Math.sin(i / 2.3 + phase) + (r() - 0.5) * 0.12);
 }
 
-export const ILLUSTRATIVE_LABEL = 'Illustrative Sample Data';
+export const ILLUSTRATIVE_LABEL = 'Illustrative sample data';

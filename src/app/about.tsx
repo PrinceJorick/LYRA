@@ -5,7 +5,7 @@ import { mlService } from '../services/ml';
 export default function About() {
   const meta = mlService.getMetadata();
   return (
-    <Screen back title="About">
+    <Screen back title="Scope and safety">
       <Section title="Research scope">
         <Card>
           <Txt v="small">Surface EMG and motion signals, studied for possible convulsive event patterns.</Txt>

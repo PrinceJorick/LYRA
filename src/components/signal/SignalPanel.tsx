@@ -1,17 +1,18 @@
-import * as Haptics from 'expo-haptics';
 import { Pause, Play, RotateCcw } from 'lucide-react-native';
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { podLink } from '../../services/pod';
 import { EXCERPT, ONSET_INDEX } from '../../services/signal/excerpt';
 import type { ScenarioId } from '../../services/signal/simulation';
 import { useSignalSimulation, WINDOW, type RunState } from '../../services/signal/useSignalSimulation';
 import { space } from '../../theme/colors';
 import { useTheme } from '../../theme/useTheme';
-import { Card } from '../ui';
+import { PressScale } from '../motion/PressScale';
+import { Button, Card } from '../ui';
 import { SignalLines } from './SignalLines';
 import { SignalModeSelector } from './SignalModeSelector';
+
+const CONTROL_H = 52; // same height as every other button
 
 /**
  * Replays the recorded SeizeIT2 excerpt as two traces. Pick a segment and press Start. The simulated
@@ -55,7 +56,7 @@ export function SignalPanel() {
 function RunPill({ running }: { running: boolean }) {
   const c = useTheme();
   return (
-    <View style={[styles.pill, { backgroundColor: running ? c.tint : c.inset }]} accessibilityLabel={running ? 'Replay running' : 'Replay stopped'}>
+    <View accessible style={[styles.pill, { backgroundColor: running ? c.tint : c.inset }]} accessibilityLabel={running ? 'Replay running' : 'Replay stopped'}>
       <Text style={[styles.pillText, { color: running ? c.primary : c.textMuted }]}>{running ? 'Playing' : 'Stopped'}</Text>
     </View>
   );
@@ -73,46 +74,19 @@ function Controls({
         : { label: run === 'done' ? 'Replay' : 'Start', icon: <Play size={18} color={c.onPrimary} />, onPress: onStart };
   return (
     <View style={styles.controls}>
-      <Btn label={primary.label} icon={primary.icon} onPress={primary.onPress} primary />
-      <Pressable
+      <View style={styles.grow}>
+        <Button label={primary.label} icon={primary.icon} onPress={primary.onPress} />
+      </View>
+      <PressScale
         accessibilityRole="button"
         accessibilityLabel="Reset"
         hitSlop={6}
-        onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
-          onReset();
-        }}
+        onPress={onReset}
         style={[styles.reset, { borderColor: c.divider, backgroundColor: c.surface }]}
       >
         <RotateCcw size={18} color={c.text} />
-      </Pressable>
+      </PressScale>
     </View>
-  );
-}
-
-function Btn({ label, icon, onPress, primary }: { label: string; icon: React.ReactNode; onPress: () => void; primary?: boolean }) {
-  const c = useTheme();
-  const [pressed, setPressed] = useState(false);
-  const style = useAnimatedStyle(() => ({
-    transform: [{ scale: withTiming(pressed ? 0.97 : 1, { duration: pressed ? 90 : 160 }) }],
-  }));
-  return (
-    <Animated.View style={[styles.grow, style]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        onPressIn={() => {
-          setPressed(true);
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
-        }}
-        onPressOut={() => setPressed(false)}
-        onPress={onPress}
-        style={[styles.btn, { backgroundColor: primary ? c.primary : c.inset }]}
-      >
-        {icon}
-        <Text style={[styles.btnText, { color: primary ? c.onPrimary : c.text }]}>{label}</Text>
-      </Pressable>
-    </Animated.View>
   );
 }
 
@@ -124,8 +98,6 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 12, fontWeight: '700' },
   controls: { flexDirection: 'row', gap: space.sm },
   grow: { flex: 1 },
-  btn: { height: 46, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
-  btnText: { fontSize: 15, fontWeight: '700' },
-  reset: { width: 46, height: 46, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  reset: { width: CONTROL_H, height: CONTROL_H, borderRadius: CONTROL_H / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   note: { fontSize: 12, textAlign: 'center' },
 });

@@ -20,7 +20,7 @@ export function NotificationStatus({ result }: { result: NotificationResult }) {
   if (result.recipients.length === 0)
     return <Txt muted>No caregiver contacts were saved, so nothing would have been sent.</Txt>;
   return (
-    <View style={{ gap: 14 }}>
+    <View style={{ gap: 12 }}>
       {result.recipients.map((r) => (
         <View key={r.caregiverName} style={{ gap: 4 }}>
           <Txt v="small" style={{ fontWeight: '700' }}>{r.caregiverName}</Txt>

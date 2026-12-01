@@ -32,7 +32,7 @@ export default function Settings() {
           <KeyValue label="Mode" value="Demo" />
         </Card>
         <Card>
-          <NavRow title="Research scope and safety" onPress={() => router.push('/about')} />
+          <NavRow title="Scope and safety" onPress={() => router.push('/about')} />
         </Card>
       </Section>
 
