@@ -191,6 +191,24 @@ connected → streaming`, plus `reconnecting` and `error`.
 - Telemetry stops for more than 1.5 s while streaming: the Signal Preview shows "Interrupted" and says the traces are
   the last data received, not live values. The Device screen shows "No data for N s" after 2 s.
 
+## Wi-Fi transport (Expo Go and web)
+
+Expo Go and the web build have no BLE module, so `livePod` reaches the pod over Wi-Fi instead
+(`src/services/pod/wifi.ts`). The payloads are the same bytes as over BLE.
+
+- The pod joins the local Wi-Fi as a station, announces `lyra-pod.local` over mDNS, and serves a WebSocket at
+  `ws://lyra-pod.local/pod` (port 80). The phone and the pod must be on the same network. Set
+  `EXPO_PUBLIC_POD_HOST` (for example to the pod's IP) when `.local` names do not resolve.
+- Each binary frame is `[channel][payload]`. The channel is the low byte of the characteristic UUID: `0x02`
+  device status, `0x03` event status, `0x05` phone command (phone → pod), `0x06` device information.
+- On every new socket the pod sends device information, then device status, then the current event status.
+  After that it sends status as a heartbeat and event status on every state change.
+- The app applies the same checks as on BLE. Device information must be `HARDWARE`, and every payload is decoded by
+  `protocol.ts`. A dropped socket goes through the same reconnect schedule.
+- WebSocket runs over TCP, so frames are not lost silently while the socket is open. A broken socket ends the link,
+  just as a BLE disconnect does.
+- There is no authentication or encryption yet, which is the same open item as BLE pairing below.
+
 ## Not in v1
 
 - Research data transfer (chunked raw windows with CRC) — deferred.

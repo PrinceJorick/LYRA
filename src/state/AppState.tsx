@@ -21,6 +21,8 @@ import { formatDateTime, newId } from '../utils/format';
 export interface PodAlert {
   eventId: number;
   origin: PayloadOrigin;
+  /** Which link raised it; the phone's cancel goes back over the same link (a BLE pod can send simulated events). */
+  link: 'ble' | 'demo';
   receivedAt: number; // phone time; the pod's own clock is uptime, not wall time
   cancelledOnPod: boolean;
 }
@@ -216,11 +218,11 @@ function useValue() {
   // Pod notifications: decoded and validated here; malformed payloads are dropped, never guessed.
   // The demo pod (simulated) and the real pod (BLE) both raise alerts; the payload origin keeps them apart.
   useEffect(() => {
-    const onEvent = (bytes: Uint8Array) => {
+    const onEvent = (link: PodAlert['link']) => (bytes: Uint8Array) => {
       try {
         const ev = decodeEventStatus(bytes);
         if (ev.state === 'possible_event' && ev.cancellation === 'none') {
-          dispatch({ type: 'podAlert', alert: { eventId: ev.eventId, origin: ev.origin, receivedAt: Date.now(), cancelledOnPod: false } });
+          dispatch({ type: 'podAlert', alert: { eventId: ev.eventId, origin: ev.origin, link, receivedAt: Date.now(), cancelledOnPod: false } });
           router.push('/alert');
           // App in the background (pod link kept by the foreground service): tell the wearer they can still cancel.
           if (AppState.currentState !== 'active')
@@ -240,8 +242,8 @@ function useValue() {
         if (!(e instanceof PayloadError)) throw e;
         console.warn('Dropped pod status payload:', e.message);
       }
-    }, onEvent);
-    const offLive = blePodLink.subscribe(() => undefined, onEvent); // live status lives in the BLE link snapshot
+    }, onEvent('demo'));
+    const offLive = blePodLink.subscribe(() => undefined, onEvent('ble')); // live status lives in the BLE link snapshot
     const offBackground = startBackgroundLink();
     return () => {
       offDemo();

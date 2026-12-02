@@ -2,5 +2,6 @@
 export { simulatedPodLink } from './simulatedPodLink';
 export { blePodLink, livePod, type FoundPod, type LinkState, type LiveSnapshot } from './blePodLink';
 export { useLivePod, isLiveConnected } from './useLivePod';
+export { POD_HOST, wifiOnly } from './wifi';
 export * from './protocol';
 export type * from './types';

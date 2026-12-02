@@ -4,7 +4,7 @@ import { Battery, PodGraphic } from '../components/graphics';
 import { ConnectionLink } from '../components/motion/ConnectionLink';
 import { Badge, Button, Card, DemoBadge, Divider, KeyValue, Notice, Screen, Section, Txt } from '../components/ui';
 import { deviceService, type DiscoveredPod } from '../services/device';
-import { isLiveConnected, livePod, useLivePod, type LinkState, type LiveSnapshot } from '../services/pod';
+import { isLiveConnected, livePod, POD_HOST, useLivePod, wifiOnly, type LinkState, type LiveSnapshot } from '../services/pod';
 import { useApp } from '../state/AppState';
 import { space } from '../theme/colors';
 import { GROUP_GAP } from '../theme/metrics';
@@ -180,7 +180,7 @@ const QUALITY_TEXT: Record<string, string> = {
 
 const fix = (v: number, d = 2) => (v >= 0 ? ' ' : '') + v.toFixed(d);
 
-/** The real pod over Bluetooth: state, what it reports, and the controls for each state. */
+/** The real pod over Bluetooth (Wi-Fi in Expo Go and web): state, what it reports, and the controls for each state. */
 function LivePodSection({ live }: { live: LiveSnapshot }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -196,7 +196,7 @@ function LivePodSection({ live }: { live: LiveSnapshot }) {
   const busy = ['scanning', 'connecting', 'discovering', 'reconnecting'].includes(live.state);
 
   return (
-    <Section title="Live pod (Bluetooth)">
+    <Section title={wifiOnly ? 'Live pod (Wi-Fi)' : 'Live pod (Bluetooth)'}>
       <Card>
         <KeyValue label="State" value={stalled ? `No data for ${Math.round(age!)} s` : LIVE_LABEL[live.state]} />
         {live.error ? <Txt v="caption" muted accessibilityLiveRegion="polite">{live.error}</Txt> : null}
@@ -236,7 +236,7 @@ function LivePodSection({ live }: { live: LiveSnapshot }) {
             <View key={f.id} style={styles.found}>
               <View style={{ flex: 1 }}>
                 <Txt v="h3">{f.name}</Txt>
-                <Txt v="caption" muted>Signal {f.rssi} dBm</Txt>
+                <Txt v="caption" muted>{wifiOnly ? `Wi-Fi · ${POD_HOST}` : `Signal ${f.rssi} dBm`}</Txt>
               </View>
               <Button label="Connect" onPress={run(() => livePod.connect(f))} />
             </View>
@@ -258,7 +258,11 @@ function LivePodSection({ live }: { live: LiveSnapshot }) {
       ) : live.state !== 'found' ? (
         <Button label={live.state === 'scanning' ? 'Scanning…' : 'Scan for LYRA Pod'} disabled={busy} onPress={run(livePod.scan)} />
       ) : null}
-      <Txt v="caption" muted>Live values come only from the pod over Bluetooth (BMI270: ±8 g, ±1000 °/s, 25 Hz). Needs the LYRA app build, not Expo Go.</Txt>
+      <Txt v="caption" muted>
+        {wifiOnly
+          ? `Live values come only from the pod, over Wi-Fi at ${POD_HOST}: the phone and the pod must be on the same network. The LYRA app build uses Bluetooth instead.`
+          : 'Live values come only from the pod over Bluetooth (BMI270: ±8 g, ±1000 °/s, 25 Hz). Needs the LYRA app build, not Expo Go.'}
+      </Txt>
     </Section>
   );
 }

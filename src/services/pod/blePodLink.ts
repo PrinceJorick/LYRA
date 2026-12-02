@@ -5,6 +5,7 @@ import {
   type DeviceInfoPayload, type DeviceStatusPayload, type ImuSample, type PhoneCommand,
 } from './protocol';
 import type { PodLink } from './types';
+import { isWifiPod, openWifi, WIFI_POD_ID, wifiOnly, type WifiSocket } from './wifi';
 import { KEYS, loadJson, saveJson } from '../storage';
 
 /**
@@ -12,6 +13,7 @@ import { KEYS, loadJson, saveJson } from '../storage';
  * Nothing here runs at app start: the native module is loaded on the first scan, so Expo Go, the web build
  * and phones without Bluetooth only ever see state 'unsupported' / 'bluetooth_off', never a crash.
  * Every payload is decoded by ./protocol; malformed ones are counted and dropped, never guessed.
+ * Where there is no BLE module (Expo Go, web) the same link runs over Wi-Fi instead (./wifi).
  */
 
 export type LinkState =
@@ -72,6 +74,7 @@ let userDisconnect = false;
 let streamWanted = false; // telemetry arriving after Stop (in flight) must not flip the state back to streaming
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let persistent = false; // "Keep connected in the background" (Settings): never give up reconnecting on its own
+let wifi: WifiSocket | null = null; // the open socket while the live pod is a Wi-Fi pod
 
 /** Loads the native module once. Missing (Expo Go, web) or failing: null, and the link stays 'unsupported'. */
 function manager(): typeof BleManagerType | null {
@@ -236,7 +239,48 @@ function scheduleReconnect(reason: string) {
   }, RETRY_DELAYS_MS[attempt]);
 }
 
+/** Wi-Fi counterpart of connectTo: same checks (device info must be hardware), same states and retries. */
+async function connectWifi(id: string, name: string, isRetry: boolean): Promise<void> {
+  userDisconnect = false;
+  wifi?.close();
+  wifi = null;
+  set({ state: 'connecting', error: null, peripheralId: id, name, ...(isRetry ? {} : { reconnectAttempt: 0 }) });
+  let socket: WifiSocket | null = null;
+  try {
+    const opened = await openWifi(onValue, () => {
+      wifi = null;
+      if (!userDisconnect) scheduleReconnect('The pod left the Wi-Fi network.');
+    }, CONNECT_TIMEOUT_MS);
+    socket = opened.socket;
+    const info = decodeDeviceInfo(opened.info);
+    if (info.origin !== 'hardware') throw new Error('The pod reports simulated data; it is not used on the live link.');
+    const status = decodeDeviceStatus(opened.status);
+    if (userDisconnect) return socket.close();
+    wifi = socket;
+    set({ state: 'connected', info, status, statusAt: Date.now(), reconnectAttempt: 0, error: null });
+    void saveJson(KEYS.lastPod, { id, name });
+  } catch (e) {
+    socket?.close();
+    if (userDisconnect) return;
+    const incompatible = e instanceof PayloadError;
+    if (isRetry && !incompatible) return scheduleReconnect(`Reconnect failed: ${message(e)}.`);
+    set({ state: 'error', error: incompatible ? `Incompatible pod firmware (${e.message}). Flash firmware for protocol v1.` : message(e) });
+  }
+}
+
+/** Writes a phone command over whichever transport the live pod uses. */
+async function writeCommand(bytes: Uint8Array) {
+  if (isWifiPod(snap.peripheralId)) {
+    if (!wifi) throw new Error('No live pod connected.');
+    return wifi.send(GATT_UUIDS.phoneCommand, bytes);
+  }
+  const m = manager();
+  if (!m || !snap.peripheralId) throw new Error('No live pod connected.');
+  await m.write(snap.peripheralId, SERVICE, GATT_UUIDS.phoneCommand, Array.from(bytes));
+}
+
 async function connectTo(id: string, name: string, isRetry = false): Promise<void> {
+  if (isWifiPod(id)) return connectWifi(id, name, isRetry);
   const m = manager();
   if (!m) return;
   userDisconnect = false;
@@ -269,10 +313,20 @@ async function connectTo(id: string, name: string, isRetry = false): Promise<voi
 }
 
 async function command(cmd: PhoneCommand) {
-  const m = manager();
-  if (!m || !snap.peripheralId || !['connected', 'streaming'].includes(snap.state)) throw new Error('No live pod connected.');
-  const bytes = encodePhoneCommand({ origin: 'hardware', command: cmd, eventId: 0 });
-  await m.write(snap.peripheralId, SERVICE, GATT_UUIDS.phoneCommand, Array.from(bytes));
+  if (!['connected', 'streaming'].includes(snap.state)) throw new Error('No live pod connected.');
+  await writeCommand(encodePhoneCommand({ origin: 'hardware', command: cmd, eventId: 0 }));
+}
+
+/** Expo Go and web: "scanning" is one connection attempt to the pod's Wi-Fi address. */
+async function scanWifi() {
+  set({ state: 'scanning', error: null, found: [] });
+  try {
+    const { socket } = await openWifi(() => undefined, () => undefined, SCAN_SECONDS * 1000);
+    socket.close();
+    set({ state: 'found', found: [{ id: WIFI_POD_ID, name: 'LYRA Pod (Wi-Fi)', rssi: 0 }] });
+  } catch (e) {
+    set({ state: 'error', error: message(e) });
+  }
 }
 
 export const livePod = {
@@ -284,6 +338,7 @@ export const livePod = {
     };
   },
   async scan() {
+    if (wifiOnly) return scanWifi();
     if (!(await ready())) return;
     set({ state: 'scanning', error: null, found: [] });
     try {
@@ -304,7 +359,10 @@ export const livePod = {
     if (retryTimer) clearTimeout(retryTimer);
     retryTimer = null;
     const id = snap.peripheralId;
-    if (id) await manager()?.disconnect(id).catch(() => undefined);
+    if (isWifiPod(id)) {
+      wifi?.close();
+      wifi = null;
+    } else if (id) await manager()?.disconnect(id).catch(() => undefined);
     void saveJson(KEYS.lastPod, null); // a manual disconnect is not restored at the next launch
     resetSession();
     set({ state: 'idle', error: null, peripheralId: null, name: null, info: null, status: null, statusAt: null,
@@ -318,7 +376,7 @@ export const livePod = {
   async restore() {
     if (snap.peripheralId) return;
     const last = await loadJson<{ id: string; name: string }>(KEYS.lastPod);
-    if (!last?.id || !(await ready())) return;
+    if (!last?.id || (!isWifiPod(last.id) && !(await ready()))) return;
     set({ reconnectAttempt: 0 });
     await connectTo(last.id, last.name, true);
   },
@@ -362,9 +420,5 @@ export const blePodLink: PodLink = {
       podListeners.delete(l);
     };
   },
-  async sendCommand(bytes) {
-    const m = manager();
-    if (!m || !snap.peripheralId) throw new Error('No live pod connected.');
-    await m.write(snap.peripheralId, SERVICE, GATT_UUIDS.phoneCommand, Array.from(bytes));
-  },
+  sendCommand: writeCommand, // over BLE or Wi-Fi, whichever the live pod uses
 };
