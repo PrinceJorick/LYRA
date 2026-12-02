@@ -5,7 +5,7 @@ export const mockCaregivers = (): Caregiver[] => [
 ];
 
 export const defaultPrefs = (): NotificationPrefs => ({
-  notifyOnTimeout: true, countdownSeconds: 7, simSmsEnabled: false, simSmsConsentAt: null, simSubscriptionId: null,
+  notifyOnTimeout: true, countdownSeconds: 7, simSmsEnabled: false, simSmsConsentAt: null, simSubscriptionId: null, vibrateOnAlert: true,
 });
 
 export const mockContextLogs = (): ContextLog[] => [

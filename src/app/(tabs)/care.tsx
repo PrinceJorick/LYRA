@@ -193,6 +193,14 @@ export default function Care() {
           <Divider />
           <View style={styles.setting}>
             <View style={styles.settingText}>
+              <Txt v="h3">Vibrate during alerts</Txt>
+              <Txt v="caption" muted>Strong pulses, then a tap each second</Txt>
+            </View>
+            <Toggle label="Vibrate during possible-event alerts" value={prefs.vibrateOnAlert} onValueChange={(v) => setPrefs({ vibrateOnAlert: v })} />
+          </View>
+          <Divider />
+          <View style={styles.setting}>
+            <View style={styles.settingText}>
               <Txt v="h3">Demo caregiver message</Txt>
               <Txt v="caption" muted>Simulated preview for demo alerts; never sent</Txt>
             </View>

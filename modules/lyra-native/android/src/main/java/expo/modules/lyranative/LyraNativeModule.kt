@@ -90,7 +90,11 @@ class LyraNativeModule : Module() {
       if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) return@Function false
       val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
       if (Build.VERSION.SDK_INT >= 26)
-        nm.createNotificationChannel(NotificationChannel(ALERT_CHANNEL, "Possible event alerts", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel(ALERT_CHANNEL, "Possible event alerts", NotificationManager.IMPORTANCE_HIGH).apply {
+          // Same rhythm as the in-app alert (services/alertHaptics.ts): three strong 500 ms pulses.
+          enableVibration(true)
+          vibrationPattern = longArrayOf(0, 500, 250, 500, 250, 500)
+        })
       val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
       val tap = PendingIntent.getActivity(context, id, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
       val n = NotificationCompat.Builder(context, ALERT_CHANNEL)
@@ -100,6 +104,7 @@ class LyraNativeModule : Module() {
         .setStyle(NotificationCompat.BigTextStyle().bigText(body))
         .setPriority(NotificationCompat.PRIORITY_HIGH)
         .setCategory(NotificationCompat.CATEGORY_ALARM)
+        .setVibrate(longArrayOf(0, 500, 250, 500, 250, 500))
         .setContentIntent(tap)
         .setAutoCancel(true)
         .build()
@@ -232,6 +237,6 @@ class LyraNativeModule : Module() {
   }
 
   companion object {
-    const val ALERT_CHANNEL = "lyra_alerts"
+    const val ALERT_CHANNEL = "lyra_alerts_v2" // v2: vibration pattern (channel settings are fixed once created)
   }
 }
