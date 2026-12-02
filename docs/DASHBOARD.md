@@ -44,6 +44,7 @@ The dashboard copies the phone app instead of inventing its own look:
 
 | Screen | What it shows |
 |---|---|
+| Sign in | One layout everywhere: the violet LYRA panel (mark and recorded trace centred) beside the form on wide screens, above it on phones. Icon fields, show-password button, *Forgot password?* (email link → *Set a new password*) |
 | Home | Greeting, live-update status, "Needs attention" (unacknowledged events across everyone), people you support with open alerts, pod status and last event |
 | Alerts | Every event across patients, filter Open / Acknowledged / Resolved / All |
 | Patient → Overview | Counts (events 30 days, acknowledged, observations, check-ins, missed medication days), latest event, pod, latest note |

@@ -1,4 +1,4 @@
-import { Eye, EyeOff, KeyRound, Lock, LogIn, Mail, User, UserPlus } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { useMemo, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { seizeitPulse } from '../../../src/services/signal/pulse';
 import { ErrorNote, Logo, ThemeButton } from '../components/ui';
@@ -76,10 +76,10 @@ export function Login({ recovery = false, onRecovered }: { recovery?: boolean; o
   };
 
   const head = {
-    in: { icon: <LogIn size={26} />, title: 'Sign in', sub: 'Welcome back to the LYRA Care Dashboard.' },
-    up: { icon: <UserPlus size={26} />, title: 'Create an account', sub: 'For caregivers and healthcare professionals.' },
-    reset: { icon: <KeyRound size={26} />, title: 'Reset your password', sub: 'We will email you a link to set a new one.' },
-    recovery: { icon: <KeyRound size={26} />, title: 'Set a new password', sub: 'Choose a password with at least 8 characters.' },
+    in: { title: 'Sign in', sub: 'Welcome back to the LYRA Care Dashboard.' },
+    up: { title: 'Create an account', sub: 'For caregivers and healthcare professionals.' },
+    reset: { title: 'Reset your password', sub: 'We will email you a link to set a new one.' },
+    recovery: { title: 'Set a new password', sub: 'Choose a password with at least 8 characters.' },
   }[mode];
 
   return (
@@ -87,7 +87,7 @@ export function Login({ recovery = false, onRecovered }: { recovery?: boolean; o
       <div className="auth-theme"><ThemeButton /></div>
       <div className="auth-shell enter">
         <aside className="auth-art" aria-hidden>
-          <Logo height={34} />
+          <span className="auth-brand"><Logo height={30} /></span>
           <div className="auth-art-body">
             <img className="auth-mark" src="/lyra-mark.png" alt="" />
             <svg viewBox="0 0 320 60" className="auth-pulse"><path d={pulse} /></svg>
@@ -95,7 +95,6 @@ export function Login({ recovery = false, onRecovered }: { recovery?: boolean; o
           </div>
         </aside>
         <form className="auth-form" onSubmit={submit} aria-label={head.title}>
-          <span className="auth-tile" aria-hidden>{head.icon}</span>
           <div className="stack-sm auth-titles">
             <h1 className="t-title">{head.title}</h1>
             <p className="muted">{head.sub}</p>

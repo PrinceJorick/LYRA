@@ -1,7 +1,8 @@
-import { KeyRound, Lock, LogIn, Mail, User, UserPlus } from 'lucide-react-native';
+import { Lock, Mail, User } from 'lucide-react-native';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AuthField } from '../components/common/AuthField';
+import { LyraLogo } from '../components/graphics';
 import { InfoButton, Sheet } from '../components/common/Sheet';
 import { Toggle } from '../components/common/Toggle';
 import { Badge, Button, Card, Chip, Divider, EmptyCard, Field, KeyValue, Notice, Screen, Section, Stack, Txt } from '../components/ui';
@@ -58,7 +59,7 @@ function SignIn() {
   return (
     <View style={styles.auth}>
       <View style={[styles.tile, { backgroundColor: c.surface, borderColor: c.divider }]}>
-        {mode === 'up' ? <UserPlus size={26} color={c.primary} /> : mode === 'reset' ? <KeyRound size={26} color={c.primary} /> : <LogIn size={26} color={c.primary} />}
+        <LyraLogo size={40} wordmark={false} />
       </View>
       <View style={styles.titles}>
         <Txt v="title" style={styles.center} accessibilityRole="header">{title}</Txt>

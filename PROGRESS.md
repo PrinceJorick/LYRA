@@ -718,3 +718,13 @@ Owner brief: an end-to-end, patient-wise, cached SeizeIT2 pipeline with a C99 ex
 ### Checks run
 - `tsc`, `expo lint`, `expo-doctor` 20/20; `npm run test:db` 26/26; detector parity 0 failures; dashboard build; web
   sign-in, password eye, delete dialog checked in a browser at 390 px and 1280 px.
+
+## Session 10 (2026-12-02): sign-in polish, phone testing, handoff, app 0.4.1
+
+- Web sign-in: the arrow tile (read as "sign out") is replaced by the LYRA mark; mark and trace centred in the violet
+  panel; phones use the same panel + form layout as desktop; autofill colours fixed. Phone sign-in tile = LYRA mark.
+- Phone header aligned with the wider content column in landscape/tablet.
+- On the Xiaomi 14T (0.4.0): onboarding walked through (Bluetooth and notifications granted; HyperOS battery page →
+  No restrictions; LYRA confirmed in the doze whitelist), LYRA Cloud sign-in with the eye toggle, sync *Up to date*,
+  live updates *Live*, landscape layout. Gemma download started from On-device AI but not verified (phone in use).
+- `HANDOFF.md`: full context for the next agent. Docs updated (mobile setup, architecture, dashboard, troubleshooting).
