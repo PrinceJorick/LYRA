@@ -67,6 +67,11 @@ firmware/esp32s3_app/build/
 firmware/esp32s3_app/sdkconfig*
 firmware/esp32s3_app/dependencies.lock
 firmware/esp32s3_app/build.log
+# ESP-IDF BLE bench firmware build outputs (sdkconfig.defaults is tracked)
+firmware/pod_ble/build/
+firmware/pod_ble/sdkconfig
+firmware/pod_ble/sdkconfig.old
+firmware/pod_ble/dependencies.lock
 firmware/model/lyra_model_test
 
 # Playwright MCP session logs and screenshots
