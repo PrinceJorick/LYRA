@@ -117,7 +117,7 @@ export function Screen({
   );
   const header = showHeader ? (
     <View style={[styles.header, { paddingTop: insets.top + HEADER_TOP, backgroundColor: c.background }]}>
-      <View style={styles.headerRow}>
+      <View style={[styles.headerRow, { width: '100%', maxWidth: contentMax, alignSelf: 'center' }]}>
         {back === 'close' ? (
           <IconButton label="Close" onPress={goBack}>
             <X size={20} color={c.text} />

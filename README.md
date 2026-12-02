@@ -1,5 +1,7 @@
 # LYRA Companion
 
+> New here (human or AI agent)? Start with [`HANDOFF.md`](HANDOFF.md).
+
 Expo + React Native + TypeScript companion app for the **LYRA Pod**, an experimental sensor pod
 (sEMG + 6-axis IMU) researching possible convulsive seizure events.
 
