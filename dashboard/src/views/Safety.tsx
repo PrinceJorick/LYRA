@@ -1,6 +1,6 @@
 import { Phone } from 'lucide-react';
 import { FIRST_AID, FIRST_AID_SOURCE, SAFETY_LONG } from '../../../src/services/safety';
-import { Notice, Section, TopBar } from '../components/ui';
+import { InfoButton, Section, TopBar } from '../components/ui';
 
 const WORDING = [
   ['Possible event', 'What the pod detected. Never called a confirmed seizure: the detector is experimental and can raise false alarms or miss events.'],
@@ -28,7 +28,7 @@ export function Safety() {
           <Phone size={22} aria-hidden />
           <div className="stack-sm">
             <strong>In an emergency, call your local emergency number</strong>
-            <span className="t-small">911 in the Philippines and the US, 112 in the EU. LYRA never calls emergency services for you.</span>
+            <span className="t-small">911 in the Philippines and the US, 112 in the EU. LYRA never calls for you.</span>
           </div>
         </div>
       </div>
@@ -40,25 +40,23 @@ export function Safety() {
           <p className="t-caption muted">{FIRST_AID_SOURCE}</p>
         </div>
       </Section>
-      <Section title="How LYRA describes events" i={2}>
+      <Section title="Good to know" i={2}>
         <div className="card">
-          {WORDING.map(([k, v], i) => (
-            <div key={k} className="stack-sm">
-              {i ? <hr className="divider" style={{ marginBottom: 12 }} /> : null}
-              <h3 className="t-h3">{k}</h3>
-              <p className="t-small muted">{v}</p>
-            </div>
-          ))}
+          <p className="t-small">A <strong>possible event</strong> is what the pod detected, not a confirmed seizure.</p>
+          <p className="t-small">Only a clinician classifies events. Trends describe the past and never predict.</p>
+          <div className="row">
+            <InfoButton title="How LYRA describes events" label="How LYRA words events">
+              {WORDING.map(([k, v]) => (
+                <div key={k} className="stack-sm"><h3 className="t-h3">{k}</h3><p className="t-small muted">{v}</p></div>
+              ))}
+            </InfoButton>
+            <InfoButton title="References" label="References">
+              {REFS.map(([t, u]) => <a key={u} className="t-small" href={u} target="_blank" rel="noreferrer">{t}</a>)}
+            </InfoButton>
+          </div>
         </div>
       </Section>
-      <Section title="What LYRA is" i={3}>
-        <Notice>{SAFETY_LONG} A delivered alert or an acknowledgment shows only what the system recorded; if you are worried, check on the person directly.</Notice>
-      </Section>
-      <Section title="References" i={4}>
-        <div className="card">
-          {REFS.map(([t, u]) => <a key={u} className="t-small" href={u} target="_blank" rel="noreferrer">{t}</a>)}
-        </div>
-      </Section>
+      <p className="t-caption muted center">{SAFETY_LONG}</p>
     </div>
   );
 }

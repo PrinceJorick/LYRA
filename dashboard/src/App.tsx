@@ -15,13 +15,18 @@ import { PatientView } from './views/Patient';
 import { Safety } from './views/Safety';
 import { Settings } from './views/Settings';
 
-const routeOf = () => window.location.hash.replace(/^#/, '').split('?')[0] || '/';
+// Auth redirects put tokens in the hash (#access_token=…); those are not routes.
+const routeOf = () => {
+  const h = window.location.hash.replace(/^#/, '');
+  return h.startsWith('/') ? h.split('?')[0] : '/';
+};
 
 export function App() {
   const [session, setSession] = useState<Session | null | undefined>(supabase ? undefined : null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [route, setRoute] = useState(routeOf);
   const [booting, setBooting] = useState(true);
+  const [recovery, setRecovery] = useState(false); // opened from a password-reset email
   const done = useCallback(() => setBooting(false), []);
 
   useEffect(() => {
@@ -36,7 +41,10 @@ export function App() {
   useEffect(() => {
     if (!supabase) return;
     void supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    const { data } = supabase.auth.onAuthStateChange((e, s) => {
+      if (e === 'PASSWORD_RECOVERY') setRecovery(true);
+      setSession(s);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -54,6 +62,7 @@ export function App() {
       </div>
     );
   if (!session) return <>{session === null ? <Login /> : null}{loader}</>;
+  if (recovery) return <Login recovery onRecovered={() => setRecovery(false)} />;
 
   const items = navItems(profile?.role === 'admin');
   const active = activeHref(route);

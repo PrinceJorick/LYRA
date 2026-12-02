@@ -1,8 +1,17 @@
 # LYRA AI Assistant: current state and on-device model plan
 
-## Today: simulated
+## Gemma 4 on the phone (0.4.0)
 
-No language model is installed. The assistant (`src/app/assistant.tsx`, `src/services/ai`) answers from the records
+Settings → **On-device AI** downloads Gemma 4 **E2B** (2.8 GB, recommended) or **E4B** (4.6 GB), text-only Q4_0 GGUF
+from `ggml-org` on Hugging Face, into the app's storage (never in the APK). The size is checked after download. The
+assistant then runs it through llama.cpp (`llama.rn` 0.13, `src/services/ai/gemma.ts`): context 4096, up to 400
+tokens, temperature 0.3, thinking off, streamed, stoppable; unloaded when the assistant closes. Replies are labelled
+*AI-generated on this phone*. Guarded questions (forecast, diagnosis, medication) still get the fixed wording.
+On the Xiaomi 14T (MediaTek) it runs on the CPU: llama.rn's GPU backend supports Adreno only.
+
+## Without a model: simulated
+
+When no model is downloaded, no language model runs. The assistant (`src/app/assistant.tsx`, `src/services/ai`) answers from the records
 on the phone with fixed rules: it selects the records the question needs (`buildContext`), then composes text from
 the same counts Insights shows. It is labelled **"Simulated assistant: no AI model is installed"** above the chat, and
 each answer says **"Simulated: calculated from your records by fixed rules, not an AI model"**. Nothing leaves the
