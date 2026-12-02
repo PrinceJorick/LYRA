@@ -2,6 +2,7 @@ import { AlertTriangle, Bell, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Badge, Empty, ErrorNote, fmtAgo, fmtDateTime, greeting, initials, LinkBadge, Logo, Notice, Section, Skeleton, TopBar } from '../components/ui';
 import { api } from '../lib/api';
+import { notifyEnabled, setNotify } from '../lib/notify';
 import { deviceText, newestDevice } from '../lib/device';
 import { usePatientChannels, type ChangeMessage } from '../lib/realtime';
 import type { DeviceRow, EventRow, Patient, Profile } from '../lib/types';
@@ -61,7 +62,7 @@ export function Home({ profile }: { profile: Profile | null }) {
         <div className="card enter row" style={{ ['--i' as string]: 1, flexDirection: 'row', alignItems: 'center' }}>
           <Bell size={20} style={{ color: 'var(--c-primary)' }} />
           <span className="t-small" style={{ flex: 1, minWidth: 180 }}>Get a browser notification for new possible events while LYRA is open in another tab.</span>
-          <button className="btn small secondary" onClick={() => void Notification.requestPermission().then(() => setNotifyAsk(false))}>Allow</button>
+          <button className="btn small secondary" onClick={() => void setNotify(true).then(() => setNotifyAsk(false))}>Allow</button>
         </div>
       ) : null}
 
@@ -117,6 +118,6 @@ export function Home({ profile }: { profile: Profile | null }) {
 }
 
 function notifyBrowser(patient: string) {
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || !document.hidden) return;
+  if (!notifyEnabled() || !document.hidden) return;
   new Notification('LYRA: possible event', { body: `${patient}: open LYRA to review and acknowledge.`, tag: 'lyra-event', icon: '/lyra-mark.png' });
 }

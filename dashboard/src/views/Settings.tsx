@@ -3,6 +3,7 @@ import { ChevronRight, LogOut, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge, ErrorNote, InfoButton, Kv, Modal, Section, Segmented, TopBar, useToast } from '../components/ui';
 import { api } from '../lib/api';
+import { notifyBlocked, notifyEnabled, notifySupported, setNotify } from '../lib/notify';
 import { supabase } from '../lib/supabase';
 import type { Profile } from '../lib/types';
 import { useTheme, type ThemeMode } from '../theme';
@@ -13,7 +14,7 @@ export function Settings({ profile, session, onProfile }: { profile: Profile | n
   const { mode, setMode } = useTheme();
   const toast = useToast();
   const [name, setName] = useState(profile?.display_name ?? '');
-  const [notif, setNotif] = useState(() => (typeof Notification === 'undefined' ? 'unsupported' : Notification.permission));
+  const [notif, setNotif] = useState(notifyEnabled);
   const [deleting, setDeleting] = useState(false);
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -80,12 +81,14 @@ export function Settings({ profile, session, onProfile }: { profile: Profile | n
 
       <Section title="Notifications" i={2}>
         <div className="card">
-          <Kv k="Browser notifications" v={{ granted: 'On', denied: 'Blocked by the browser', default: 'Off', unsupported: 'Not supported' }[notif]} />
-          {notif === 'default' ? <div><button className="btn small secondary" onClick={() => void Notification.requestPermission().then(setNotif)}>Turn on</button></div> : null}
-          <InfoButton title="Browser notifications">
-            <p className="t-small">Shown for new possible events while LYRA is open in a background tab.</p>
-            <p className="t-small">A closed tab gets nothing; events wait in the timeline until you open LYRA.</p>
-          </InfoButton>
+          <label className="switch-row">
+            <span className="stack-sm">
+              <strong className="t-small">Browser notifications</strong>
+              {notifyBlocked() ? <span className="t-caption muted">Blocked in this browser’s site settings</span> : !notifySupported() ? <span className="t-caption muted">Not supported here</span> : null}
+            </span>
+            <input type="checkbox" role="switch" className="switch" checked={notif} disabled={!notifySupported() || notifyBlocked()}
+              onChange={(e) => void setNotify(e.target.checked).then(setNotif)} />
+          </label>
         </div>
       </Section>
 

@@ -739,3 +739,5 @@ Owner brief: an end-to-end, patient-wise, cached SeizeIT2 pipeline with a C99 ex
 - Gemma: at most 3 short sentences, 120 tokens, 1.8 k chars of records, context 2048, 6 threads, flash attention auto.
 - Logo: wordmark descender no longer clipped (onboarding); sign-in tiles use the LYRA mark (web panel art centred).
 - Wi-Fi: app shows connection type and warns before downloading the model on mobile data; firmware has no Wi-Fi.
+
+- Web Settings: browser notifications reduced to one on/off switch (`dashboard/src/lib/notify.ts`).
