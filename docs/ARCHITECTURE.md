@@ -24,7 +24,9 @@ Phone app (Expo, Android + iOS)  ── HTTPS upload ──►  RPC sync_event /
 | Backend | `supabase/migrations`, tests in `supabase/tests` | [`SUPABASE.md`](SUPABASE.md) |
 | Offline sync | `src/services/cloud` | [`SYNC.md`](SYNC.md) |
 | Dashboard | `dashboard/` | [`DASHBOARD.md`](DASHBOARD.md) |
-| Assistant | `src/services/ai` | [`AI_ASSISTANT.md`](AI_ASSISTANT.md) |
+| Assistant (Gemma 4 on the phone) | `src/services/ai` | [`AI_ASSISTANT.md`](AI_ASSISTANT.md) |
+| Possible-event detector (on the phone) | `src/services/detector` | [`DETECTOR.md`](DETECTOR.md) |
+| First-run setup | `src/app/onboarding.tsx` | [`BACKGROUND_BLE.md`](BACKGROUND_BLE.md) |
 
 ## Principles
 

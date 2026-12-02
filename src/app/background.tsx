@@ -2,8 +2,9 @@ import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { LyraNative } from '../../modules/lyra-native';
+import { InfoButton } from '../components/common/Sheet';
 import { Toggle } from '../components/common/Toggle';
-import { Badge, Button, Card, Divider, Notice, Screen, Section, Txt } from '../components/ui';
+import { Badge, Button, Card, Divider, Screen, Section, Txt } from '../components/ui';
 import { notificationService } from '../services/notifications';
 import { backgroundLink, useBackgroundLink } from '../services/pod/background';
 import { space } from '../theme/colors';
@@ -39,21 +40,20 @@ export default function BackgroundScreen() {
 
   return (
     <Screen back title="Connection & background">
-      <Notice tone="warning">
-        No phone can promise an uninterrupted Bluetooth link. Distance, a flat pod or phone battery, Bluetooth turned off,
-        a force-stop, a phone restart and some battery savers end it. LYRA shows when the link is down.
-      </Notice>
+      <InfoButton title="What can still end the link" label="Limits">
+        <Txt v="small">No phone can promise an uninterrupted Bluetooth link. Distance, a flat pod or phone battery, Bluetooth turned off, a force-stop, a phone restart and some battery savers end it. LYRA shows when the link is down.</Txt>
+        <Txt v="small">• Screen off or app in the background: the link stays{Platform.OS === 'android' ? ' (with the notification)' : ''}.</Txt>
+        <Txt v="small">• Pod out of range or off: LYRA keeps trying to reconnect{enabled ? ', without a limit' : ' 5 times'}.</Txt>
+        <Txt v="small">• Bluetooth off and on again: LYRA reconnects.</Txt>
+        <Txt v="small">• App swiped away{Platform.OS === 'android' ? ' or force-stopped' : ''}, or phone restarted: the link ends until you open LYRA.</Txt>
+      </InfoButton>
 
       <Section title="Pod link">
         <Card>
           <View style={styles.setting}>
             <View style={styles.text}>
               <Txt v="h3">Keep connected in the background</Txt>
-              <Txt v="caption" muted>
-                {Platform.OS === 'android'
-                  ? 'While a pod is connected, LYRA runs with a "LYRA pod link active" notification so Android keeps it running. It reconnects on its own and reconnects to the last pod when you open LYRA.'
-                  : 'iOS keeps the Bluetooth link and wakes LYRA for pod messages while it is in the background. It reconnects on its own.'}
-              </Txt>
+              <Txt v="caption" muted>Reconnects on its own{Platform.OS === 'android' ? '; shows a small notification while linked' : ''}.</Txt>
             </View>
             <Toggle label="Keep the pod connected in the background" value={enabled} onValueChange={(v) => void toggle(v)} />
           </View>
@@ -68,35 +68,22 @@ export default function BackgroundScreen() {
             <View style={styles.setting}>
               <View style={styles.text}>
                 <Txt v="h3">Battery optimisation</Txt>
-                <Txt v="caption" muted>Optimised apps can be paused when the screen is off. Choose LYRA → Don’t optimise / Unrestricted.</Txt>
+                <Txt v="caption" muted>Set LYRA to Unrestricted.</Txt>
               </View>
               <Badge label={battery.ignoringOptimizations ? 'Unrestricted' : 'Optimised'} tone={battery.ignoringOptimizations ? 'success' : 'warning'} />
             </View>
-            <Button kind="secondary" label="Open battery settings" onPress={() => LyraNative?.openBatterySettings()} />
+            {!battery.ignoringOptimizations ? (
+              <Button label="Turn off battery optimisation" onPress={() => { if (!LyraNative?.requestIgnoreBatteryOptimizations?.()) LyraNative?.openBatterySettings(); }} />
+            ) : null}
             <Divider />
             <Txt v="h3">Notifications</Txt>
-            <Txt v="caption" muted>Needed for the connection notice and for possible-event alerts while LYRA is in the background.</Txt>
+            <Txt v="caption" muted>For alerts while LYRA is in the background.</Txt>
             <Button kind="secondary" label="Open LYRA app settings" onPress={() => LyraNative?.openAppSettings()} />
-            {tip ? (
-              <>
-                <Divider />
-                <Txt v="h3">{battery.manufacturer}</Txt>
-                <Txt v="caption" muted>{tip}</Txt>
-              </>
-            ) : null}
+            {tip ? <InfoButton title={`${battery.manufacturer} phones`} label={`${battery.manufacturer} steps`}><Txt v="small">{tip}</Txt></InfoButton> : null}
           </Card>
         </Section>
       ) : null}
 
-      <Section title="What happens when">
-        <Card style={{ gap: space.sm }}>
-          <Txt v="small">• App in the background or screen off: the link stays{Platform.OS === 'android' ? ' (with the notification)' : ''}.</Txt>
-          <Txt v="small">• Pod out of range or switched off: LYRA keeps trying to reconnect{enabled ? ', without a limit' : ' 5 times'}.</Txt>
-          <Txt v="small">• Bluetooth turned off and on again: LYRA reconnects.</Txt>
-          <Txt v="small">• App swiped away{Platform.OS === 'android' ? ' or force-stopped' : ''}: the link ends. Open LYRA to reconnect.</Txt>
-          <Txt v="small">• Phone restarted: the link ends until you open LYRA.</Txt>
-        </Card>
-      </Section>
     </Screen>
   );
 }

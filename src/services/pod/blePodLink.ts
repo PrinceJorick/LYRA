@@ -67,6 +67,7 @@ let expectedIndex = 0;
 let lastUiPush = 0;
 
 const podListeners = new Set<{ status: (b: Uint8Array) => void; event: (b: Uint8Array) => void }>();
+const sampleListeners = new Set<(s: ImuSample[]) => void>(); // fresh IMU samples, in order (the phone-side detector)
 
 let mgr: typeof BleManagerType | null | undefined;
 let started: Promise<boolean> | null = null;
@@ -199,6 +200,8 @@ function onTelemetry(bytes: Uint8Array) {
     ring.n = Math.min(RING, ring.n + 1);
   }
   if (!fresh.length) return;
+  if (lost) sampleListeners.forEach((l) => l([])); // a gap: listeners restart their window
+  sampleListeners.forEach((l) => l(fresh));
   expectedIndex = fresh[fresh.length - 1].index + 1;
   const now = Date.now();
   const counts = { samplesReceived: snap.samplesReceived + fresh.length, samplesLost: snap.samplesLost + lost };
@@ -368,6 +371,8 @@ export const livePod = {
     set({ state: 'idle', error: null, peripheralId: null, name: null, info: null, status: null, statusAt: null,
       lastSample: null, lastSampleAt: null, reconnectAttempt: 0 });
   },
+  /** Asks for the Bluetooth permissions (onboarding); true when granted. */
+  requestPermissions: () => permissionsGranted(),
   /** Background mode: keep reconnecting without a limit (Settings → Connection & background). */
   setPersistent(on: boolean) {
     persistent = on;
@@ -398,6 +403,13 @@ export const livePod = {
   },
   async enableBluetooth() {
     if (Platform.OS === 'android') await manager()?.enableBluetooth().catch(() => undefined);
+  },
+  /** Every accepted IMU sample batch, in order; an empty batch marks lost samples. */
+  onSamples(l: (s: ImuSample[]) => void) {
+    sampleListeners.add(l);
+    return () => {
+      sampleListeners.delete(l);
+    };
   },
   /** Last `n` samples, oldest first (fewer while the ring fills). */
   window(n: number): ImuSample[] {

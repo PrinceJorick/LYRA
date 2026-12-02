@@ -3,7 +3,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { StreamText, ThinkingPanel } from '../components/assistant/Reply';
 import { Card, IconButton, Notice, Screen, Txt } from '../components/ui';
-import { aiService, type Reply } from '../services/ai';
+import { router } from 'expo-router';
+import { aiService, setLocalModel, type Reply } from '../services/ai';
+import { gemmaRuntime, GEMMA_MODELS, useGemma } from '../services/ai/gemma';
 import { useApp } from '../state/AppState';
 import { radius, space, TOUCH } from '../theme/colors';
 import { useTheme } from '../theme/useTheme';
@@ -17,6 +19,9 @@ interface Message {
   steps?: string[]; // thinking steps shown before the answer
   thoughtFor?: number; // seconds, set when the first words arrive
 }
+
+// Gemma 4 on this phone, when downloaded (Settings → On-device AI). Otherwise the rule-based answers.
+setLocalModel(gemmaRuntime);
 
 const SUGGESTIONS = [
   'Summarize my recorded events this week.',
@@ -41,6 +46,7 @@ export default function Assistant() {
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const abort = useRef<AbortController | null>(null);
   const nextId = useRef(1);
+  const g = useGemma();
 
   useEffect(() => {
     let alive = true;
@@ -155,11 +161,17 @@ export default function Assistant() {
     >
       <Notice>
         {model === 'ready'
-          ? 'AI model running on this phone. Answers come from your LYRA records and can be wrong. Not medical advice.'
+          ? `${GEMMA_MODELS[g.selected].name} on this phone${g.status === 'loading' ? ' (loading, the first answer takes longer)' : ''}. Answers come from your records and can be wrong. Not medical advice.`
           : model === 'checking'
             ? 'Checking for a local model…'
-            : 'Simulated assistant: no AI model is installed. Answers are calculated from your LYRA records by fixed rules, on this phone. Not medical advice.'}
+            : 'Simulated assistant: answers come from your records by fixed rules. Not medical advice.'}
       </Notice>
+      {model === 'unavailable' && g.supported ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/ai')} style={[styles.setup, { backgroundColor: c.tint }]}>
+          <Txt v="small" color={c.primary} style={{ fontWeight: '600', flex: 1 }}>Use Gemma 4 on this phone</Txt>
+          <Txt v="caption" color={c.primary}>Set up</Txt>
+        </Pressable>
+      ) : null}
 
       {messages.length === 0 ? (
         <Card>
@@ -218,6 +230,7 @@ function Suggestion({ text, onPress }: { text: string; onPress: () => void }) {
 
 const styles = StyleSheet.create({
   suggestions: { gap: space.sm },
+  setup: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: TOUCH, paddingHorizontal: space.lg, borderRadius: radius.md },
   suggestion: {
     flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: TOUCH,
     paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.md,

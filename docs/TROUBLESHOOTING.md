@@ -45,6 +45,16 @@
 | No "LYRA pod link active" notification | Notifications denied (Android 13+), or no pod link yet. The service only runs while a pod link exists |
 | Link gone after swiping LYRA away | Expected. Open LYRA; with background mode on it reconnects to the last pod |
 
+## Onboarding, background and AI
+
+| Symptom | Check |
+|---|---|
+| Battery step opens a "Battery details" page instead of a dialog | HyperOS / MIUI: choose **No restrictions**, then go back; the step shows "Done" |
+| Setup does not appear | It shows once. Settings → *Show setup again* |
+| *Download incomplete* for Gemma | Wi-Fi dropped or the app was closed; download again (partial files are deleted) |
+| Assistant still says *Simulated* after downloading | Close and reopen the assistant; the model is checked when it opens |
+| Gemma answers slowly or *Could not load the model* | E4B needs ~5 GB free memory; use E2B. On MediaTek phones it runs on the CPU |
+
 ## Android
 
 | Symptom | Check |

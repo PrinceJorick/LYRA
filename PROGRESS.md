@@ -698,3 +698,33 @@ Owner brief: an end-to-end, patient-wise, cached SeizeIT2 pipeline with a C99 ex
 
 ### Not verified
 - The native changes are not in an APK yet (no build this session). iOS still unbuilt.
+
+## Session 9 (2026-12-02): detector on the phone, Gemma 4, onboarding, sign-in redesign, app 0.4.0
+
+### What changed
+- **Detector on the phone** (`src/services/detector`, docs/DETECTOR.md): bit-exact port of the pod package; holds
+  until the pod streams MyoWare ENV (firmware 0.2 does not).
+- **Gemma 4** (llama.rn 0.13.0-rc.12, postinstall approved in `allowScripts`): E2B/E4B download, load, stream, stop.
+  APK built for arm64-v8a only (`expo-build-properties`).
+- **Phone app:** onboarding (Bluetooth + background link, battery-optimisation prompt, notifications); LYRA Cloud
+  sign-in after the reference designs (icon tile, icon fields, eye button, forgot password, first/last name); delete
+  account in a pop-up with DELETE confirmation; Settings and Connection screens shortened with “More info” pop-ups
+  (`components/common/Sheet.tsx`); Settings theme change cross-fades (circle reveal stays on the header button);
+  Insights forecasting note removed; wider centred layout on tablets, iPad enabled, rotation allowed.
+- **Web app:** split-panel / centred-card sign-in with eye button, reset and set-new-password flows; quiet static live
+  status; centred page titles except Home; native glow on the loader; Settings at the bottom of the sidebar; Settings
+  and Safety shortened with dialogs; Sign out above Delete account; delete in a dialog with DELETE confirmation.
+
+### Checks run
+- `tsc`, `expo lint`, `expo-doctor` 20/20; `npm run test:db` 26/26; detector parity 0 failures; dashboard build; web
+  sign-in, password eye, delete dialog checked in a browser at 390 px and 1280 px.
+
+## Session 10 (2026-12-02): sign-in polish, phone testing, handoff, app 0.4.1
+
+- Web sign-in: the arrow tile (read as "sign out") is replaced by the LYRA mark; mark and trace centred in the violet
+  panel; phones use the same panel + form layout as desktop; autofill colours fixed. Phone sign-in tile = LYRA mark.
+- Phone header aligned with the wider content column in landscape/tablet.
+- On the Xiaomi 14T (0.4.0): onboarding walked through (Bluetooth and notifications granted; HyperOS battery page →
+  No restrictions; LYRA confirmed in the doze whitelist), LYRA Cloud sign-in with the eye toggle, sync *Up to date*,
+  live updates *Live*, landscape layout. Gemma download started from On-device AI but not verified (phone in use).
+- `HANDOFF.md`: full context for the next agent. Docs updated (mobile setup, architecture, dashboard, troubleshooting).

@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Info, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, Check, Info, Moon, Sun, X } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { LinkStatus } from '../lib/realtime';
 import type { EventRow } from '../lib/types';
@@ -46,13 +46,26 @@ export function ThemeButton() {
   );
 }
 
-/** The app's Screen header row: back arrow, title (or a leading element), actions with the theme button last. */
-export function TopBar({ title, back, leading, children }: { title?: string; back?: string; leading?: ReactNode; children?: ReactNode }) {
+/**
+ * The app's Screen header row. Home passes `leading` (logo + its own layout). Other pages get a centred title with
+ * the back arrow on the left and the theme button on the right; `sub` (e.g. live status) sits centred under it.
+ */
+export function TopBar({ title, back, leading, sub, children }: { title?: string; back?: string; leading?: ReactNode; sub?: ReactNode; children?: ReactNode }) {
+  if (leading)
+    return (
+      <header className="topbar">
+        {leading}
+        <div className="actions">{children}<ThemeButton /></div>
+      </header>
+    );
   return (
-    <header className="topbar">
-      {back ? <a className="icon-btn" href={back} aria-label="Back"><ArrowLeft size={20} /></a> : null}
-      {leading ?? (title ? <h1 className="title">{title}</h1> : null)}
-      <div className="actions">{children}<ThemeButton /></div>
+    <header className="topbar centered">
+      <div className="side-slot">{back ? <a className="icon-btn" href={back} aria-label="Back"><ArrowLeft size={20} /></a> : null}</div>
+      <div className="title-slot">
+        {title ? <h1 className="title">{title}</h1> : null}
+        {sub}
+      </div>
+      <div className="side-slot end">{children}<ThemeButton /></div>
     </header>
   );
 }
@@ -74,9 +87,46 @@ export function Badge({ tone, children, live }: { tone?: 'success' | 'warning' |
   return <span className={`badge ${tone ?? ''} ${live ? 'live' : ''}`}><span className="dot" aria-hidden />{children}</span>;
 }
 
+/** Quiet live-update status: a small static dot and a word. Only a problem state uses colour. */
 export function LinkBadge({ status }: { status: LinkStatus }) {
-  const text = { connecting: 'Connecting', live: 'Live updates', reconnecting: 'Reconnecting…', offline: 'Offline: saved data' }[status];
-  return <span role="status" aria-live="polite"><Badge tone={status === 'live' ? 'success' : 'warning'} live={status === 'live'}>{text}</Badge></span>;
+  const text = { connecting: 'Connecting…', live: 'Live', reconnecting: 'Reconnecting…', offline: 'Offline · saved data' }[status];
+  return <span className={`link-status ${status}`} role="status" aria-live="polite"><span className="dot" aria-hidden />{text}</span>;
+}
+
+/** Centred dialog for longer text and confirmations (the app's Sheet). Esc or the scrim closes it. */
+export function Modal({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="modal-root">
+      <div className="scrim" onClick={onClose} />
+      <div className="modal card" role="dialog" aria-modal="true" aria-label={title}>
+        <div className="section-head"><h2 className="t-h2">{title}</h2><button className="icon-btn" aria-label="Close" onClick={onClose}><X size={18} /></button></div>
+        <div className="stack">{children}</div>
+        {footer ? <div className="stack" style={{ gap: 8 }}>{footer}</div> : null}
+      </div>
+    </div>
+  );
+}
+
+/** "More info" pill that opens a Modal with the longer explanation. */
+export function InfoButton({ title, label = 'More info', children }: { title: string; label?: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className="info-pill" onClick={() => setOpen(true)}><Info size={14} />{label}</button>
+      <Modal open={open} onClose={() => setOpen(false)} title={title}>{children}</Modal>
+    </>
+  );
 }
 
 export const STATUS_TEXT: Record<EventRow['status'], string> = { recorded: 'Not acknowledged', acknowledged: 'Acknowledged', resolved: 'Resolved' };

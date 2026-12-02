@@ -1,5 +1,7 @@
 # LYRA Companion
 
+> New here (human or AI agent)? Start with [`HANDOFF.md`](HANDOFF.md).
+
 Expo + React Native + TypeScript companion app for the **LYRA Pod**, an experimental sensor pod
 (sEMG + 6-axis IMU) researching possible convulsive seizure events.
 
@@ -31,6 +33,8 @@ BMI270 --I2C--> ESP32-S3 (firmware 0.2, NimBLE GATT) ==BLE protocol v1==> LYRA a
 | LYRA Cloud: auth, roles, RLS, Realtime broadcast, audit | [`docs/SUPABASE.md`](docs/SUPABASE.md) | Implemented; 25 policy tests (PGlite) + 18 hosted end-to-end checks pass |
 | Offline-first sync (outbox, retries, idempotent ids, conflicts) | [`docs/SYNC.md`](docs/SYNC.md) | Implemented; self-check passes |
 | Care Dashboard (caregivers, clinicians, admins), same design as the app | [`docs/DASHBOARD.md`](docs/DASHBOARD.md) | Live at **https://lyra-care.vercel.app** |
+| Possible-event detector on the phone (port of the pod package) | [`docs/DETECTOR.md`](docs/DETECTOR.md) | Bit-exact with golden vectors; waits for ENV from the pod |
+| Gemma 4 on-device assistant | [`docs/AI_ASSISTANT.md`](docs/AI_ASSISTANT.md) | Implemented; downloads on request |
 | Caregiver alerts: dashboard online, SIM SMS offline (Android), composer (iOS) | [`docs/CAREGIVER_ALERTS.md`](docs/CAREGIVER_ALERTS.md) | Implemented |
 | Background pod link (Android foreground service, iOS bluetooth-central) | [`docs/BACKGROUND_BLE.md`](docs/BACKGROUND_BLE.md) | Implemented. **Pending hardware test** |
 | MyoWare sEMG sampling, on-pod detector, live possible-event alerts | `firmware/components/lyra_pod`, `mlm/c99` | Detector C code done and host-tested; **not integrated in the firmware** |

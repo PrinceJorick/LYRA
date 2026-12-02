@@ -3,7 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useContext, useRef } from 'react';
 import {
   KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
-  type GestureResponderEvent, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
+  type GestureResponderEvent, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle, useWindowDimensions,
 } from 'react-native';
 import { BlurTargetView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -104,6 +104,9 @@ export function Screen({
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const showHeader = !!(title || leading || back || top || actions);
+  // Phones: one 560 pt column. Tablets and landscape: a wider centred column, so cards don't stretch edge to edge.
+  const { width: winW } = useWindowDimensions();
+  const contentMax = winW >= 1100 ? 880 : winW >= 720 ? 720 : CONTENT_MAX;
   // Tab pages are what the floating tab bar blurs (Android needs the blurred content inside a BlurTargetView).
   const blurRef = useRef<React.ComponentRef<typeof View>>(null);
   const setBlurTarget = useContext(SetTabBlurTarget);
@@ -114,7 +117,7 @@ export function Screen({
   );
   const header = showHeader ? (
     <View style={[styles.header, { paddingTop: insets.top + HEADER_TOP, backgroundColor: c.background }]}>
-      <View style={styles.headerRow}>
+      <View style={[styles.headerRow, { width: '100%', maxWidth: contentMax, alignSelf: 'center' }]}>
         {back === 'close' ? (
           <IconButton label="Close" onPress={goBack}>
             <X size={20} color={c.text} />
@@ -141,7 +144,7 @@ export function Screen({
   ) : null;
 
   const inner = (
-    <View style={{ width: '100%', maxWidth: CONTENT_MAX, alignSelf: 'center', gap: SECTION_GAP }}>{children}</View>
+    <View style={{ width: '100%', maxWidth: contentMax, alignSelf: 'center', gap: SECTION_GAP }}>{children}</View>
   );
   // Tab pages scroll under the floating tab bar, so their last item can still scroll clear of it.
   const bottom = top ? TAB_BAR_H + Math.max(insets.bottom, TAB_BAR_GAP) + SECTION_GAP : space.xxxl;

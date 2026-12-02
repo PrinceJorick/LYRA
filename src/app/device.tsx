@@ -10,6 +10,7 @@ import { space } from '../theme/colors';
 import { GROUP_GAP } from '../theme/metrics';
 import { useTheme } from '../theme/useTheme';
 import { formatRelative } from '../utils/format';
+import { usePhoneDetector } from '../services/detector';
 
 /** Demo pod flow (no Bluetooth): Disconnected → Scanning → Pairing → Connected. The live pod uses services/pod/blePodLink. */
 type Flow = 'disconnected' | 'scanning' | 'found' | 'pairing' | 'error';
@@ -263,7 +264,28 @@ function LivePodSection({ live }: { live: LiveSnapshot }) {
           ? `Live values come only from the pod, over Wi-Fi at ${POD_HOST}: the phone and the pod must be on the same network. The LYRA app build uses Bluetooth instead.`
           : 'Live values come only from the pod over Bluetooth (BMI270: ±8 g, ±1000 °/s, 25 Hz). Needs the LYRA app build, not Expo Go.'}
       </Txt>
+      <DetectorCard />
     </Section>
+  );
+}
+
+const DETECTOR_TEXT = {
+  idle: 'Starts when the pod streams.',
+  waiting_env: 'Waiting for muscle (ENV) data. Pod firmware 0.2 streams motion only, so no alert can come from the detector yet.',
+  running: 'Scoring every 2 s.',
+} as const;
+
+/** The possible-event detector runs on this phone (services/detector). */
+function DetectorCard() {
+  const d = usePhoneDetector();
+  return (
+    <Card>
+      <Txt v="h3">Detector (on this phone)</Txt>
+      <KeyValue label="Model" value={d.modelId} />
+      <KeyValue label="Status" value={d.state === 'idle' ? 'Idle' : d.state === 'waiting_env' ? 'Waiting for ENV' : 'Running'} />
+      {d.state !== 'idle' ? <KeyValue label="Windows scored / held" value={`${d.windows} / ${d.invalid}`} /> : null}
+      <Txt v="caption" muted>{DETECTOR_TEXT[d.state]} Experimental; an alert is a possible event, not a diagnosis.</Txt>
+    </Card>
   );
 }
 

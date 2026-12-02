@@ -10,6 +10,7 @@
 | BLE library | `react-native-ble-manager` 13.0.2 (TurboModule, Expo config plugin included) |
 | Backend client | `@supabase/supabase-js` 2.120 (session in AsyncStorage) |
 | Native helpers | `modules/lyra-native` (local Expo module: foreground service, SIM SMS, local notifications, battery settings) |
+| On-device LLM | `llama.rn` 0.13 (llama.cpp) for Gemma 4, `expo-file-system` for the model download |
 
 `react-native-ble-plx` was not used: its compatibility table stops at Expo 51, and RN 0.88 has no legacy
 architecture. `react-native-ble-manager` 12+ targets the New Architecture.
@@ -90,7 +91,9 @@ unsupported.
 Environment variables (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) are read at build time;
 see [`SUPABASE.md`](SUPABASE.md#setup). `.env` is not uploaded to EAS (`.easignore`); use EAS environment variables.
 
-Version: `app.json` `version` 0.3.0, Android `versionCode` 3, iOS `buildNumber` 3. Bump all for each release.
+Version: `app.json` `version` 0.4.1, Android `versionCode` 5, iOS `buildNumber` 5. Bump all for each release.
+
+The APK is built for arm64-v8a only (`expo-build-properties`), which keeps llama.rn's native libraries small. `llama.rn` is pinned to `0.13.0-rc.12` and its postinstall (native library download) is approved in `package.json` → `allowScripts`.
 
 ## Checks
 

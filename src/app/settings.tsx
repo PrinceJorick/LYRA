@@ -1,9 +1,13 @@
 import { router } from 'expo-router';
+import { Bluetooth, Bot, Cloud, Info, ShieldCheck } from 'lucide-react-native';
 import React from 'react';
+import { InfoButton } from '../components/common/Sheet';
 import { Segmented } from '../components/common/Segmented';
 import { useThemeTransition } from '../components/common/ThemeTransition';
-import { Card, Divider, KeyValue, NavRow, SafetyNotice, Screen, Section, Txt } from '../components/ui';
+import { Card, Divider, KeyValue, NavRow, Screen, Section, Txt } from '../components/ui';
+import { SAFETY_LONG } from '../services/safety';
 import { useApp } from '../state/AppState';
+import { useTheme } from '../theme/useTheme';
 import type { ThemeMode } from '../types';
 
 const MODES = [
@@ -13,44 +17,46 @@ const MODES = [
 ];
 
 export default function Settings() {
+  const c = useTheme();
   const { themeMode } = useApp();
   const { switchTheme } = useThemeTransition();
+  const icon = (I: typeof Cloud) => <I size={20} color={c.primary} />;
   return (
     <Screen back title="Settings">
       <Section title="Appearance">
         <Card>
-          <Segmented options={MODES} value={themeMode} onChange={switchTheme} accessibilityLabel="Theme" />
+          {/* No origin: Settings cross-fades; the circle reveal belongs to the sun/moon button. */}
+          <Segmented options={MODES} value={themeMode} onChange={(m) => switchTheme(m)} accessibilityLabel="Theme" />
+          <Txt v="caption" muted>System follows your phone.</Txt>
         </Card>
       </Section>
 
       <Section title="Connection">
         <Card>
-          <NavRow title="LYRA Cloud and care team" onPress={() => router.push('/cloud')} />
+          <NavRow left={icon(Cloud)} title="LYRA Cloud" subtitle="Account, sync, care team" onPress={() => router.push('/cloud')} />
           <Divider />
-          <NavRow title="Connection & background" onPress={() => router.push('/background')} />
+          <NavRow left={icon(Bluetooth)} title="Connection & background" subtitle="Keep the pod connected" onPress={() => router.push('/background')} />
+          <Divider />
+          <NavRow left={icon(Bot)} title="On-device AI" subtitle="Gemma 4 for the assistant" onPress={() => router.push('/ai')} />
         </Card>
       </Section>
 
       <Section title="About">
         <Card>
-          <KeyValue label="App" value="LYRA Companion" />
+          <KeyValue label="Version" value="0.4.1" />
           <Divider />
-          <KeyValue label="Version" value="0.3.0" />
+          <NavRow left={icon(ShieldCheck)} title="Scope and safety" onPress={() => router.push('/about')} />
           <Divider />
-          <KeyValue label="Mode" value="Demo data + live pod + LYRA Cloud" />
+          <NavRow left={icon(Info)} title="Show setup again" subtitle="Bluetooth, battery, notifications" onPress={() => router.push('/onboarding')} />
         </Card>
-        <Card>
-          <NavRow title="Scope and safety" onPress={() => router.push('/about')} />
-        </Card>
+        <InfoButton title="Privacy" label="Privacy">
+          <Txt v="small">Records, contacts and preferences are stored on this phone.</Txt>
+          <Txt v="small">If you sign in to LYRA Cloud, alert events, observations, check-ins and pod status upload and are visible only to you and the people you invite. Raw sensor signals and your contacts never upload.</Txt>
+          <Txt v="small">Offline SMS goes from your own SIM straight to your contacts. The on-device AI runs on this phone; nothing you ask it leaves the phone.</Txt>
+        </InfoButton>
       </Section>
 
-      <Section title="Privacy">
-        <Card>
-          <Txt v="small">Records, contacts and preferences are stored on this phone. If you sign in to LYRA Cloud, alert events, observations, check-ins and pod status are uploaded and visible only to you and the people you invite; raw sensor signals and your contacts never upload. Offline SMS goes from your own SIM straight to your contacts. Demo data never leaves the phone unless you turn on demo uploads for testing.</Txt>
-        </Card>
-      </Section>
-
-      <SafetyNotice long />
+      <Txt v="caption" muted>{SAFETY_LONG}</Txt>
     </Screen>
   );
 }
