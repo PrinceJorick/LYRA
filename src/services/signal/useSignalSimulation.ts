@@ -28,6 +28,8 @@ export interface SignalSimulation {
   pause: () => void;
   resume: () => void;
   reset: () => void;
+  /** Plays the full record from sample `index` without the replay's own alert (the pod already raised one). */
+  playFrom: (index: number) => void;
 }
 
 /** Replays the excerpt. Position is a float sample index; the window is sliced from the recording. */
@@ -86,6 +88,13 @@ export function useSignalSimulation(onEventEligible: () => void): SignalSimulati
     resetTo(scenario);
     setRun('idle');
   }, [resetTo, scenario]);
+  const playFrom = useCallback((index: number) => {
+    setScenarioState('full');
+    pos.current = Math.max(0, index); // may start before a full window: frameAt pads the left edge flat
+    fired.current = true;
+    setFrame(frameAt(pos.current));
+    setRun('running');
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -94,7 +103,7 @@ export function useSignalSimulation(onEventEligible: () => void): SignalSimulati
     }, []),
   );
 
-  return { scenario, run, frame, setScenario, start, pause, resume, reset };
+  return { scenario, run, frame, setScenario, start, pause, resume, reset, playFrom };
 }
 
 function frameAt(index: number): SimFrame {
