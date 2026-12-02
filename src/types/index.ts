@@ -2,8 +2,11 @@
 
 export type ReviewStatus = 'needs_review' | 'reviewed';
 export type ReportStatus = 'not_started' | 'ready' | 'exported';
-/** sample_record = bundled demo data; the other two come from the alert flow. */
-export type EventOutcome = 'sample_record' | 'cancelled' | 'notification_simulated';
+/**
+ * sample_record = bundled demo data. The rest come from the alert flow: cancelled; notification_simulated (demo
+ * pod, nothing sent); caregiver_alert (hardware event whose countdown ended; `notification` says what really happened).
+ */
+export type EventOutcome = 'sample_record' | 'cancelled' | 'notification_simulated' | 'caregiver_alert';
 /** pod_hardware = reported by a real pod (payload origin HARDWARE); simulated pod payloads stay 'simulated_alert'. */
 export type EventOrigin = 'demo_sample' | 'simulated_alert' | 'pod_hardware';
 
@@ -61,21 +64,53 @@ export interface ClinicianClassification {
   at: number;
 }
 
+/**
+ * Caregiver SMS from the phone's own SIM (Android offline fallback, docs/CAREGIVER_ALERTS.md). 'sent' = the radio
+ * handed it to the carrier; only a carrier delivery report makes it 'delivered'. 'simulated' is demo mode.
+ */
+export type SmsStatus = 'simulated' | 'not_sent' | 'sending' | 'sent' | 'delivered' | 'failed' | 'unknown';
+
 export interface NotificationRecipientStatus {
+  caregiverId: string;
   caregiverName: string;
-  sending: 'simulated';
-  delivery: 'simulated';
-  acknowledgment: 'not_simulated';
+  phone: string; // E.164
+  status: SmsStatus;
+  /** One key per event and contact: a message is never sent twice for the same event. */
+  idempotencyKey: string;
+  error?: string;
+  updatedAt: number;
 }
 
 export interface NotificationResult {
-  simulated: true;
+  /** demo: simulated pod, never sent. live: hardware event. test: a test message the person asked for. */
+  mode: 'demo' | 'live' | 'test';
   at: number;
+  eventId?: string;
+  /**
+   * live only. cloud: the event reached LYRA Cloud, caregivers see it on their dashboard (no SMS). sim_sms: no
+   * connection, SMS sent from this phone's SIM. manual: no connection and no automatic SMS (iOS, or SMS off).
+   */
+  route?: 'waiting' | 'cloud' | 'sim_sms' | 'manual';
   recipients: NotificationRecipientStatus[];
+  /** Why no message was attempted (fallback off, no consent, no contacts, no SIM). */
+  skipped?: string;
+}
+
+/** Where an event stands in LYRA Cloud. A synced event is stored remotely; it does not mean anyone has seen it. */
+export interface EventCloudState {
+  sync: 'pending' | 'synced' | 'failed';
+  syncedAt?: number;
+  status?: 'recorded' | 'acknowledged' | 'resolved';
+  acknowledgedAt?: number;
+  acknowledgedBy?: string;
+  resolvedAt?: number;
+  error?: string;
 }
 
 export interface PossibleEvent {
   id: string;
+  /** LYRA Cloud id (UUID v4), made on the phone when the event is recorded. Bundled samples have none: never synced. */
+  uuid?: string;
   timestamp: number;
   origin: EventOrigin;
   outcome: EventOutcome;
@@ -99,12 +134,23 @@ export interface Caregiver {
   id: string;
   name: string;
   relationship: string;
-  phone: string;
+  phone: string; // E.164, e.g. +639171234567
+  /** Receives alert SMS when live messages are on. */
+  notify: boolean;
+  primary: boolean;
+  /** Bundled placeholder: never messaged; editing it makes it the person's own contact. */
+  sample?: true;
 }
 
 export interface NotificationPrefs {
+  /** Demo pod: show a simulated caregiver message when the countdown ends. */
   notifyOnTimeout: boolean;
   countdownSeconds: number; // 7–10
+  /** Android: SMS from this phone's SIM when a live alert cannot reach LYRA Cloud. Off until consent in Care. */
+  simSmsEnabled: boolean;
+  simSmsConsentAt: number | null;
+  /** Dual SIM: the subscription to send from; null = the phone's default SMS SIM. */
+  simSubscriptionId: number | null;
 }
 
 export interface ContextLog {
@@ -122,8 +168,6 @@ export interface DeviceStatus {
   deviceId: string;
   name: string;
   batteryPercent: number;
-  /** Origin byte of the pod's last status: 'simulated' for the mock pod and the bench firmware. */
-  origin: 'hardware' | 'simulated';
   lastSyncAt: number | null;
 }
 

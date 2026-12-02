@@ -1,6 +1,3 @@
-import { bleAvailable, bleDeviceService } from '../pod/ble';
-import { mockDeviceService } from './mockDeviceService';
-
-// Development and store builds scan and connect over BLE; Expo Go and web use the mock.
-export const deviceService = bleAvailable ? bleDeviceService : mockDeviceService;
+// Swap this export for a BLE-backed implementation when it exists.
+export { mockDeviceService as deviceService } from './mockDeviceService';
 export type * from './types';

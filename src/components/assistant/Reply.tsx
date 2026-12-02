@@ -69,28 +69,24 @@ export function ThinkingPanel({ steps, done, seconds }: { steps: string[]; done:
   );
 }
 
-/** One word that fades and rises in when it first appears. Memoised so earlier words never re-animate. */
+/**
+ * One word that fades in when it first appears (opacity only: no movement, so lines never jitter as they fill).
+ * With a steady word rate, the last few words are always mid-fade, which reads as one soft leading edge.
+ * Memoised so earlier words never re-animate.
+ */
 const Word = memo(function Word({ text, color, bold }: { text: string; color: string; bold?: boolean }) {
   // A mount-time timing, not a layout `entering` animation: on web those leave words position:absolute.
   const t = useSharedValue(0);
   useEffect(() => {
-    t.value = withTiming(1, { duration: 320, easing: Easing.out(Easing.cubic) });
+    t.value = withTiming(1, { duration: 420, easing: Easing.out(Easing.quad) });
   }, [t]);
-  const style = useAnimatedStyle(() => ({ opacity: t.value, transform: [{ translateY: (1 - t.value) * 4 }] }));
+  const style = useAnimatedStyle(() => ({ opacity: t.value }));
   return (
     <Animated.View style={[styles.wordBox, style]}>
       <Text style={[styles.word, { color }, bold && styles.bold]}>{text}</Text>
     </Animated.View>
   );
 });
-
-/** A soft glowing caret at the end of the stream. */
-function Caret() {
-  const c = useTheme();
-  const p = usePulse(0, 450);
-  const style = useAnimatedStyle(() => ({ opacity: 0.25 + p.value * 0.75 }));
-  return <Animated.View style={[styles.caret, { backgroundColor: c.primary, boxShadow: `0 0 8px ${c.primary}` }, style]} />;
-}
 
 /**
  * Reply text laid out word by word, so each new word can animate in on its own. Blank lines keep paragraph
@@ -105,17 +101,14 @@ export function StreamText({ text, streaming }: { text: string; streaming: boole
         if (!line.trim()) return <View key={li} style={styles.gap} />;
         const bold = line.trimEnd().endsWith(':');
         const words = line.split(' ').filter(Boolean);
-        const end = streaming && li === lines.length - 1;
         return (
           <View key={li} style={styles.line}>
             {words.map((w, wi) => (
               <Word key={wi} text={w} color={c.text} bold={bold} />
             ))}
-            {end ? <Caret /> : null}
           </View>
         );
       })}
-      {streaming && !lines[lines.length - 1].trim() ? <Caret /> : null}
     </View>
   );
 }
@@ -135,5 +128,4 @@ const styles = StyleSheet.create({
   word: { fontSize: 16, lineHeight: 24 },
   bold: { fontWeight: '600' },
   gap: { height: 10 },
-  caret: { width: 8, height: 16, borderRadius: 3, marginLeft: 1 },
 });

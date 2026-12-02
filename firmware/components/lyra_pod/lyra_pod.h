@@ -69,7 +69,8 @@ int lyra_pod_tick(lyra_pod *p, double now_s, lyra_pod_window_cb cb, void *ctx);
  * and fills an event payload (state IDLE, the cancellation code) for the phone. Returns 0 or -1. */
 int lyra_pod_cancel(lyra_pod *p, double now_s, uint8_t cancellation, uint8_t out[LYRA_BLE_EVENT_STATUS_LEN]);
 
-/* Phone command from the phone_command characteristic (DRAFT protocol). CANCEL_EVENT naming the current
+/* Phone command from the phone_command characteristic. Start/stop stream commands return 1 (the platform
+ * layer handles them). CANCEL_EVENT naming the current
  * event_id cancels like the pod button (lyra_pod_cancel, CANCELLED_ON_PHONE) and fills the EventStatus
  * confirmation to indicate back. Returns 0 (handled, out filled), 1 (stale or unknown event id: ignored),
  * or -1 (malformed: reject the GATT write). */

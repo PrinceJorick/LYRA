@@ -10,6 +10,7 @@ import { emgSample, ILLUSTRATIVE_LABEL, imuSample } from '../../data/mockSignals
 import { EVENT_LABEL, outcomeLabel } from '../../services/events';
 import { formatDuration, observationRows, observationState, observationStateLabel, reporterLabel } from '../../services/observation';
 import { reportStatusLabel } from '../../services/reports';
+import { useCloud } from '../../services/cloud';
 import { useApp } from '../../state/AppState';
 import { space } from '../../theme/colors';
 import { useTheme } from '../../theme/useTheme';
@@ -19,6 +20,7 @@ export default function EventDetails() {
   const c = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { events, setReview } = useApp();
+  const cloudEvents = useCloud().events;
   const event = events.find((e) => e.id === id);
   const seed = event?.signalSeed ?? 1;
   const signals = [
@@ -70,10 +72,29 @@ export default function EventDetails() {
 
       <Notice>A possible event is not a confirmed seizure or a diagnosis.</Notice>
 
+      {event.uuid && cloudEvents[event.uuid] ? (
+        <Section title="LYRA Cloud">
+          <Card>
+            <KeyValue label="Upload" value={{ pending: 'Waiting to upload (saved on this phone)', synced: 'Uploaded', failed: 'Refused (kept on this phone)' }[cloudEvents[event.uuid].sync]} />
+            <Divider />
+            <KeyValue label="Care team" value={
+              cloudEvents[event.uuid].status === 'resolved' ? 'Resolved'
+                : cloudEvents[event.uuid].status === 'acknowledged' ? `Acknowledged${cloudEvents[event.uuid].acknowledgedBy ? ` by ${cloudEvents[event.uuid].acknowledgedBy}` : ''}`
+                  : 'Not acknowledged yet'} />
+            {cloudEvents[event.uuid].acknowledgedAt ? (
+              <>
+                <Divider />
+                <KeyValue label="Acknowledged" value={formatDateTime(cloudEvents[event.uuid].acknowledgedAt!)} />
+              </>
+            ) : null}
+          </Card>
+        </Section>
+      ) : null}
+
       {event.notification ? (
         <Section title="Caregiver message">
           <Card>
-            <Txt v="caption" muted>Simulated. Not sent.</Txt>
+            {event.notification.mode === 'demo' ? <Txt v="caption" muted>Simulated. Not sent.</Txt> : null}
             <NotificationStatus result={event.notification} />
           </Card>
         </Section>

@@ -9,9 +9,10 @@ import { Enter } from '../../components/motion/Enter';
 import { PressScale } from '../../components/motion/PressScale';
 import { SignalPanel } from '../../components/signal/SignalPanel';
 import { ThemeToggle } from '../../components/ThemeToggle';
-import { Button, Card, DemoBadge, SafetyNotice, Screen, Section, Txt } from '../../components/ui';
+import { Badge, Button, Card, DemoBadge, SafetyNotice, Screen, Section, Txt } from '../../components/ui';
 import { sortNewestFirst } from '../../services/events';
-import { podLink } from '../../services/pod';
+import { isLiveConnected, simulatedPodLink, useLivePod } from '../../services/pod';
+import { useCloud } from '../../services/cloud';
 import { useApp } from '../../state/AppState';
 import { space } from '../../theme/colors';
 import { GROUP_GAP } from '../../theme/metrics';
@@ -21,7 +22,12 @@ import { formatRelative, greeting } from '../../utils/format';
 export default function Home() {
   const c = useTheme();
   const { device, events, contextLogs, prefs } = useApp();
-  const connected = device.connection === 'connected';
+  const cloudSnap = useCloud();
+  const live = useLivePod();
+  const liveOn = isLiveConnected(live);
+  const connected = liveOn || device.connection === 'connected';
+  // Battery only from a real fuel-gauge reading (live) or the demo pod (labelled demo).
+  const liveBattery = liveOn && live.info?.fuelGaugePresent && live.status && live.status.batteryMv > 0 ? live.status.batteryPercent : null;
   const recent = useMemo(() => sortNewestFirst(events).slice(0, 2), [events]);
   const lastLog = contextLogs[0];
 
@@ -36,15 +42,17 @@ export default function Home() {
         <Card style={styles.pod}>
           <View style={styles.podRow}>
             <View style={styles.podText}>
-              {device.origin !== 'hardware' ? <DemoBadge label="Demo" /> : null}
-              <Txt v="h2">LYRA Pod</Txt>
+              {liveOn ? <Badge label="LIVE DEVICE" tone="success" /> : <DemoBadge label="DEMO MODE" />}
+              <Txt v="h2">{liveOn ? live.name ?? 'LYRA Pod' : 'LYRA Pod'}</Txt>
               <View style={styles.status}>
                 <ConnectionLink color={connected ? c.success : c.textMuted} connected={connected} />
                 <Txt v="small" color={connected ? c.successText : c.textMuted} style={{ fontWeight: '600' }}>
-                  {connected ? (device.origin === 'hardware' ? 'Connected' : 'Connected (Demo)') : 'Not connected'}
+                  {liveOn ? (live.state === 'streaming' ? 'Streaming (Live)' : 'Connected (Live)') : connected ? 'Connected (Demo)' : 'Not connected'}
                 </Txt>
               </View>
-              {connected ? (
+              {liveOn ? (
+                liveBattery !== null ? <Battery percent={liveBattery} /> : <Txt v="caption" muted>No battery reading from the pod.</Txt>
+              ) : connected ? (
                 <>
                   <Battery percent={device.batteryPercent} />
                   <Txt v="caption" muted>Last sync: {formatRelative(device.lastSyncAt)}</Txt>
@@ -87,8 +95,10 @@ export default function Home() {
       <Enter index={4}>
         <Section title="Alert demo">
           <Card>
-            <Txt v="small" muted>{prefs.countdownSeconds}-second countdown. Simulated; nothing is sent.</Txt>
-            <Button label="Simulate alert" icon={<Bell size={18} color={c.onPrimary} />} onPress={() => podLink.simulatePossibleEvent()} />
+            <Txt v="small" muted>
+              {prefs.countdownSeconds}-second countdown. Simulated; no SMS is sent.{cloudSnap.syncDemoEvents && cloudSnap.patientId ? ' Uploaded to LYRA Cloud as a demo alert (testing is on).' : ''}
+            </Txt>
+            <Button label="Simulate alert" icon={<Bell size={18} color={c.onPrimary} />} onPress={() => simulatedPodLink.simulatePossibleEvent()} />
           </Card>
         </Section>
       </Enter>

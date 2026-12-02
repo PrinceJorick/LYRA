@@ -23,13 +23,21 @@ export default function Settings() {
         </Card>
       </Section>
 
+      <Section title="Connection">
+        <Card>
+          <NavRow title="LYRA Cloud and care team" onPress={() => router.push('/cloud')} />
+          <Divider />
+          <NavRow title="Connection & background" onPress={() => router.push('/background')} />
+        </Card>
+      </Section>
+
       <Section title="About">
         <Card>
           <KeyValue label="App" value="LYRA Companion" />
           <Divider />
-          <KeyValue label="Version" value="0.1.0 (Demo)" />
+          <KeyValue label="Version" value="0.3.0" />
           <Divider />
-          <KeyValue label="Mode" value="Demo" />
+          <KeyValue label="Mode" value="Demo data + live pod + LYRA Cloud" />
         </Card>
         <Card>
           <NavRow title="Scope and safety" onPress={() => router.push('/about')} />
@@ -38,7 +46,7 @@ export default function Settings() {
 
       <Section title="Privacy">
         <Card>
-          <Txt v="small">Demo records and preferences stay on this phone. Nothing is uploaded. Caregiver messages are simulated.</Txt>
+          <Txt v="small">Records, contacts and preferences are stored on this phone. If you sign in to LYRA Cloud, alert events, observations, check-ins and pod status are uploaded and visible only to you and the people you invite; raw sensor signals and your contacts never upload. Offline SMS goes from your own SIM straight to your contacts. Demo data never leaves the phone unless you turn on demo uploads for testing.</Txt>
         </Card>
       </Section>
 

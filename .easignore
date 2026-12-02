@@ -82,3 +82,8 @@ firmware/model/lyra_model_test
 /firmware/
 /models/
 /docs/
+# Supabase SQL/tests and the web dashboard are not part of the app build. Local secrets stay local; EAS builds take
+# EXPO_PUBLIC_ values from EAS environment variables
+/supabase/
+/dashboard/
+.env

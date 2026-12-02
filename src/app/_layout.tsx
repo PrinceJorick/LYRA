@@ -35,6 +35,8 @@ function Navigator() {
         <Stack.Screen name="caregiver" options={{ presentation: 'modal' }} />
         <Stack.Screen name="settings" />
         <Stack.Screen name="about" />
+        <Stack.Screen name="cloud" />
+        <Stack.Screen name="background" />
         {/* No back gesture: the alert is ended with the explicit Cancel Alert button. */}
         <Stack.Screen name="alert" options={{ presentation: 'fullScreenModal', gestureEnabled: false, animation: 'fade' }} />
       </Stack>

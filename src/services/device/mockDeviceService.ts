@@ -14,13 +14,12 @@ export const mockDeviceService: DeviceService = {
       onProgress(p);
       await wait(350);
     }
-    return { batteryPercent: 82, origin: 'simulated', syncedAt: Date.now() };
+    return { batteryPercent: 82, syncedAt: Date.now() };
   },
   async disconnect() {
     await wait(300);
   },
   async read() {
-    return { batteryPercent: 82, origin: 'simulated', syncedAt: Date.now() };
+    return { batteryPercent: 82, syncedAt: Date.now() };
   },
-  onDisconnected: () => () => undefined, // the mock pod never drops
 };

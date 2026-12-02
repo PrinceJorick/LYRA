@@ -7,6 +7,7 @@ export const outcomeLabel: Record<EventOutcome, string> = {
   sample_record: 'Demo sample',
   cancelled: 'Cancelled by user',
   notification_simulated: 'Caregiver notification simulated',
+  caregiver_alert: 'Countdown ended (caregiver alert)',
 };
 
 export const reviewLabel: Record<ReviewStatus, string> = {
