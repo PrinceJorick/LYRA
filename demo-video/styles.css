@@ -1,0 +1,121 @@
+/* LYRA film. Colours are the app's light tokens (src/theme/colors.ts); type is Plus Jakarta Sans (self-hosted;
+   the apps use the system font, so the brief's fallback applies). Sizes follow the projection rules in the brief. */
+@font-face { font-family: "Jakarta"; src: url("assets/fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Jakarta"; src: url("assets/fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Jakarta"; src: url("assets/fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Jakarta"; src: url("assets/fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Jakarta"; src: url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+
+:root {
+  --primary: #6e56cf; --primary-deep: #4a2f9e; --tint: #f3f1fc; --lav: #ede5ff;
+  --bg: #f7f7f8; --surface: #ffffff; --inset: #f1f1f3; --text: #18181b; --muted: #63636d; --divider: #e4e4e7;
+  --emg: #0b7c75; --motion: #c2415c; --success: #2e8b6a; --success-text: #1d6b51; --success-bg: #e6f3ee;
+  --warning: #d9622b; --warning-text: #9a3b12; --warning-bg: #fcebdd; --amber: #d99a36;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: "Jakarta", system-ui, sans-serif; color: var(--text);
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+.backdrop { position: absolute; inset: 0; background: radial-gradient(1100px 700px at 50% 42%, #f1edfb 0%, rgba(241,237,251,0) 70%), var(--bg); }
+.layer { position: absolute; inset: 0; }
+.abs { position: absolute; }
+.clip { position: absolute; inset: 0; }
+
+/* Type */
+.eyebrow { font-size: 30px; font-weight: 700; letter-spacing: 0.14em; color: var(--primary); text-transform: uppercase; }
+.headline { font-size: 76px; font-weight: 800; line-height: 1.06; letter-spacing: -0.025em; color: var(--text); }
+.headline .p { color: var(--primary); }
+.sub { font-size: 34px; font-weight: 500; line-height: 1.3; color: var(--muted); }
+.mask { overflow: hidden; display: block; padding-bottom: 0.08em; }
+.mask > span { display: inline-block; }
+.tag { display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px; border-radius: 999px; font-size: 26px; font-weight: 600;
+  background: rgba(255,255,255,0.92); border: 1px solid var(--divider); color: var(--muted); }
+.tag .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+
+/* Hardware labels */
+.hw-label { position: absolute; width: 480px; height: 100px; justify-content: center; display: flex; flex-direction: column; gap: 2px; padding: 12px 18px; border-radius: 16px; background: rgba(255,255,255,0.96);
+  border: 1px solid var(--divider); white-space: nowrap; }
+.hw-label b { font-size: 28px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; }
+.hw-label b i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.hw-label span { font-size: 26px; color: var(--muted); font-weight: 500; }
+#leaders { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+#leaders path { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+#leaders circle { stroke: #fff; stroke-width: 3; }
+
+/* Phone */
+.phone { position: absolute; width: 470px; height: 960px; border-radius: 64px; background: #17161c; padding: 14px;
+}
+.phone .screen { position: relative; width: 100%; height: 100%; border-radius: 52px; overflow: hidden; background: var(--bg); }
+.phone .notch { position: absolute; top: 14px; left: 50%; width: 120px; height: 34px; margin-left: -60px; border-radius: 20px; background: #17161c; z-index: 5; }
+.phone .status { position: absolute; top: 18px; left: 40px; right: 40px; display: flex; justify-content: space-between; font-size: 22px; font-weight: 700; z-index: 4; }
+.app { position: absolute; inset: 0; padding: 78px 26px 0; display: flex; flex-direction: column; gap: 18px; }
+.app h2 { font-size: 36px; font-weight: 800; letter-spacing: -0.02em; }
+.app h3 { font-size: 26px; font-weight: 700; }
+.app .muted { color: var(--muted); font-size: 22px; font-weight: 500; }
+.card { background: var(--surface); border: 1px solid var(--divider); border-radius: 26px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.seg { display: flex; background: var(--inset); border-radius: 999px; padding: 5px; gap: 4px; }
+.seg div { flex: 1; text-align: center; font-size: 22px; font-weight: 700; color: var(--muted); padding: 10px 0; border-radius: 999px; }
+.seg div.on { background: #fff; color: var(--text); }
+.lbl { font-size: 22px; font-weight: 700; color: var(--muted); }
+.badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 14px; font-size: 22px; font-weight: 700; }
+.badge .d { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.badge.ok { background: var(--success-bg); color: var(--success-text); }
+.badge.warn { background: var(--warning-bg); color: var(--warning-text); }
+.badge.pur { background: var(--tint); color: var(--primary); }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 64px; border-radius: 999px; font-size: 24px; font-weight: 700; }
+.btn.primary { background: var(--primary); color: #fff; }
+.btn.secondary { background: var(--inset); color: var(--text); }
+.tabbar { position: absolute; left: 18px; right: 18px; bottom: 22px; height: 84px; border-radius: 42px; background: rgba(255,255,255,0.86);
+  border: 1px solid var(--divider); display: flex; align-items: center; justify-content: space-around; font-size: 18px; font-weight: 700; color: var(--muted); }
+.tabbar div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 10px; border-radius: 30px; }
+.tabbar div.on { background: rgba(24,24,27,0.06); color: var(--text); }
+.tabbar svg { width: 26px; height: 26px; }
+
+/* Browser (caregiver dashboard is a real web app) */
+.browser { position: absolute; width: 1120px; height: 760px; border-radius: 26px; background: var(--surface); border: 1px solid var(--divider); }
+.browser .chrome { border-radius: 25px 25px 0 0; height: 58px; background: #f3f2f6; border-bottom: 1px solid var(--divider); display: flex; align-items: center; gap: 10px; padding: 0 22px; }
+.browser .chrome i { width: 14px; height: 14px; border-radius: 50%; background: #d9d6df; display: inline-block; }
+.browser .chrome .url { margin-left: 18px; flex: 1; height: 36px; border-radius: 18px; background: #fff; border: 1px solid var(--divider);
+  display: flex; align-items: center; padding: 0 18px; font-size: 22px; color: var(--muted); font-weight: 500; }
+.dash { position: absolute; top: 58px; left: 0; right: 0; bottom: 0; border-radius: 0 0 25px 25px; overflow: hidden; display: grid; grid-template-columns: 200px 1fr; background: var(--bg); }
+.rail { background: var(--surface); border-right: 1px solid var(--divider); padding: 26px 18px; display: flex; flex-direction: column; gap: 10px; }
+.rail .item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 999px; font-size: 22px; font-weight: 600; color: var(--muted); }
+.rail .item.on { background: rgba(24,24,27,0.06); color: var(--text); font-weight: 700; }
+.rail svg { width: 24px; height: 24px; }
+.dash-main { padding: 30px 40px; display: flex; flex-direction: column; gap: 20px; }
+.alert-card { border: 2px solid var(--amber); background: #fdf3e3; border-radius: 26px; padding: 26px 28px; display: flex; flex-direction: column; gap: 12px; }
+.alert-card .t { font-size: 30px; font-weight: 800; }
+.alert-card .s { font-size: 24px; color: var(--text); }
+.alert-card .m { font-size: 22px; color: var(--muted); }
+.kv { display: flex; justify-content: space-between; font-size: 24px; }
+.kv span:first-child { color: var(--muted); }
+.hl { position: absolute; border: 3px solid var(--primary); border-radius: 22px; box-shadow: 0 0 0 6px rgba(110,86,207,0.12); pointer-events: none; }
+
+/* Countdown */
+.ring-wrap { position: relative; width: 300px; height: 300px; align-self: center; }
+.ring-wrap svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.ring-num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-num b { font-size: 120px; font-weight: 800; color: var(--primary-deep); line-height: 1; }
+.ring-num span { font-size: 24px; color: var(--muted); font-weight: 600; }
+
+/* Report card */
+.report { position: absolute; width: 640px; background: var(--surface); border-radius: 26px; border: 1px solid var(--divider); padding: 26px 28px;
+  display: flex; flex-direction: column; gap: 14px; }
+.report h4 { font-size: 26px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.report .sec { border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.report .sec.auto { background: #eef7f6; }
+.report .sec.wit { background: var(--tint); }
+.report .sec .h { font-size: 22px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Final */
+.disclaimer { font-size: 26px; font-weight: 500; color: var(--muted); text-align: center; }
+.wordmark { font-size: 120px; font-weight: 800; letter-spacing: 0.02em; color: var(--primary-deep); }
+
+/* Drop shadows: fixed 9-slice images from scripts/make-shadows.mjs. Live CSS blur on the moving cards was one source of
+   1-level pixel differences between renders. */
+.phone, .browser, .report { isolation: isolate; } /* keeps each ::before shadow inside its own stacking context */
+.phone::before, .browser::before, .report::before { content: ""; position: absolute; inset: -180px; z-index: -1; pointer-events: none;
+  border-style: solid; border-width: 290px; border-image-slice: 290; border-image-width: 290px; }
+.phone::before { border-image-source: url("assets/shadows/phone.png"); }
+.browser::before { border-image-source: url("assets/shadows/browser.png"); }
+.report::before { border-image-source: url("assets/shadows/report.png"); }

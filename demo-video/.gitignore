@@ -1,0 +1,5 @@
+node_modules/
+.hyperframes/
+# reproducible: node scripts/capture-wearable.mjs (156 MB of PNGs)
+assets/wearable/frames/
+assets/audio/cues/
