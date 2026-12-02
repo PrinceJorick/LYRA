@@ -728,3 +728,14 @@ Owner brief: an end-to-end, patient-wise, cached SeizeIT2 pipeline with a C99 ex
   No restrictions; LYRA confirmed in the doze whitelist), LYRA Cloud sign-in with the eye toggle, sync *Up to date*,
   live updates *Live*, landscape layout. Gemma download started from On-device AI but not verified (phone in use).
 - `HANDOFF.md`: full context for the next agent. Docs updated (mobile setup, architecture, dashboard, troubleshooting).
+
+## Session 11 (2026-12-02): calendar, demo reset, Gemma speed, Wi-Fi check, app 0.4.1
+
+- Native calendar: week marks are tappable (open the event), pinch or −/+ to zoom the week grid (10–48 pt/hour, finer
+  hour labels when zoomed), title opens a month/year picker. Web calendar: title is a month picker.
+- Demo data: fixed sample history on both apps with *Reset demo data* (phone: local + cloud for demo accounts; web:
+  demo accounts only), `reset_demo_data()` verified on the hosted project (5 events with statuses, notes by caregiver
+  and clinician, 3 observations, 5 check-ins; anonymous call refused).
+- Gemma: at most 3 short sentences, 120 tokens, 1.8 k chars of records, context 2048, 6 threads, flash attention auto.
+- Logo: wordmark descender no longer clipped (onboarding); sign-in tiles use the LYRA mark (web panel art centred).
+- Wi-Fi: app shows connection type and warns before downloading the model on mobile data; firmware has no Wi-Fi.

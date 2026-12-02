@@ -18,6 +18,17 @@ export function Settings({ profile, session, onProfile }: { profile: Profile | n
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const isDemo = /^demo\.(patient|caregiver|clinician)@example\.com$/i.test(session.user.email ?? '');
+  const resetDemo = async () => {
+    setResetting(false);
+    try {
+      await api.resetDemo();
+      toast('Demo data reset');
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
 
   const saveName = async () => {
     try {
@@ -91,7 +102,25 @@ export function Settings({ profile, session, onProfile }: { profile: Profile | n
         </InfoButton>
       </Section>
 
-      <div className="stack enter" style={{ ['--i' as string]: 4 }}>
+      {isDemo ? (
+        <Section title="Demo" i={4}>
+          <div className="card">
+            <p className="t-small muted">Sample history: Nov 26 – Dec 3, 2026.</p>
+            <div><button className="btn small secondary" onClick={() => setResetting(true)}>Reset demo data</button></div>
+          </div>
+        </Section>
+      ) : null}
+      <Modal open={resetting} onClose={() => setResetting(false)} title="Reset demo data?" footer={
+        <>
+          <button className="btn block" onClick={() => void resetDemo()}>Reset</button>
+          <button className="btn secondary block" onClick={() => setResetting(false)}>Cancel</button>
+        </>
+      }>
+        <p className="t-small">The demo patient’s record goes back to the fixed sample history: 5 events, 3 observations, 5 check-ins and the sample notes. Everything added while testing is removed.</p>
+        <p className="t-small muted">Demo accounts only. Other accounts never see this.</p>
+      </Modal>
+
+      <div className="stack enter" style={{ ['--i' as string]: 5 }}>
         <button className="btn secondary" onClick={() => void supabase!.auth.signOut()}><LogOut size={18} />Sign out</button>
         <button className="btn danger" onClick={() => setDeleting(true)}><Trash2 size={18} />Delete account</button>
       </div>

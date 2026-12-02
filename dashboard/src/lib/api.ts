@@ -47,6 +47,8 @@ export const api = {
   },
   updateName: (uid: string, name: string) => rows(db().from('profiles').update({ display_name: name.trim() }).eq('id', uid)),
   deleteMyAccount: () => rows(db().rpc('delete_my_account')),
+  /** Demo accounts only (enforced in the database): back to the fixed sample history. */
+  resetDemo: () => rows(db().rpc('reset_demo_data')),
   observations: (pid: string) => rows<ObservationRow[]>(db().from('observations').select('*').eq('patient_id', pid)),
   notes: (pid: string) => rows<NoteRow[]>(db().from('notes').select('*').eq('patient_id', pid).order('created_at', { ascending: false })),
   activity: (pid: string) => rows<ActivityRow[]>(db().from('event_activity').select('*').eq('patient_id', pid).order('at', { ascending: false }).limit(200)),

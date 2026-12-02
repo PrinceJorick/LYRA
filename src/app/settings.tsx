@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { Bluetooth, Bot, Cloud, Info, ShieldCheck } from 'lucide-react-native';
-import React from 'react';
-import { InfoButton } from '../components/common/Sheet';
+import React, { useState } from 'react';
+import { InfoButton, Sheet } from '../components/common/Sheet';
 import { Segmented } from '../components/common/Segmented';
 import { useThemeTransition } from '../components/common/ThemeTransition';
-import { Card, Divider, KeyValue, NavRow, Screen, Section, Txt } from '../components/ui';
+import { Button, Card, Divider, KeyValue, NavRow, Screen, Section, Txt } from '../components/ui';
+import { cloud } from '../services/cloud';
 import { SAFETY_LONG } from '../services/safety';
 import { useApp } from '../state/AppState';
 import { useTheme } from '../theme/useTheme';
@@ -18,7 +19,9 @@ const MODES = [
 
 export default function Settings() {
   const c = useTheme();
-  const { themeMode } = useApp();
+  const { themeMode, resetDemo } = useApp();
+  const [resetting, setResetting] = useState(false);
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
   const { switchTheme } = useThemeTransition();
   const icon = (I: typeof Cloud) => <I size={20} color={c.primary} />;
   return (
@@ -55,6 +58,33 @@ export default function Settings() {
           <Txt v="small">Offline SMS goes from your own SIM straight to your contacts. The on-device AI runs on this phone; nothing you ask it leaves the phone.</Txt>
         </InfoButton>
       </Section>
+
+      <Section title="Demo">
+        <Card>
+          <Txt v="small" muted>Sample history: Nov 26 – Dec 3, 2026.</Txt>
+          <Button kind="secondary" label="Reset demo data" onPress={() => setResetting(true)} />
+          {resetMsg ? <Txt v="caption" muted accessibilityLiveRegion="polite">{resetMsg}</Txt> : null}
+        </Card>
+      </Section>
+      <Sheet
+        visible={resetting}
+        onClose={() => setResetting(false)}
+        title="Reset demo data?"
+        footer={
+          <>
+            <Button label="Reset" onPress={async () => {
+              setResetting(false);
+              resetDemo();
+              const err = await cloud.resetDemo();
+              setResetMsg(err ? `On this phone: reset. LYRA Cloud: ${err}` : cloud.isDemo() ? 'Reset on this phone and in LYRA Cloud.' : 'Reset on this phone.');
+            }} />
+            <Button kind="secondary" label="Cancel" onPress={() => setResetting(false)} />
+          </>
+        }
+      >
+        <Txt v="small">History, check-ins and the action plan go back to the fixed sample data (Nov 26 – Dec 3, 2026). Alerts you made while testing are removed from this phone.</Txt>
+        <Txt v="small">Contacts and settings are kept. Signed in with a demo account, the demo record in LYRA Cloud is reset too. For demonstrations only.</Txt>
+      </Sheet>
 
       <Txt v="caption" muted>{SAFETY_LONG}</Txt>
     </Screen>

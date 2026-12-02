@@ -1,4 +1,5 @@
 import { Lock, Mail, User } from 'lucide-react-native';
+import { NetworkStateType, useNetworkState } from 'expo-network';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AuthField } from '../components/common/AuthField';
@@ -108,6 +109,9 @@ function Account() {
   const [busy, setBusy] = useState(false);
   const [deleteMsg, setDeleteMsg] = useState<string | null>(null);
   const load = useCallback(() => cloud.careTeam().then(setTeam), []);
+  const net = useNetworkState();
+  const netLabel = net.isInternetReachable === false || net.type === NetworkStateType.NONE ? 'Offline'
+    : net.type === NetworkStateType.WIFI ? 'Wi-Fi' : net.type === NetworkStateType.CELLULAR ? 'Mobile data' : net.type === NetworkStateType.UNKNOWN ? 'Unknown' : 'Connected';
   useEffect(() => {
     let alive = true;
     if (s.patientId) void cloud.careTeam().then((t) => alive && setTeam(t));
@@ -133,6 +137,8 @@ function Account() {
           <KeyValue label="Sync" value={CLOUD_STATE_LABEL[s.state]} />
           <Divider />
           <KeyValue label="Live updates" value={CHANNEL_LABEL[s.channel]} />
+          <Divider />
+          <KeyValue label="Connection" value={netLabel} />
           <Divider />
           <KeyValue label="Waiting to upload" value={String(s.pending)} />
           <Divider />

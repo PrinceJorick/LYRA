@@ -293,3 +293,8 @@ table.data tr:last-child td { border-bottom: 0; }
   .auth-form { padding: 48px 40px; justify-content: center; }
   .auth-titles { align-items: flex-start; text-align: left; }
 }
+/* Month title doubles as a month/year picker */
+.month-pick { position: relative; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 4px 10px; border-radius: 999px; }
+.month-pick:hover { background: var(--c-highlight); }
+.month-pick::after { content: "▾"; color: var(--c-text-muted); font-size: 14px; }
+.month-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; min-height: 0; padding: 0; }

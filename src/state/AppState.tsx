@@ -304,6 +304,13 @@ function useValue() {
         void saveJson(KEYS.checkIns, next.filter((x) => !x.sample));
         cloud.queueCheckIn(entry);
       },
+      /** Demo only: back to the fixed sample history (Nov 26 – Dec 3, 2026). Contacts and settings are kept. */
+      resetDemo: () => {
+        dispatch({ type: 'restore', patch: { events: sampleEvents(), checkIns: sampleCheckIns(), contextLogs: mockContextLogs(), actionPlan: DEFAULT_ACTION_PLAN, podAlert: null } });
+        void saveJson(KEYS.events, []);
+        void saveJson(KEYS.checkIns, []);
+        void saveJson(KEYS.actionPlan, DEFAULT_ACTION_PLAN);
+      },
       setActionPlan: (text: string) => {
         dispatch({ type: 'actionPlan', text });
         void saveJson(KEYS.actionPlan, text);
