@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-/** Small on-device key-value store. Nothing here leaves the phone. */
+/** Small on-device key-value store. Values here never leave the phone (cloud uploads go through services/cloud). */
 export const KEYS = {
   theme: 'lyra.theme',
   checkIns: 'lyra.checkIns.v2', // v2: the person's own check-ins only (v1 also held old samples)
@@ -13,6 +13,8 @@ export const KEYS = {
   outbox: 'lyra.outbox.v1', // records waiting to upload to LYRA Cloud
   cloudState: 'lyra.cloud.v1', // patient id, last sync, per-event cloud status
   background: 'lyra.background.v1', // keep the pod link in the background
+  gemma: 'lyra.gemma.v1', // chosen on-device model (e2b / e4b)
+  onboarding: 'lyra.onboarding.v1', // first-run setup finished
 } as const;
 
 export async function loadJson<T>(key: string): Promise<T | null> {

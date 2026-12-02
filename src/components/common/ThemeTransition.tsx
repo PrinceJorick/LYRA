@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Image, StyleSheet, useColorScheme, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, useColorScheme, View } from 'react-native';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useApp } from '../../state/AppState';
 import { resolvePalette } from '../../theme/colors';
@@ -20,6 +20,7 @@ export interface Origin {
   y: number;
 }
 interface SwitchCtx {
+  /** With `from` (the header button): the circle reveal. Without (Settings → Appearance): a soft cross-fade. */
   switchTheme: (mode: ThemeMode, from?: Origin) => void;
 }
 const ThemeSwitchContext = createContext<SwitchCtx | null>(null);
@@ -27,7 +28,9 @@ const ThemeSwitchContext = createContext<SwitchCtx | null>(null);
 interface Reveal {
   before: string;
   after?: string;
+  fade?: boolean;
 }
+const FADE_MS = 320;
 
 const nextFrame = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
 
@@ -48,6 +51,7 @@ export function ThemeTransitionProvider({ children }: { children: React.ReactNod
   const shown = useRef<(() => void) | null>(null);
   const painted = useRef<(() => void) | null>(null);
   const t = useSharedValue(0);
+  const fadeOut = useSharedValue(1);
   const geo = useSharedValue({ x: 0, y: 0, r: 0 });
 
   useEffect(() => {
@@ -76,17 +80,41 @@ export function ThemeTransitionProvider({ children }: { children: React.ReactNod
   const switchTheme = useCallback(
     async (mode: ThemeMode, from?: Origin) => {
       if (mode === themeMode || busy.current) return;
-      // Same look (e.g. System while the phone matches): nothing to reveal.
-      if (resolvePalette(mode, system) === palette || reduceMotion.current) return setThemeMode(mode);
-      const x = from?.x ?? width / 2;
-      const y = from?.y ?? height / 2;
-      const r = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
       // Switches the theme; resolves once the app has rendered in it.
       const commit = () =>
         new Promise<void>((done) => {
           painted.current = done;
           setThemeMode(mode);
         });
+      // Same look (e.g. System while the phone matches): nothing to reveal.
+      if (resolvePalette(mode, system) === palette || reduceMotion.current) return setThemeMode(mode);
+      if (!from) {
+        // Cross-fade: the old screen fades over the new one. Web and failed snapshots switch at once.
+        if (viewTransition || !capture) return setThemeMode(mode);
+        busy.current = true;
+        stuck.current = setTimeout(finish, STUCK_MS);
+        try {
+          const before = await capture(root);
+          shots.current.push(before);
+          fadeOut.set(1);
+          await new Promise<void>((done) => {
+            shown.current = done;
+            setReveal({ before, fade: true });
+          });
+          await nextFrame();
+          await commit();
+          fadeOut.set(withTiming(0, { duration: FADE_MS, easing: Easing.out(Easing.quad) }, (done) => {
+            if (done) runOnJS(finish)();
+          }));
+        } catch {
+          setThemeMode(mode);
+          finish();
+        }
+        return;
+      }
+      const x = from?.x ?? width / 2;
+      const y = from?.y ?? height / 2;
+      const r = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
       if (viewTransition) return viewTransition(commit, x, y, r, DURATION_MS);
       if (!capture) return setThemeMode(mode);
 
@@ -112,7 +140,7 @@ export function ThemeTransitionProvider({ children }: { children: React.ReactNod
         finish();
       }
     },
-    [themeMode, system, palette, width, height, setThemeMode, finish, geo, t],
+    [themeMode, system, palette, width, height, setThemeMode, finish, geo, t, fadeOut],
   );
 
   // Starts once the new snapshot is decoded, so the circle never opens onto a blank image.
@@ -135,6 +163,7 @@ export function ThemeTransitionProvider({ children }: { children: React.ReactNod
     return { left: d - x, top: d - y };
   });
 
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: fadeOut.value }));
   const actions = useMemo(() => ({ switchTheme }), [switchTheme]);
 
   return (
@@ -146,9 +175,9 @@ export function ThemeTransitionProvider({ children }: { children: React.ReactNod
         {reveal ? (
           // Also takes touches, so nothing is pressed half-way through the change.
           <View style={StyleSheet.absoluteFill}>
-            <Image
+            <Animated.Image
               source={{ uri: reveal.before }}
-              style={{ width, height }}
+              style={[{ width, height }, reveal.fade ? fadeStyle : null]}
               fadeDuration={0}
               onLoad={() => shown.current?.()}
               onError={() => shown.current?.()}

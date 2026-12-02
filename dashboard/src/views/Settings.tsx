@@ -1,7 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
-import { ChevronRight, LogOut } from 'lucide-react';
+import { ChevronRight, LogOut, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Badge, ErrorNote, Kv, Section, Segmented, TopBar, useToast } from '../components/ui';
+import { Badge, ErrorNote, InfoButton, Kv, Modal, Section, Segmented, TopBar, useToast } from '../components/ui';
 import { api } from '../lib/api';
 import { supabase } from '../lib/supabase';
 import type { Profile } from '../lib/types';
@@ -14,6 +14,7 @@ export function Settings({ profile, session, onProfile }: { profile: Profile | n
   const toast = useToast();
   const [name, setName] = useState(profile?.display_name ?? '');
   const [notif, setNotif] = useState(() => (typeof Notification === 'undefined' ? 'unsupported' : Notification.permission));
+  const [deleting, setDeleting] = useState(false);
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,16 +38,21 @@ export function Settings({ profile, session, onProfile }: { profile: Profile | n
       setBusy(false);
     }
   };
+  const closeDelete = () => {
+    setDeleting(false);
+    setConfirm('');
+  };
 
   return (
     <div className="page">
       <TopBar title="Settings" />
       <Section title="Appearance">
         <div className="card">
+          {/* Picking here switches without the circle wipe; the wipe belongs to the sun/moon button. */}
           <Segmented<ThemeMode> label="Theme" value={mode} onChange={(m) => setMode(m)} options={[
             { value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' },
           ]} />
-          <p className="t-caption muted">System follows this device’s light or dark setting.</p>
+          <p className="t-caption muted">System follows this device.</p>
         </div>
       </Section>
 
@@ -57,44 +63,59 @@ export function Settings({ profile, session, onProfile }: { profile: Profile | n
           <hr className="divider" />
           <Kv k="Email" v={session.user.email} />
           <Kv k="Role" v={profile ? <Badge>{ROLE[profile.role]}</Badge> : '…'} />
-          {profile?.requested_role === 'clinician' && profile.role !== 'clinician' ? <p className="t-caption muted">Clinician verification is pending with a LYRA administrator.</p> : null}
+          {profile?.requested_role === 'clinician' && profile.role !== 'clinician' ? <p className="t-caption muted">Clinician verification pending.</p> : null}
         </div>
       </Section>
 
       <Section title="Notifications" i={2}>
         <div className="card">
-          <Kv k="Browser notifications" v={{ granted: 'On', denied: 'Blocked in browser settings', default: 'Off', unsupported: 'Not supported here' }[notif]} />
-          <p className="t-caption muted">Shown for new possible events while LYRA is open in a background tab. A closed tab gets nothing; events wait in the timeline.</p>
+          <Kv k="Browser notifications" v={{ granted: 'On', denied: 'Blocked by the browser', default: 'Off', unsupported: 'Not supported' }[notif]} />
           {notif === 'default' ? <div><button className="btn small secondary" onClick={() => void Notification.requestPermission().then(setNotif)}>Turn on</button></div> : null}
+          <InfoButton title="Browser notifications">
+            <p className="t-small">Shown for new possible events while LYRA is open in a background tab.</p>
+            <p className="t-small">A closed tab gets nothing; events wait in the timeline until you open LYRA.</p>
+          </InfoButton>
         </div>
       </Section>
 
-      <Section title="Privacy and data" i={3}>
-        <div className="card">
-          <p className="t-small">You see only the people who invited you, and only while they allow it. What their phone uploads: possible events, observations, daily check-ins, pod status, offline-alert history. Raw sensor signals and their contacts never upload. Every change is recorded in an audit log the patient can read.</p>
-        </div>
-      </Section>
-
-      <Section title="About" i={4}>
+      <Section title="About" i={3}>
         <div className="card flush">
-          <a className="list-item" href="#/safety"><span className="grow"><strong className="t-small">Safety, first aid and wording</strong></span><ChevronRight size={18} className="muted" /></a>
+          <a className="list-item" href="#/safety"><span className="grow"><strong className="t-small">Safety and first aid</strong></span><ChevronRight size={18} className="muted" /></a>
           {profile?.role === 'admin' ? <a className="list-item" href="#/admin"><span className="grow"><strong className="t-small">Administration</strong></span><ChevronRight size={18} className="muted" /></a> : null}
-          <div className="list-item" style={{ cursor: 'default' }}><span className="grow"><span className="t-small">LYRA Care Dashboard 0.3.0</span><span className="t-caption muted">Experimental research prototype. Not a medical device.</span></span></div>
+          <div className="list-item" style={{ cursor: 'default' }}><span className="grow"><span className="t-small">LYRA Care Dashboard 0.4.0</span><span className="t-caption muted">Experimental. Not a medical device.</span></span></div>
         </div>
+        <InfoButton title="Privacy and data" label="Privacy">
+          <p className="t-small">You see only the people who invited you, and only while they allow it.</p>
+          <p className="t-small">Their phone uploads possible events, observations, daily check-ins, pod status and offline-alert history. Raw sensor signals and their contacts never upload.</p>
+          <p className="t-small">Every change is recorded in an audit log the patient can read.</p>
+        </InfoButton>
       </Section>
 
-      <button className="btn secondary enter" onClick={() => void supabase!.auth.signOut()}><LogOut size={18} />Sign out</button>
+      <div className="stack enter" style={{ ['--i' as string]: 4 }}>
+        <button className="btn secondary" onClick={() => void supabase!.auth.signOut()}><LogOut size={18} />Sign out</button>
+        <button className="btn danger" onClick={() => setDeleting(true)}><Trash2 size={18} />Delete account</button>
+      </div>
 
-      <Section title="Delete account" i={5}>
-        <div className="card">
-          <p className="t-small">
-            Permanently deletes your LYRA account.{profile?.role === 'patient' ? ' Your patient record and everything uploaded to it are deleted too.' : ' Your access to every patient ends; your acknowledgments and notes stay in their records without your name.'} This cannot be undone.
-          </p>
-          <label className="field">Type DELETE to confirm<input value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" /></label>
-          <ErrorNote error={error} />
-          <div><button className="btn danger" disabled={confirm !== 'DELETE' || busy} onClick={() => void deleteAccount()}>{busy ? 'Deleting…' : 'Delete my account'}</button></div>
-        </div>
-      </Section>
+      <Modal
+        open={deleting}
+        onClose={closeDelete}
+        title="Delete your account?"
+        footer={
+          <>
+            <button className="btn danger block" disabled={confirm !== 'DELETE' || busy} onClick={() => void deleteAccount()}>{busy ? 'Deleting…' : 'Delete permanently'}</button>
+            <button className="btn secondary block" onClick={closeDelete}>Cancel</button>
+          </>
+        }
+      >
+        <p className="t-small">
+          This permanently deletes your LYRA account.{profile?.role === 'patient'
+            ? ' Your patient record and everything uploaded to it are deleted too.'
+            : ' Your access to every patient ends; your acknowledgments and notes stay in their records without your name.'}
+        </p>
+        <p className="t-small"><strong>This cannot be undone.</strong></p>
+        <label className="field">Type DELETE to confirm<input value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" autoFocus /></label>
+        <ErrorNote error={error} />
+      </Modal>
     </div>
   );
 }

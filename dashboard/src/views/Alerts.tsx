@@ -33,7 +33,7 @@ export function Alerts() {
 
   return (
     <div className="page">
-      <TopBar title="Alerts">{patients.length ? <LinkBadge status={link} /> : null}</TopBar>
+      <TopBar title="Alerts" sub={patients.length ? <LinkBadge status={link} /> : null} />
       <Segmented label="Filter alerts" value={filter} onChange={setFilter} options={[
         { value: 'open', label: 'Open' }, { value: 'acknowledged', label: 'Acknowledged' }, { value: 'resolved', label: 'Resolved' }, { value: 'all', label: 'All' },
       ]} />

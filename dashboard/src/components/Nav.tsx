@@ -1,4 +1,4 @@
-import { Bell, House, Inbox, LifeBuoy, LogOut, Settings, Shield } from 'lucide-react';
+import { Bell, House, Inbox, LifeBuoy, Settings, Shield } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { Logo } from './ui';
 
@@ -36,11 +36,11 @@ export function TabBar({ items, active }: { items: NavItem[]; active: string }) 
 }
 
 /** Tablets and desktops: a left rail with the same icons (labels under the icon; beside it on wide screens). */
-export function Rail({ items, active, who, onSignOut }: { items: NavItem[]; active: string; who: string; onSignOut: () => void }) {
+export function Rail({ items, active, who }: { items: NavItem[]; active: string; who: string }) {
   return (
     <nav className="rail wide-only" aria-label="Main">
       <a href="#/" className="brand" aria-label="LYRA home"><Logo height={30} /></a>
-      {items.map(({ href, label, icon: Icon }) => (
+      {items.filter((x) => x.href !== '#/settings').map(({ href, label, icon: Icon }) => (
         <a key={href} href={href} className="nav" aria-current={href === active ? 'page' : undefined}>
           <Icon size={22} />
           <span>{label}</span>
@@ -48,10 +48,12 @@ export function Rail({ items, active, who, onSignOut }: { items: NavItem[]; acti
       ))}
       <div className="grow" />
       <p className="t-caption muted wordmark" style={{ padding: '0 14px', overflowWrap: 'anywhere' }}>{who}</p>
-      <button className="nav" style={{ border: 0, background: 'none', cursor: 'pointer' }} onClick={onSignOut}>
-        <LogOut size={22} />
-        <span>Sign out</span>
-      </button>
+      {items.filter((x) => x.href === '#/settings').map(({ href, label, icon: Icon }) => (
+        <a key={href} href={href} className="nav" aria-current={href === active ? 'page' : undefined}>
+          <Icon size={22} />
+          <span>{label}</span>
+        </a>
+      ))}
     </nav>
   );
 }
