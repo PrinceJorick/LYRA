@@ -473,7 +473,12 @@ function Calendar({ d }: { d: Data }) {
     <div className="card">
       <div className="section-head">
         <button className="icon-btn" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft size={18} /></button>
-        <h2 className="t-h2">{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
+        {/* Jump straight to any month and year (native month picker), instead of stepping with the arrows. */}
+        <label className="month-pick">
+          <span className="t-h2">{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</span>
+          <input type="month" aria-label="Go to month" onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* older browsers: the field itself is editable */ } }} value={`${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`}
+            onChange={(e) => { const [y, m] = e.target.value.split('-').map(Number); if (y && m) setMonth(new Date(y, m - 1, 1)); }} />
+        </label>
         <button className="icon-btn" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight size={18} /></button>
       </div>
       <div className="cal" role="grid">

@@ -53,6 +53,7 @@ export interface CloudSnapshot {
 }
 
 const RETRY_MS = [2_000, 5_000, 15_000, 30_000, 60_000];
+const DEMO_EMAILS = ['demo.patient@example.com', 'demo.caregiver@example.com', 'demo.clinician@example.com'];
 
 let outbox: Op[] = [];
 let snap: CloudSnapshot = {
@@ -326,6 +327,17 @@ export const cloud = {
     await unsubscribe();
     await supabase.auth.signOut({ scope: 'local' });
     return null;
+  },
+
+  /** Demo accounts only: resets the demo patient's LYRA Cloud record to the fixed sample history. */
+  isDemo: () => DEMO_EMAILS.includes((snap.email ?? '').toLowerCase()),
+  async resetDemo(): Promise<string | null> {
+    outbox = outbox.filter((o) => o.kind === 'device' || o.kind === 'checkIn');
+    set({ events: {} });
+    persist();
+    if (!supabase || !session || !cloud.isDemo()) return null;
+    const { error } = await supabase.rpc('reset_demo_data');
+    return error?.message ?? null;
   },
 
   /** Records still queued stay on this phone and upload after the next sign-in. */

@@ -14,6 +14,7 @@
     "expo-haptics": "~58.0.8",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
+    "expo-network": "~58.0.6",
     "expo-router": "~58.0.33",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",

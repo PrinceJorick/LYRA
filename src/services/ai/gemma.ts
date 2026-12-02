@@ -18,6 +18,7 @@ export const GEMMA_MODELS: Record<GemmaId, { name: string; file: string; bytes: 
 };
 const url = (id: GemmaId) =>
   `https://huggingface.co/ggml-org/gemma-4-${id.toUpperCase()}-it-GGUF/resolve/main/${GEMMA_MODELS[id].file}`;
+const RECORDS_MAX = 1800; // characters of record context: enough for the selected window, quick to process
 const DIR = `${FileSystem.documentDirectory ?? ''}models/`;
 const path = (id: GemmaId) => `${DIR}${GEMMA_MODELS[id].file}`;
 export const gb = (bytes: number) => `${(bytes / 1e9).toFixed(1)} GB`;
@@ -137,7 +138,8 @@ async function context(): Promise<LlamaContext> {
   if (!l) throw new Error('This build has no on-device model runtime.');
   set({ status: 'loading', error: null });
   try {
-    ctx = await l.initLlama({ model: path(id), n_ctx: 4096, n_batch: 512, use_mlock: false, n_gpu_layers: 99 });
+    // Small context (the prompt is short) and 6 threads: faster prompt processing and decoding on phone CPUs.
+    ctx = await l.initLlama({ model: path(id), n_ctx: 2048, n_batch: 256, n_threads: 6, use_mlock: false, n_gpu_layers: 99, flash_attn_type: 'auto' });
     ctxId = id;
     set({ status: 'ready' });
     return ctx;
@@ -167,11 +169,14 @@ export const gemmaRuntime: LocalModelRuntime = {
       const r = await c.completion(
         {
           messages: [
-            { role: 'system', content: `${rules}\n\nAnswer in plain sentences, under 180 words. LYRA records:\n${records}` },
+            {
+              role: 'system',
+              content: `${rules}\nAnswer in at most 3 short sentences (under 60 words). Start with the answer; no greeting, no restating the question, no lists unless asked.\nLYRA records:\n${records.slice(0, RECORDS_MAX)}`,
+            },
             { role: 'user', content: question },
           ],
-          n_predict: 400,
-          temperature: 0.3,
+          n_predict: 120,
+          temperature: 0.2,
           top_p: 0.9,
           enable_thinking: false,
         },

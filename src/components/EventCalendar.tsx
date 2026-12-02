@@ -1,12 +1,13 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ChevronDown, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
+import { PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { EVENT_LABEL, tableStatus, tableStatusLabel, type TableStatus } from '../services/events';
 import { radius, space, TOUCH, type Palette } from '../theme/colors';
 import { useTheme } from '../theme/useTheme';
 import type { PossibleEvent } from '../types';
 import { addDays, dayKey, formatDate, formatTime, LONG_MONTHS, MONTHS } from '../utils/format';
 import { Segmented } from './common/Segmented';
+import { Sheet } from './common/Sheet';
 import { Card } from './ui';
 
 export type CalendarView = 'month' | 'week' | 'day';
@@ -91,13 +92,17 @@ export function EventCalendar({
     [events, period.start, period.end],
   );
   const openDay = (ts: number) => onSelect(selected === ts ? null : ts);
+  const [picking, setPicking] = useState(false);
 
   return (
     <Card style={styles.card}>
       <Segmented options={VIEWS} value={view} onChange={onView} accessibilityLabel="Calendar view" compact />
 
       <View style={styles.head}>
-        <Text accessibilityRole="header" style={[styles.title, { color: c.text }]} numberOfLines={1}>{period.title}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${period.title}. Choose month and year`} onPress={() => setPicking(true)} style={styles.titleHit} hitSlop={6}>
+          <Text accessibilityRole="header" style={[styles.title, { color: c.text }]} numberOfLines={1}>{period.title}</Text>
+          <ChevronDown size={16} color={c.textMuted} />
+        </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Today" onPress={() => onAt(startOfDay(now))} style={styles.todayHit}>
           <View style={[styles.today, { backgroundColor: c.inset }]}>
             <Text style={[styles.todayText, { color: c.text }]}>Today</Text>
@@ -114,10 +119,12 @@ export function EventCalendar({
       {view === 'month' ? (
         <MonthGrid start={period.start} events={inPeriod} now={now} onDay={openDay} selected={selected} />
       ) : view === 'week' ? (
-        <WeekGrid start={period.start} events={inPeriod} now={now} onDay={openDay} selected={selected} />
+        <WeekGrid start={period.start} events={inPeriod} now={now} onDay={openDay} selected={selected} onOpen={onOpen} />
       ) : (
         <DayGrid start={period.start} events={inPeriod} now={now} onOpen={onOpen} />
       )}
+
+      <MonthPicker visible={picking} at={at} onClose={() => setPicking(false)} onPick={(ts) => { setPicking(false); onSelect(null); onView('month'); onAt(ts); }} />
 
       <View style={styles.legend} importantForAccessibility="no-hide-descendants">
         <View style={styles.key}>
@@ -210,14 +217,45 @@ function MonthGrid({
   );
 }
 
-const WEEK_HOUR = 12; // points per hour in the week view
 const WEEK_AXIS = 24;
+const ZOOM = { min: 10, max: 48, step: 8 }; // points per hour in the week view
 
-/** Seven columns on a 24-hour axis; each record is a mark at its time of day. */
+/** Pinch on the week grid: hour height follows the change in distance between two fingers. */
+/** Pinch on the week grid: hour height follows the change in distance between two fingers. `set` is a state setter. */
+function usePinch(set: React.Dispatch<React.SetStateAction<number>>) {
+  const [handlers] = useState(() => {
+    const base = { dist: 0, value: 0 };
+    const dist = (t: readonly { pageX: number; pageY: number }[]) => Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
+    return PanResponder.create({
+      onStartShouldSetPanResponder: (e) => e.nativeEvent.touches.length === 2,
+      onMoveShouldSetPanResponder: (e) => e.nativeEvent.touches.length === 2,
+      onPanResponderMove: (e) => {
+        const t = e.nativeEvent.touches;
+        if (t.length !== 2) return;
+        const d = dist(t);
+        set((v) => {
+          if (!base.dist) Object.assign(base, { dist: d, value: v });
+          return Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, base.value * (d / base.dist))));
+        });
+      },
+      onPanResponderRelease: () => {
+        base.dist = 0;
+      },
+      onPanResponderTerminate: () => {
+        base.dist = 0;
+      },
+    }).panHandlers;
+  });
+  return handlers;
+}
+
+/** Seven columns on a 24-hour axis; each record is a tappable mark at its time of day. Pinch or −/+ to zoom. */
 function WeekGrid({
-  start, events, now, onDay, selected,
-}: { start: number; events: PossibleEvent[]; now: number; onDay: (ts: number) => void; selected: number | null }) {
+  start, events, now, onDay, selected, onOpen,
+}: { start: number; events: PossibleEvent[]; now: number; onDay: (ts: number) => void; selected: number | null; onOpen: (id: string) => void }) {
   const c = useTheme();
+  const [WEEK_HOUR, setHour] = useState(16);
+  const pinch = usePinch(setHour);
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   const today = dayKey(now);
   const said = events
@@ -248,37 +286,45 @@ function WeekGrid({
           );
         })}
       </View>
-      <View
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={said ? `Records this week by time of day: ${said}` : 'No records this week'}
-        style={[styles.row, { height: 24 * WEEK_HOUR }]}
-      >
+      <View style={styles.zoomRow}>
+        <Text style={[styles.keyText, { color: c.textMuted, flex: 1 }]} accessibilityLabel={said ? `Records this week: ${said}` : 'No records this week'}>
+          Tap a mark to open it. Pinch to zoom.
+        </Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" disabled={WEEK_HOUR <= ZOOM.min} onPress={() => setHour(Math.max(ZOOM.min, WEEK_HOUR - ZOOM.step))} style={[styles.zoomBtn, { backgroundColor: c.inset, opacity: WEEK_HOUR <= ZOOM.min ? 0.4 : 1 }]}>
+          <Minus size={16} color={c.text} />
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" disabled={WEEK_HOUR >= ZOOM.max} onPress={() => setHour(Math.min(ZOOM.max, WEEK_HOUR + ZOOM.step))} style={[styles.zoomBtn, { backgroundColor: c.inset, opacity: WEEK_HOUR >= ZOOM.max ? 0.4 : 1 }]}>
+          <Plus size={16} color={c.text} />
+        </Pressable>
+      </View>
+      <View {...pinch} style={[styles.row, { height: 24 * WEEK_HOUR }]}>
         <View style={{ width: WEEK_AXIS }}>
-          {[0, 6, 12, 18].map((h) => (
+          {(WEEK_HOUR >= 28 ? [0, 3, 6, 9, 12, 15, 18, 21] : [0, 6, 12, 18]).map((h) => (
             <Text key={h} style={[styles.axis, { top: h * WEEK_HOUR - 6, color: c.textMuted }]}>{hourLabel(h, true)}</Text>
           ))}
         </View>
         <View style={[styles.grid, { borderColor: c.divider }]}>
-          {[6, 12, 18].map((h) => (
+          {(WEEK_HOUR >= 28 ? [3, 6, 9, 12, 15, 18, 21] : [6, 12, 18]).map((h) => (
             <View key={h} style={[styles.line, { top: h * WEEK_HOUR, backgroundColor: c.divider }]} />
           ))}
           {days.map((ts, i) => (
             <View key={ts} style={[styles.column, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: c.divider }]}>
               {events
                 .filter((e) => e.timestamp >= ts && e.timestamp < addDays(ts, 1))
-                .map((e) => (
-                  <View
-                    key={e.id}
-                    style={[
-                      styles.mark,
-                      {
-                        top: Math.min(Math.max((minuteOfDay(e.timestamp) / DAY_MIN) * 24 * WEEK_HOUR - 4, 0), 24 * WEEK_HOUR - 8),
-                        backgroundColor: tone(c, tableStatus(e)).mark,
-                      },
-                    ]}
-                  />
-                ))}
+                .map((e) => {
+                  const top = Math.min(Math.max((minuteOfDay(e.timestamp) / DAY_MIN) * 24 * WEEK_HOUR - 5, 0), 24 * WEEK_HOUR - 10);
+                  return (
+                    // The visible mark is small; the touch area is a full 44 pt row centred on it.
+                    <Pressable
+                      key={e.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${EVENT_LABEL}, ${WEEKDAYS[new Date(e.timestamp).getDay()]} ${formatTime(e.timestamp)}, ${tableStatusLabel[tableStatus(e)]}`}
+                      onPress={() => onOpen(e.id)}
+                      hitSlop={{ top: 17, bottom: 17 }}
+                      style={({ pressed }) => [styles.mark, { top, backgroundColor: tone(c, tableStatus(e)).mark, opacity: pressed ? 0.6 : 1, transform: [{ scaleY: pressed ? 1.3 : 1 }] }]}
+                    />
+                  );
+                })}
               {dayKey(ts) === today ? <NowLine top={(minuteOfDay(now) / DAY_MIN) * 24 * WEEK_HOUR} /> : null}
             </View>
           ))}
@@ -358,7 +404,13 @@ function NowLine({ top }: { top: number }) {
 const styles = StyleSheet.create({
   card: { paddingHorizontal: space.sm, gap: space.xs },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.xs, paddingLeft: space.sm },
-  title: { flex: 1, fontSize: 16, fontWeight: '700' },
+  title: { fontSize: 16, fontWeight: '700', flexShrink: 1 },
+  titleHit: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: TOUCH },
+  zoomRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginVertical: space.xs },
+  zoomBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  pickYear: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.lg },
+  pickGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  pickMonth: { width: '31%', flexGrow: 1, minHeight: TOUCH, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   todayHit: { height: TOUCH, justifyContent: 'center' },
   today: { height: 32, paddingHorizontal: space.md, borderRadius: radius.pill, justifyContent: 'center' },
   todayText: { fontSize: 13, fontWeight: '600' },
@@ -375,7 +427,7 @@ const styles = StyleSheet.create({
   grid: { flex: 1, flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
   line: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
   column: { flex: 1 },
-  mark: { position: 'absolute', left: 3, right: 3, height: 8, borderRadius: 4 },
+  mark: { position: 'absolute', left: 3, right: 3, height: 10, borderRadius: 5 },
   block: {
     position: 'absolute', height: BLOCK_H, borderRadius: radius.sm, paddingHorizontal: space.sm,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm,
@@ -387,3 +439,40 @@ const styles = StyleSheet.create({
   key: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   keyText: { fontSize: 12 },
 });
+
+/** Jump to any month and year without stepping with the arrows. */
+function MonthPicker({ visible, at, onClose, onPick }: { visible: boolean; at: number; onClose: () => void; onPick: (ts: number) => void }) {
+  const c = useTheme();
+  const d = new Date(at);
+  const [year, setYear] = useState(d.getFullYear());
+  const [shownFor, setShownFor] = useState(visible);
+  if (visible !== shownFor) {
+    setShownFor(visible);
+    if (visible) setYear(d.getFullYear());
+  }
+  return (
+    <Sheet visible={visible} onClose={onClose} title="Go to month">
+      <View style={styles.pickYear}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Previous year" onPress={() => setYear(year - 1)} style={[styles.zoomBtn, { backgroundColor: c.inset, width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2 }]}>
+          <ChevronLeft size={20} color={c.text} />
+        </Pressable>
+        <Text style={[styles.title, { color: c.text, fontSize: 22 }]} accessibilityRole="header">{year}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Next year" onPress={() => setYear(year + 1)} style={[styles.zoomBtn, { backgroundColor: c.inset, width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2 }]}>
+          <ChevronRight size={20} color={c.text} />
+        </Pressable>
+      </View>
+      <View style={styles.pickGrid}>
+        {MONTHS.map((m, i) => {
+          const current = year === d.getFullYear() && i === d.getMonth();
+          return (
+            <Pressable key={m} accessibilityRole="button" accessibilityLabel={`${LONG_MONTHS[i]} ${year}`} accessibilityState={{ selected: current }}
+              onPress={() => onPick(new Date(year, i, 1).getTime())}
+              style={({ pressed }) => [styles.pickMonth, { backgroundColor: current ? c.primaryFill : pressed ? c.highlight : c.inset }]}>
+              <Text style={{ color: current ? c.onPrimary : c.text, fontWeight: '600', fontSize: 15 }}>{m}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </Sheet>
+  );
+}

@@ -1,3 +1,4 @@
+import { NetworkStateType, useNetworkState } from 'expo-network';
 import { router } from 'expo-router';
 import { Check, Download } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
@@ -13,6 +14,8 @@ export default function AiScreen() {
   const c = useTheme();
   const g = useGemma();
   const [confirm, setConfirm] = useState<GemmaId | null>(null);
+  const net = useNetworkState();
+  const onWifi = net.type === NetworkStateType.WIFI || net.type === NetworkStateType.ETHERNET;
   useEffect(() => {
     void gemma.refresh();
   }, []);
@@ -78,7 +81,9 @@ export default function AiScreen() {
       >
         {confirm ? (
           <>
-            <Txt v="small">This downloads {gb(GEMMA_MODELS[confirm].bytes)}. Use Wi-Fi: mobile data charges may apply.</Txt>
+            {onWifi ? <Txt v="small">This downloads {gb(GEMMA_MODELS[confirm].bytes)} over Wi-Fi.</Txt> : (
+              <Notice tone="warning">You are not on Wi-Fi{net.type === NetworkStateType.CELLULAR ? ' (mobile data)' : ''}. Downloading {gb(GEMMA_MODELS[confirm].bytes)} may cost you data charges.</Notice>
+            )}
             <Txt v="small">Keep LYRA open until it finishes. You can remove the model any time to free the space.</Txt>
           </>
         ) : null}

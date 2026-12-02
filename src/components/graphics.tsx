@@ -27,7 +27,8 @@ export function LyraLogo({ size = 36, wordmark = true }: { size?: number; wordma
         resizeMode="contain"
       />
       {wordmark ? (
-        <Txt style={{ fontSize: size * 0.8, fontWeight: '800', letterSpacing: 0.5, color: c.isDark ? c.text : c.primaryDeep }}>
+        // Explicit line height: the inherited body line height (23) clips the "y" descender at larger sizes.
+        <Txt style={{ fontSize: size * 0.8, lineHeight: Math.ceil(size * 0.8 * 1.3), fontWeight: '800', letterSpacing: 0.5, color: c.isDark ? c.text : c.primaryDeep }}>
           Lyra
         </Txt>
       ) : null}
