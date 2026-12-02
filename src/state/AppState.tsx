@@ -9,6 +9,7 @@ import { DEFAULT_ACTION_PLAN, sampleCheckIns, sampleEvents } from '../data/sampl
 import { nextEventId } from '../services/events';
 import { cloud } from '../services/cloud';
 import { isFinal, notificationService } from '../services/notifications';
+import { phoneDetector } from '../services/detector';
 import { startBackgroundLink } from '../services/pod/background';
 import { blePodLink, decodeDeviceStatus, decodeEventStatus, PayloadError, simulatedPodLink, type PayloadOrigin } from '../services/pod';
 import type {
@@ -23,6 +24,8 @@ export interface PodAlert {
   origin: PayloadOrigin;
   receivedAt: number; // phone time; the pod's own clock is uptime, not wall time
   cancelledOnPod: boolean;
+  /** pod: the pod's event status; phone: the detector running on this phone (services/detector). */
+  source?: 'pod' | 'phone';
 }
 
 // Caregivers, preferences, alert-flow events, SMS test results, theme, check-ins and the action plan are stored on the
@@ -243,7 +246,18 @@ function useValue() {
     }, onEvent);
     const offLive = blePodLink.subscribe(() => undefined, onEvent); // live status lives in the BLE link snapshot
     const offBackground = startBackgroundLink();
+    // The detector runs on the phone (the ML model does not run on the pod): its alerts start the same countdown.
+    phoneDetector.start();
+    let phoneEventId = 0x8000;
+    const offDetector = phoneDetector.onAlert((at) => {
+      const eventId = phoneEventId++;
+      dispatch({ type: 'podAlert', alert: { eventId, origin: 'hardware', receivedAt: at, cancelledOnPod: false, source: 'phone' } });
+      router.push('/alert');
+      if (AppState.currentState !== 'active')
+        notificationService.local(eventId, 'Possible event', 'Open LYRA now to cancel the alert before the countdown ends.');
+    });
     return () => {
+      offDetector();
       offDemo();
       offLive();
       offBackground();

@@ -3,14 +3,14 @@
     "name": "LYRA Companion",
     "slug": "lyra",
     "scheme": "lyra",
-    "version": "0.3.0",
-    "orientation": "portrait",
+    "version": "0.4.0",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
       "bundleIdentifier": "com.lyra.companion",
-      "buildNumber": "3",
+      "buildNumber": "4",
       "infoPlist": {
         "UIBackgroundModes": [
           "bluetooth-central"
@@ -26,7 +26,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 3
+      "versionCode": 4
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -52,6 +52,17 @@
           "isBleRequired": false,
           "neverForLocation": true,
           "bluetoothAlwaysPermission": "LYRA connects to your LYRA Pod over Bluetooth to show its sensor data and receive possible-event alerts."
+        }
+      ],
+      "llama.rn",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": [
+              "arm64-v8a"
+            ]
+          }
         }
       ]
     ],

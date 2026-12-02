@@ -15,6 +15,7 @@ public class LyraNativeModule: Module {
       ["ignoringOptimizations": true, "manufacturer": "Apple", "sdk": 0]
     }
     Function("openBatterySettings") { false }
+    Function("requestIgnoreBatteryOptimizations") { true }
     Function("openAppSettings") { () -> Bool in
       guard let url = URL(string: UIApplication.openSettingsURLString) else { return false }
       DispatchQueue.main.async { UIApplication.shared.open(url) }

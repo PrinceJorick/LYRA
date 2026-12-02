@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Segmented } from '../../components/common/Segmented';
 import { Dropdown, type Option } from '../../components/Dropdown';
-import { Badge, Card, Divider, Labelled, Notice, Screen, Section, Stack, Txt, type Tone } from '../../components/ui';
+import { Badge, Card, Divider, Labelled, Screen, Section, Stack, Txt, type Tone } from '../../components/ui';
 import { SAMPLE_RANGE } from '../../data/sampleData';
 import { activity, tableStatus, type ActivityRange, type ActivityUnit, type TableStatus } from '../../services/events';
 import {
@@ -135,10 +135,6 @@ export default function Insights() {
             <Txt v="small" muted>{f.text}</Txt>
           </Card>
         ))}
-        <Notice>
-          These are associations in a small set of records. They do not show cause, predict events or estimate risk.
-          LYRA does not forecast seizures.
-        </Notice>
       </Section>
 
       <Section title="Suggestions">

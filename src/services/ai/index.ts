@@ -36,9 +36,9 @@ export const ASSISTANT_RULES = [
 ].join('\n');
 
 /**
- * Seam for on-device inference (e.g. Gemma 4 E2B/E4B GGUF through llama.rn in a development build).
- * Not installed in this build: it needs a native module and a multi-GB model download. A runtime must
- * load lazily, release memory in unload(), and throw rather than crash when it cannot run.
+ * Seam for on-device inference. Gemma 4 E2B/E4B GGUF through llama.rn (services/ai/gemma.ts) registers here; the
+ * model is downloaded on request. A runtime must load lazily, release memory in unload(), and throw rather than
+ * crash when it cannot run.
  */
 export interface LocalModelRuntime {
   name: string;
@@ -47,7 +47,11 @@ export interface LocalModelRuntime {
   generate(input: { rules: string; context: string; question: string }, signal: AbortSignal, onText: (partial: string) => void): Promise<string>;
   unload(): Promise<void>;
 }
-export const localModel = null as LocalModelRuntime | null;
+let localModel: LocalModelRuntime | null = null;
+/** Registers the on-device model (services/ai/gemma.ts). Kept out of this module so it stays pure and testable. */
+export const setLocalModel = (r: LocalModelRuntime | null) => {
+  localModel = r;
+};
 
 type Topic = 'events' | 'medication' | 'sleep' | 'stress' | 'patterns' | 'consultation';
 type Guard = 'forecast' | 'medication_change' | 'diagnosis';

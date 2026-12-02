@@ -32,7 +32,17 @@ export function Loading({ ready, onDone }: { ready: boolean; onDone: () => void 
   return (
     <div className={`loader ${out ? 'out' : ''}`} role="status" aria-label="Loading LYRA">
       <div className="stack-mark">
-        <div className="halo" />
+        {/* The app's glow: violet at the centre fading to nothing at the edge (no visible rim). */}
+        <svg className="halo" viewBox="0 0 220 220" aria-hidden>
+          <defs>
+            <radialGradient id="lyra-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stopColor="var(--c-primary)" stopOpacity={1} />
+              <stop offset="0.55" stopColor="var(--c-primary)" stopOpacity={0.35} />
+              <stop offset="1" stopColor="var(--c-primary)" stopOpacity={0} />
+            </radialGradient>
+          </defs>
+          <circle cx="110" cy="110" r="110" fill="url(#lyra-halo)" />
+        </svg>
         <img className="mark tint-white" src="/lyra-mark.png" alt="" width={130} height={169} />
       </div>
       <div className="word">

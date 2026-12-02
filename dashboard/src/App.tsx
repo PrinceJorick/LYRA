@@ -68,7 +68,7 @@ export function App() {
   return (
     <ToastProvider>
       <div className="shell">
-        <Rail items={items} active={active} who={profile?.display_name || session.user.email || ''} onSignOut={() => void supabase!.auth.signOut()} />
+        <Rail items={items} active={active} who={profile?.display_name || session.user.email || ''} />
         <main className="main" id="main" key={route}>{page}</main>
         <TabBar items={items} active={active} />
       </div>

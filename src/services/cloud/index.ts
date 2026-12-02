@@ -294,6 +294,13 @@ export const cloud = {
     return error ? error.message : null;
   },
 
+  /** Emails a reset link; the link opens the Care Dashboard, where the new password is set. */
+  async resetPassword(email: string): Promise<string | null> {
+    if (!supabase) return 'LYRA Cloud is not configured in this build.';
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: 'https://lyra-care.vercel.app/' });
+    return error ? error.message : null;
+  },
+
   /** Patient account (the phone app is the patient's). Returns a message for the person, or null when signed in. */
   async signUp(email: string, password: string, displayName: string): Promise<string | null> {
     if (!supabase) return 'LYRA Cloud is not configured in this build.';

@@ -91,7 +91,7 @@ export default function AlertScreen() {
     if (settled.current) return;
     settled.current = true;
     setPhase({ name: 'cancelled', onPod: false, event: api.current.recordAlert('cancelled', timestamp, origin) });
-    if (alert) // tell the pod, so its confirmation resets too (phone_command)
+    if (alert && alert.source !== 'phone') // tell the pod, so its confirmation resets too (phone_command)
       (origin === 'hardware' ? blePodLink : simulatedPodLink)
         .sendCommand(encodePhoneCommand({ origin, command: 'cancel_event', eventId: alert.eventId }))
         .catch((e: unknown) => console.warn('Pod did not accept the cancel command:', e));

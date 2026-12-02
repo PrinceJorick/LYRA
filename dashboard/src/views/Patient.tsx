@@ -102,13 +102,12 @@ export function PatientView({ patientId, me }: { patientId: string; me: string }
 
   return (
     <div className="page">
-      <TopBar back="#/" title={d.patient.display_name}><span className="wide-only" style={{ alignItems: 'center' }}><LinkBadge status={link} /></span></TopBar>
-      <div className="row enter" style={{ gap: 12, flexWrap: 'nowrap', marginTop: -8 }}>
+      <TopBar back="#/" title={d.patient.display_name} sub={<LinkBadge status={link} />} />
+      <div className="row enter" style={{ gap: 12, flexWrap: 'nowrap', marginTop: -8, justifyContent: 'center' }}>
         <span className="avatar">{initials(d.patient.display_name)}</span>
         <div className="row">
           <Badge tone={device?.connection === 'connected' ? 'success' : 'neutral'}>Pod: {device ? deviceText(device) : 'none reported'}</Badge>
           {open.length ? <Badge tone="warning">{open.length} open</Badge> : <Badge tone="success">No open alerts</Badge>}
-          <span className="phone-only"><LinkBadge status={link} /></span>
         </div>
       </div>
       <ErrorNote error={error} />

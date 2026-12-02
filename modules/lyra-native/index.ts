@@ -22,6 +22,8 @@ interface LyraNativeModule {
   isLinkServiceRunning(): boolean;
   batteryStatus(): { ignoringOptimizations: boolean; manufacturer: string; sdk: number };
   openBatterySettings(): boolean;
+  /** Android: shows the system "let LYRA run unrestricted" prompt. True if already exempt or the prompt opened. */
+  requestIgnoreBatteryOptimizations?(): boolean;
   openAppSettings(): boolean;
   requestNotifications?(): Promise<boolean>; // iOS only; Android asks through PermissionsAndroid
   notify(id: number, title: string, body: string): boolean;

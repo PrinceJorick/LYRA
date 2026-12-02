@@ -45,7 +45,7 @@ export function Home({ profile }: { profile: Profile | null }) {
   return (
     <div className="page">
       <TopBar leading={<span className="phone-only"><Logo height={34} /></span>}>
-        {patients?.length ? <span className="wide-only" style={{ alignItems: 'center' }}><LinkBadge status={link} /></span> : null}
+        {patients?.length ? <span className="wide-only" style={{ alignItems: 'center', marginRight: 8 }}><LinkBadge status={link} /></span> : null}
       </TopBar>
       <div className="stack-sm enter">
         <h1 className="t-hero">{greeting()}{first ? `, ${first}` : ''}!</h1>

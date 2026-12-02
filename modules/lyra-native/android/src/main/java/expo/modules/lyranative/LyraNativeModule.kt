@@ -74,6 +74,13 @@ class LyraNativeModule : Module() {
       open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
     }
 
+    // The system dialog that exempts LYRA from battery optimisation (the person confirms it).
+    Function("requestIgnoreBatteryOptimizations") {
+      val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+      if (pm.isIgnoringBatteryOptimizations(context.packageName)) return@Function true
+      open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}")))
+    }
+
     Function("openAppSettings") {
       open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
     }
