@@ -55,7 +55,7 @@ The dashboard copies the phone app instead of inventing its own look:
 | Patient → Care team | Patient: invite / remove. Member: their own access |
 | Invites | Invitations addressed to your email |
 | Safety | Emergency call notice, seizure first aid (shared text with the app), how LYRA words events (ILAE-informed), references |
-| Settings | Appearance, display name, role, browser notifications, privacy, sign out, **Delete account** (type DELETE) |
+| Settings | Appearance (System/Light/Dark), display name, role, **Browser notifications on/off switch** (asks the browser for permission when turned on; off = LYRA stops showing them; *Blocked* when denied in site settings), privacy, Demo reset (demo accounts only), Sign out, **Delete account** (dialog, type DELETE) |
 | Administration | Verify clinicians, roles, organisations. No patient data |
 
 ## Live updates

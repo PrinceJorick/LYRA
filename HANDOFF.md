@@ -72,6 +72,7 @@ node scripts/export_detector_ts.mjs        # regenerate src/services/detector/mo
 Gotchas:
 - Use `npx expo install` for packages. `llama.rn` needs its postinstall (downloads native libs); it is approved in
   `package.json` → `allowScripts` and pinned to `0.13.0-rc.12`. Upgrading changes the key: re-approve.
+- Web browser notifications: `dashboard/src/lib/notify.ts` (LYRA's own on/off on top of the browser permission; a page cannot revoke the permission itself).
 - APK is arm64-v8a only (`expo-build-properties`). `android/` and `ios/` are generated; never edit them.
 - Expo Router hash links: the dashboard uses hash routes; Supabase auth redirects add `#access_token…`, handled in
   `dashboard/src/App.tsx` (`routeOf`, `PASSWORD_RECOVERY`).
