@@ -1,0 +1,132 @@
+[
+ {
+  "cue": "logo",
+  "time": 0.05,
+  "frame": 3
+ },
+ {
+  "cue": "whoosh",
+  "time": 3.45,
+  "frame": 207
+ },
+ {
+  "cue": "explode",
+  "time": 5.5,
+  "frame": 330
+ },
+ {
+  "cue": "explode",
+  "time": 10.5,
+  "frame": 630
+ },
+ {
+  "cue": "settle",
+  "time": 11.9,
+  "frame": 714
+ },
+ {
+  "cue": "pop",
+  "time": 12.15,
+  "frame": 729
+ },
+ {
+  "cue": "tick",
+  "time": 13.45,
+  "frame": 807
+ },
+ {
+  "cue": "tick",
+  "time": 14,
+  "frame": 840
+ },
+ {
+  "cue": "tick",
+  "time": 14.55,
+  "frame": 873
+ },
+ {
+  "cue": "card",
+  "time": 15.15,
+  "frame": 909
+ },
+ {
+  "cue": "chime",
+  "time": 20,
+  "frame": 1200
+ },
+ {
+  "cue": "cd",
+  "time": 20.75,
+  "frame": 1245
+ },
+ {
+  "cue": "cd",
+  "time": 21.116666666666667,
+  "frame": 1267
+ },
+ {
+  "cue": "cd",
+  "time": 21.466666666666665,
+  "frame": 1288
+ },
+ {
+  "cue": "cd",
+  "time": 21.833333333333332,
+  "frame": 1310
+ },
+ {
+  "cue": "cd",
+  "time": 22.183333333333334,
+  "frame": 1331
+ },
+ {
+  "cue": "cd",
+  "time": 22.55,
+  "frame": 1353
+ },
+ {
+  "cue": "link",
+  "time": 23.45,
+  "frame": 1407
+ },
+ {
+  "cue": "portal",
+  "time": 24.6,
+  "frame": 1476
+ },
+ {
+  "cue": "tick",
+  "time": 27,
+  "frame": 1620
+ },
+ {
+  "cue": "tick",
+  "time": 27.9,
+  "frame": 1674
+ },
+ {
+  "cue": "tick",
+  "time": 28.8,
+  "frame": 1728
+ },
+ {
+  "cue": "pop",
+  "time": 30.75,
+  "frame": 1845
+ },
+ {
+  "cue": "slide",
+  "time": 32.45,
+  "frame": 1947
+ },
+ {
+  "cue": "card",
+  "time": 33.5,
+  "frame": 2010
+ },
+ {
+  "cue": "brand",
+  "time": 37,
+  "frame": 2220
+ }
+]

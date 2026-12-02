@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>LYRA — 40-second product film</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="assets/vendor/gsap.min.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="40" data-width="1920" data-height="1080" data-fps="60">
+      <div class="backdrop"></div>
+
+      <!-- Scene 2: the real assembly from the 3D product demo, pre-rendered (assets/wearable, scripts/capture-wearable.mjs) -->
+      <video id="wearVideo" class="clip" src="assets/wearable/wearable.mp4" data-start="4" data-duration="8" muted playsinline></video>
+
+      <!-- Wearable still (same render, first and last frame of the sequence) -->
+      <img id="wearStill" class="abs" src="assets/wearable/first.png" style="left:240px;top:0;width:1440px;height:1080px" alt="" />
+      <img id="wearEnd" class="abs" src="assets/wearable/last.png" style="left:240px;top:0;width:1440px;height:1080px" alt="" />
+
+      <!-- Scene 1 -->
+      <div id="logo" class="abs" style="left:0;top:178px;width:1920px;display:flex;justify-content:center;align-items:center;gap:22px">
+        <div id="logoMarkWrap" style="width:118px;height:154px;overflow:hidden;position:relative">
+          <img src="assets/logo/lyra-mark.png" style="position:absolute;left:0;bottom:0;width:118px;height:154px" alt="" />
+        </div>
+        <div class="mask"><span id="logoWord" class="wordmark" style="font-size:110px">Lyra</span></div>
+      </div>
+      <div id="hook1" class="abs" style="left:0;top:420px;width:1920px;text-align:center">
+        <div class="mask"><span class="headline" style="font-size:96px">More than monitoring.</span></div>
+      </div>
+      <div id="hook2" class="abs" style="left:0;top:560px;width:1920px;text-align:center">
+        <div class="mask"><span class="sub" style="font-size:54px;font-weight:600;color:var(--text)">Support <b class="p" style="color:var(--primary)">before</b>. <b style="color:var(--primary)">During</b>. <b style="color:var(--primary)">After</b>.</span></div>
+      </div>
+
+      <!-- Scene 2 text -->
+      <div id="s2Head" class="abs" style="left:1080px;top:300px;width:760px">
+        <div class="mask"><span class="eyebrow">The wearable</span></div>
+        <div class="mask" style="margin-top:14px"><span class="headline">Reads muscle and movement.</span></div>
+      </div>
+      <svg id="leaders" viewBox="0 0 1920 1080"></svg>
+      <div id="labels"></div>
+      <div id="protoTag" class="abs tag" style="left:110px;bottom:28px"><span class="dot" style="background:var(--primary)"></span>Prototype design · rendered from the LYRA 3D model</div>
+
+      <!-- Stage text for scenes 3–5 -->
+      <div id="s3Head" class="abs" style="left:140px;top:300px;width:820px">
+        <div class="mask"><span class="eyebrow">01 · Before</span></div>
+        <div class="mask" style="margin-top:16px"><span class="headline">Build awareness through daily patterns.</span></div>
+      </div>
+      <div id="s4Head" class="abs" style="left:140px;top:300px;width:820px">
+        <div class="mask"><span class="eyebrow">02 · During</span></div>
+        <div class="mask" style="margin-top:16px"><span class="headline">Detect possible events. Alert caregivers.</span></div>
+      </div>
+      <div id="simTag" class="abs tag" style="left:140px;top:640px"><span class="dot"></span>Illustrative signal · simulated</div>
+      <div id="lapseTag" class="abs tag" style="left:140px;top:640px"><span class="dot" style="background:var(--amber)"></span>Time-lapse · real 7-second countdown</div>
+      <div id="s5Head" class="abs" style="left:760px;top:60px;width:1100px">
+        <div class="mask"><span class="eyebrow">03 · After</span></div>
+        <div class="mask" style="margin-top:12px"><span class="headline" style="font-size:72px">Turn events into useful records.</span></div>
+      </div>
+
+      <!-- Caregiver portal (real web app: LYRA Care Dashboard) -->
+      <div id="portal" class="browser" style="left:740px;top:200px">
+        <div class="chrome"><i></i><i></i><i></i><div class="url">lyra-care.vercel.app</div></div>
+        <div class="dash">
+          <div class="rail">
+            <div style="display:flex;align-items:center;gap:10px;padding:0 10px 18px"><img src="assets/logo/lyra-mark.png" style="width:24px;height:31px" alt="" /><b style="font-size:26px;color:var(--primary-deep)">Lyra</b></div>
+            <div class="item on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>Home</div>
+            <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg>Alerts</div>
+            <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5 5h14l3 7v7H2v-7z"/></svg>Invites</div>
+            <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Safety</div>
+          </div>
+          <div class="dash-main" id="dashMain">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div><div style="font-size:34px;font-weight:800">Demo Patient</div><div style="font-size:22px;color:var(--muted);font-weight:500">Pod: Connected · last phone sync just now</div></div>
+              <span style="display:inline-flex;align-items:center;gap:8px;font-size:22px;font-weight:700;color:var(--muted)"><i style="width:9px;height:9px;border-radius:50%;background:var(--success);display:inline-block"></i>Live</span>
+            </div>
+            <div id="alertCard" class="alert-card">
+              <div class="t">Possible event recorded by the pod</div>
+              <div class="s">Dec 2, 2026, 2:18 AM (just now). The wearer did not cancel it.</div>
+              <div class="m">Check on the person when it is safe to do so. In an emergency, call your local emergency number.</div>
+              <div style="display:flex;gap:14px;margin-top:6px"><div class="btn primary" id="ackBtn" style="padding:0 30px;min-height:56px">Acknowledge</div><div class="btn secondary" style="padding:0 30px;min-height:56px">Details</div></div>
+            </div>
+            <div class="card" style="gap:10px">
+              <div class="kv"><span>Pod</span><span>Connected</span></div>
+              <div class="kv"><span>Upload</span><span>Reached LYRA Cloud just now</span></div>
+            </div>
+          </div>
+        </div>
+        <div id="hl1" class="hl"></div><div id="hl2" class="hl"></div><div id="hl3" class="hl"></div>
+      </div>
+      <div id="callouts"></div>
+
+      <!-- Connection line phone → portal (real transport: LYRA Cloud, Supabase Realtime) -->
+      <svg id="linkSvg" class="abs" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px;overflow:visible">
+        <path id="linkPath" d="M 600 520 C 700 520, 720 360, 900 360" fill="none" stroke="#6e56cf" stroke-width="5" stroke-linecap="round" />
+      </svg>
+      <div id="linkChip" class="abs tag" style="color:var(--primary);border-color:#d9d1f5;padding:8px 14px;gap:8px"><span class="dot" style="background:var(--primary)"></span>LYRA Cloud · Realtime</div>
+
+      <!-- Phone (native companion app, rebuilt from src/app with the app's tokens) -->
+      <div id="phoneWrap" class="abs" style="left:1180px;top:60px;width:470px;height:960px;perspective:1600px">
+        <div id="phone" class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="status"><span>2:18</span><span>100%</span></div>
+
+            <div id="scrInsights" class="app">
+              <h2>Insights</h2>
+              <div class="card" id="checkCard">
+                <h3>Today’s check-in</h3>
+                <div class="lbl">Sleep</div>
+                <div class="seg"><div>&lt; 5 h</div><div id="sSleep">5–7 h</div><div>7+ h</div></div>
+                <div class="lbl">Medication</div>
+                <div class="seg"><div id="sMed">Taken</div><div>Delayed</div><div>Missed</div></div>
+                <div class="lbl">Stress or illness</div>
+                <div class="seg"><div id="sStress">Low</div><div>Moderate</div><div>High</div></div>
+                <div class="muted" id="ciHint" style="position:relative;height:30px"><span id="ciChoose" style="position:absolute">Choose all three to save.</span><span id="ciSaved" style="position:absolute;color:var(--success-text);font-weight:700">Saved for today.</span></div>
+              </div>
+              <div class="card" id="insightCard">
+                <h3>Observed Patterns &amp; Context</h3>
+                <div style="font-size:24px;line-height:1.35">2 of 4 recorded events occurred on days with missed medication.</div>
+                <div class="muted">Counts from your records, matched by calendar day.</div>
+              </div>
+            </div>
+
+            <div id="scrHome" class="app">
+              <h2>Live preview</h2>
+              <span class="badge ok"><span class="d"></span>LYRA Pod · Connected</span>
+              <div class="card" style="gap:6px">
+                <div style="font-size:22px;font-weight:700;color:var(--emg)">ENV · sEMG envelope</div>
+                <svg id="traceEnv" viewBox="0 0 380 170" style="width:100%;height:170px"><polyline id="envLine" fill="none" stroke="#0b7c75" stroke-width="3.5" stroke-linejoin="round" points="" /></svg>
+                <div style="font-size:22px;font-weight:700;color:var(--motion);margin-top:6px">MOTION · accelerometer</div>
+                <svg id="traceMot" viewBox="0 0 380 170" style="width:100%;height:170px"><polyline id="motLine" fill="none" stroke="#c2415c" stroke-width="3.5" stroke-linejoin="round" points="" /></svg>
+              </div>
+              <div class="muted" id="sigState" style="position:relative;height:30px"><span id="sigNormal" style="position:absolute">Monitoring</span><span id="sigEvent" style="position:absolute;color:var(--warning-text);font-weight:700">Pattern changing</span></div>
+            </div>
+
+            <div id="scrAlert" class="app" style="align-items:stretch;gap:22px;padding-top:120px">
+              <div style="text-align:center"><div style="font-size:40px;font-weight:800;letter-spacing:-0.02em">Possible event detected</div>
+                <div class="muted" style="margin-top:10px;font-size:24px">Are you okay? Cancel if this was a mistake.</div></div>
+              <div class="ring-wrap">
+                <svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="128" fill="none" stroke="#f1f1f3" stroke-width="18" />
+                  <circle id="ringArc" cx="150" cy="150" r="128" fill="none" stroke="#d99a36" stroke-width="18" stroke-linecap="round" stroke-dasharray="804.25" stroke-dashoffset="0" /></svg>
+                <div class="ring-num"><b id="ringNum">7</b><span>seconds</span></div>
+              </div>
+              <div class="btn primary" id="cancelBtn" style="margin:0 10px">Cancel alert</div>
+              <div class="muted" style="text-align:center;font-size:22px">Live pod event. If not cancelled, it goes to your care team on LYRA Cloud.</div>
+            </div>
+
+            <div id="scrSent" class="app" style="align-items:center;text-align:center;padding-top:300px;gap:20px">
+              <div style="width:96px;height:96px;border-radius:48px;background:var(--warning-bg);display:flex;align-items:center;justify-content:center">
+                <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#9a3b12" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+              <div style="font-size:40px;font-weight:800;letter-spacing:-0.02em">Sent to your care team</div>
+              <div class="muted" style="font-size:24px">The event is saved on this phone.</div>
+            </div>
+
+            <div id="scrHistory" class="app">
+              <h2>History</h2>
+              <div class="card" style="padding:0;gap:0;overflow:hidden" id="histList">
+                <div id="newRow" style="padding:20px 22px;border-bottom:1px solid var(--divider);background:var(--tint)">
+                  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:26px">Possible event</b><span class="badge warn" style="font-size:20px"><span class="d"></span>Needs review</span></div>
+                  <div class="muted">Dec 2 · 2:18 AM · 34 s</div>
+                </div>
+                <div style="padding:20px 22px;border-bottom:1px solid var(--divider)"><b style="font-size:26px">Possible event</b><div class="muted">Dec 1 · 11:05 PM · 55 s</div></div>
+                <div style="padding:20px 22px"><b style="font-size:26px">Cancelled alert</b><div class="muted">Nov 29 · 3:30 PM</div></div>
+              </div>
+              <div class="btn secondary" id="btnObs">Add observations</div>
+              <div class="btn primary" id="btnExport">Export summary</div>
+            </div>
+
+            <div class="tabbar">
+              <div id="tabHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>Home</div>
+              <div id="tabHistory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</div>
+              <div id="tabInsights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</div>
+              <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/></svg>Reports</div>
+              <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5-8-11a5 5 0 0 1 8-3 5 5 0 0 1 8 3c0 6-8 11-8 11z"/></svg>Care</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report card (Scene 5): the two kinds of record, kept apart as in the app's event screen -->
+      <div id="report" class="report" style="left:150px;top:300px">
+        <h4><img src="assets/logo/lyra-mark.png" style="width:22px;height:29px" alt="" />Possible event · Dec 2, 2:18 AM</h4>
+        <div class="sec auto" id="secAuto">
+          <div class="h" style="color:var(--emg)">Automated sensor data</div>
+          <div class="kv"><span>Sensor-estimated duration</span><span>34 s</span></div>
+          <div class="kv"><span>Pattern (automated estimate)</span><span>Tonic</span></div>
+        </div>
+        <div class="sec wit" id="secWit">
+          <div class="h" style="color:var(--primary)">Witness or patient notes</div>
+          <div class="kv"><span>Reporter</span><span>Witness</span></div>
+          <div class="kv"><span>Recovery</span><span>About 30 minutes</span></div>
+        </div>
+      </div>
+
+      <!-- Scene 6 -->
+      <div id="endBrand" class="abs" style="left:0;top:70px;width:1920px;display:flex;flex-direction:column;align-items:center;gap:10px">
+        <div style="display:flex;align-items:center;gap:20px">
+          <img src="assets/logo/lyra-mark.png" style="width:74px;height:96px" alt="" />
+          <span class="wordmark" style="font-size:96px">LYRA</span>
+        </div>
+        <div class="mask"><span id="tagline" class="sub" style="font-size:40px;font-weight:600;color:var(--text)">Connected epilepsy monitoring &amp; caregiver support.</span></div>
+      </div>
+      <div id="disclaimer" class="abs disclaimer" style="left:0;bottom:18px;width:1920px">Experimental research prototype · Simulated demo data · Not a clinically validated medical device.</div>
+      <!-- Sound: assets/audio/sfx-mix.wav (scripts/make-audio.mjs) is muxed after rendering by scripts/render.sh;
+           an <audio> clip here pushed the renderer onto its screenshot path, which stalled on this machine. -->
+    </div>
+
+    <script src="lib/prng.js"></script>
+    <script src="lib/wave.js"></script>
+    <script src="lib/countdown.js"></script>
+    <script src="assets/wearable/labels.js"></script>
+    <script src="timeline.js"></script>
+  </body>
+</html>

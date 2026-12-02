@@ -1,0 +1,18 @@
+{
+  "name": "lyra-demo-video",
+  "version": "1.0.0",
+  "description": "LYRA 40-second product film (HyperFrames)",
+  "scripts": {
+    "lint": "hyperframes lint",
+    "render": "./scripts/render.sh",
+    "check:flash": "node scripts/flash-check.mjs output/lyra-demo.mp4",
+    "check:countdown": "node scripts/check-countdown.mjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/plus-jakarta-sans": "5.2.8",
+    "gsap": "3.15.0",
+    "hyperframes": "0.10.10"
+  },
+  "private": true
+}

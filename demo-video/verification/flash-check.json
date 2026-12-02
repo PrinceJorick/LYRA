@@ -1,0 +1,14 @@
+{
+ "file": "output/lyra-demo.mp4",
+ "frames": 2400,
+ "grid": "3x3",
+ "worstFlashesInAnySecond": {
+  "flashesPerSecond": 1,
+  "cell": 3,
+  "atSecond": 12.38
+ },
+ "largestFrameToFrameLuminanceChange": 0.0444,
+ "atFrame": 1039,
+ "redFlashTransitions": 0,
+ "pass": true
+}
