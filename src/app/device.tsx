@@ -4,13 +4,14 @@ import { Battery, PodGraphic } from '../components/graphics';
 import { ConnectionLink } from '../components/motion/ConnectionLink';
 import { Button, Card, DemoBadge, Divider, KeyValue, Notice, Screen, Section, Txt } from '../components/ui';
 import { deviceService, type DiscoveredPod } from '../services/device';
+import { bleAvailable } from '../services/pod';
 import { useApp } from '../state/AppState';
 import { space } from '../theme/colors';
 import { GROUP_GAP } from '../theme/metrics';
 import { useTheme } from '../theme/useTheme';
 import { formatRelative } from '../utils/format';
 
-/** Simulated connection flow: Disconnected → Scanning → Pairing → Connected. No Bluetooth is used. */
+/** Connection flow: Disconnected → Scanning → Pairing → Connected. Real BLE in native builds; simulated in Expo Go and web. */
 type Flow = 'disconnected' | 'scanning' | 'found' | 'pairing' | 'error';
 
 const SPECS: { label: string; value: string }[] = [
@@ -31,20 +32,28 @@ export default function Device() {
   const [pod, setPod] = useState<DiscoveredPod | null>(null);
   const [progress, setProgress] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const demo = device.origin !== 'hardware';
+  const fail = (e: unknown) => {
+    if (!alive.current) return;
+    setError(e instanceof Error ? e.message : '');
+    setFlow('error');
+  };
   const alive = useRef(true);
   useEffect(() => () => {
     alive.current = false;
   }, []);
 
   const find = async () => {
+    setError('');
     setFlow('scanning');
     try {
       const found = await deviceService.scan();
       if (!alive.current) return;
       setPod(found[0] ?? null);
       setFlow(found[0] ? 'found' : 'error');
-    } catch {
-      if (alive.current) setFlow('error');
+    } catch (e) {
+      fail(e);
     }
   };
 
@@ -55,10 +64,10 @@ export default function Device() {
     try {
       const reading = await deviceService.pair(pod.id, (p) => alive.current && setProgress(p));
       if (!alive.current) return;
-      setDevice({ ...device, connection: 'connected', deviceId: pod.id, name: pod.name, batteryPercent: reading.batteryPercent, lastSyncAt: reading.syncedAt });
+      setDevice({ ...device, connection: 'connected', deviceId: pod.id, name: pod.name, batteryPercent: reading.batteryPercent, origin: reading.origin, lastSyncAt: reading.syncedAt });
       setFlow('disconnected');
-    } catch {
-      if (alive.current) setFlow('error');
+    } catch (e) {
+      fail(e);
     }
   };
 
@@ -73,23 +82,28 @@ export default function Device() {
 
   const sync = async () => {
     setBusy(true);
-    const r = await deviceService.read(device.deviceId);
-    if (alive.current) {
-      setDevice({ ...device, batteryPercent: r.batteryPercent, lastSyncAt: r.syncedAt });
-      setBusy(false);
+    try {
+      const r = await deviceService.read(device.deviceId);
+      if (alive.current) setDevice({ ...device, batteryPercent: r.batteryPercent, origin: r.origin, lastSyncAt: r.syncedAt });
+    } catch (e) {
+      console.warn('Pod sync failed:', e);
+    } finally {
+      if (alive.current) setBusy(false);
     }
   };
 
   const stateLabel = connected
-    ? 'Connected (Demo)'
+    ? demo ? 'Connected (Demo)' : 'Connected'
     : { disconnected: 'Disconnected', scanning: 'Scanning…', found: 'Pod found', pairing: `Pairing… ${progress}%`, error: 'No pod found' }[flow];
 
   return (
     <Screen back title="Pod details">
       <View style={styles.hero}>
-        <View style={styles.centred}>
-          <DemoBadge label="Demo" />
-        </View>
+        {demo ? (
+          <View style={styles.centred}>
+            <DemoBadge label="Demo" />
+          </View>
+        ) : null}
         <PodGraphic size={140} connected={connected} />
         <View style={styles.status}>
           <ConnectionLink color={connected ? c.success : c.textMuted} connected={connected} />
@@ -127,7 +141,7 @@ export default function Device() {
               <Txt v="caption" muted>Pairing… {progress}%</Txt>
             </>
           ) : (
-            <Txt muted>No pod connected.</Txt>
+            <Txt muted>{flow === 'error' && error ? error : 'No pod connected.'}</Txt>
           )}
         </Card>
 
@@ -154,7 +168,13 @@ export default function Device() {
             </View>
           ))}
         </Card>
-        <Notice>Connection and battery are simulated. No Bluetooth is used.</Notice>
+        <Notice>
+          {!bleAvailable
+            ? 'Connection and battery are simulated. No Bluetooth is used.'
+            : connected && demo
+              ? 'Connected over Bluetooth. This pod sends simulated battery and event values (bench firmware, no sensors).'
+              : 'Connects over Bluetooth to a nearby LYRA Pod.'}
+        </Notice>
       </Section>
     </Screen>
   );

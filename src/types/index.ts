@@ -122,6 +122,8 @@ export interface DeviceStatus {
   deviceId: string;
   name: string;
   batteryPercent: number;
+  /** Origin byte of the pod's last status: 'simulated' for the mock pod and the bench firmware. */
+  origin: 'hardware' | 'simulated';
   lastSyncAt: number | null;
 }
 

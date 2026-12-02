@@ -7,6 +7,7 @@ export const initialDevice = (): DeviceStatus => ({
   deviceId: DEMO_DEVICE_ID,
   name: 'LYRA Pod',
   batteryPercent: 82, // mock value; MAX17048 is not connected
+  origin: 'simulated',
   lastSyncAt: Date.now(),
 });
 

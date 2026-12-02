@@ -5,12 +5,14 @@ export interface DiscoveredPod {
 
 export interface PodReading {
   batteryPercent: number;
+  /** Whether the pod measured this or simulated it; show simulated values as simulated. */
+  origin: 'hardware' | 'simulated';
   syncedAt: number;
 }
 
 /**
- * Contract for talking to the LYRA Pod. Replace mockDeviceService with a BLE-backed
- * implementation once the LYRA BLE protocol is defined; the UI only depends on this interface.
+ * Contract for talking to the LYRA Pod: bleDeviceService (../pod/ble) in native builds,
+ * mockDeviceService in Expo Go and web. The UI only depends on this interface.
  */
 export interface DeviceService {
   scan(): Promise<DiscoveredPod[]>;
@@ -18,4 +20,6 @@ export interface DeviceService {
   disconnect(podId: string): Promise<void>;
   /** Battery (MAX17048) and sync info. */
   read(podId: string): Promise<PodReading>;
+  /** Called when a paired pod drops the link (out of range, powered off). Returns the unsubscribe function. */
+  onDisconnected(listener: () => void): () => void;
 }

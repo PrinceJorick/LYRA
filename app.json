@@ -38,6 +38,12 @@
             "backgroundColor": "#000000"
           }
         }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "bluetoothAlwaysPermission": "LYRA uses Bluetooth to connect to your LYRA Pod."
+        }
       ]
     ],
     "extra": {

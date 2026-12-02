@@ -36,12 +36,12 @@ export default function Home() {
         <Card style={styles.pod}>
           <View style={styles.podRow}>
             <View style={styles.podText}>
-              <DemoBadge label="Demo" />
+              {device.origin !== 'hardware' ? <DemoBadge label="Demo" /> : null}
               <Txt v="h2">LYRA Pod</Txt>
               <View style={styles.status}>
                 <ConnectionLink color={connected ? c.success : c.textMuted} connected={connected} />
                 <Txt v="small" color={connected ? c.successText : c.textMuted} style={{ fontWeight: '600' }}>
-                  {connected ? 'Connected (Demo)' : 'Not connected'}
+                  {connected ? (device.origin === 'hardware' ? 'Connected' : 'Connected (Demo)') : 'Not connected'}
                 </Txt>
               </View>
               {connected ? (

@@ -6,7 +6,8 @@ import { initialDevice } from '../data/mockDevice';
 import { DEFAULT_ACTION_PLAN, sampleCheckIns, sampleEvents } from '../data/sampleData';
 import { nextEventId } from '../services/events';
 import { notificationService } from '../services/notifications';
-import { decodeDeviceStatus, decodeEventStatus, PayloadError, podLink, type PayloadOrigin } from '../services/pod';
+import { deviceService } from '../services/device';
+import { bleAvailable, decodeDeviceStatus, decodeEventStatus, PayloadError, podLink, type PayloadOrigin } from '../services/pod';
 import type {
   Caregiver, ContextLog, DeviceStatus, EventOutcome, NotificationPrefs, NotificationResult,
   DailyCheckIn, Observation, PossibleEvent, ReportStatus, ReviewStatus, ThemeMode,
@@ -36,7 +37,8 @@ interface State {
 
 type Action =
   | { type: 'device'; device: DeviceStatus }
-  | { type: 'podStatus'; batteryPercent: number; at: number }
+  | { type: 'podStatus'; batteryPercent: number; origin: PayloadOrigin; at: number }
+  | { type: 'podLost' }
   | { type: 'podAlert'; alert: PodAlert }
   | { type: 'podCancel'; eventId: number }
   | { type: 'addEvent'; event: PossibleEvent }
@@ -51,7 +53,8 @@ type Action =
 
 const init = (): State => ({
   podAlert: null,
-  device: initialDevice(),
+  // A BLE build starts disconnected: no pod is connected until the person pairs one.
+  device: bleAvailable ? { ...initialDevice(), connection: 'disconnected' } : initialDevice(),
   events: sampleEvents(),
   caregivers: mockCaregivers(),
   prefs: defaultPrefs(),
@@ -67,8 +70,10 @@ function reducer(s: State, a: Action): State {
       return { ...s, device: a.device };
     case 'podStatus': // only a paired pod updates the device card
       return s.device.connection === 'connected'
-        ? { ...s, device: { ...s.device, batteryPercent: a.batteryPercent, lastSyncAt: a.at } }
+        ? { ...s, device: { ...s.device, batteryPercent: a.batteryPercent, origin: a.origin, lastSyncAt: a.at } }
         : s;
+    case 'podLost':
+      return { ...s, device: { ...s.device, connection: 'disconnected' } };
     case 'podAlert':
       return { ...s, podAlert: a.alert };
     case 'podCancel':
@@ -147,7 +152,8 @@ function useValue() {
       podLink.subscribe(
         (bytes) => {
           try {
-            dispatch({ type: 'podStatus', batteryPercent: decodeDeviceStatus(bytes).batteryPercent, at: Date.now() });
+            const s = decodeDeviceStatus(bytes);
+            dispatch({ type: 'podStatus', batteryPercent: s.batteryPercent, origin: s.origin, at: Date.now() });
           } catch (e) {
             if (!(e instanceof PayloadError)) throw e;
             console.warn('Dropped pod status payload:', e.message);
@@ -170,6 +176,9 @@ function useValue() {
       ),
     [],
   );
+
+  // The pod dropped the link: never keep showing it as connected.
+  useEffect(() => deviceService.onDisconnected(() => dispatch({ type: 'podLost' })), []);
 
   const actions = useMemo(
     () => ({
