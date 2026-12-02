@@ -33,6 +33,7 @@
   --lane-x: #1F8A86;
   --lane-y: #C0702A;
   --lane-z: #64748B;
+  --lane-hr: #C2415C;
   --radius-s: 8px;
   --radius-m: 14px;
   --radius-l: 22px;
@@ -494,8 +495,8 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .rng button[aria-pressed="true"] { background: var(--violet); color: #fff; }
 @media (pointer: coarse) { .rng button { min-height: 44px; } }
 .scope-wrap { position: relative; padding: 8px 8px 4px; }
-#scope { width: 100%; height: 470px; display: block; }
-@media (max-width: 640px) { #scope { height: 430px; } }
+#scope { width: 100%; height: 540px; display: block; }
+@media (max-width: 640px) { #scope { height: 500px; } }
 .scope-foot { display: flex; gap: 16px; flex-wrap: wrap; padding: 10px 16px 14px; font-size: var(--step--1); color: var(--muted); border-top: 1px solid var(--hair); }
 .legend-dot { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
 .telemetry { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -586,7 +587,7 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .a-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--a-muted); }
 .a-pill { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 15px; background: var(--a-tint); color: var(--a-primary); }
 .a-pill[data-on="false"] { background: var(--a-inset); color: var(--a-muted); }
-#aSig { display: block; width: 100%; height: 228px; }
+#aSig { display: block; width: 100%; height: 338px; }
 .a-note { font-size: 12px; line-height: 16px; text-align: center; color: var(--a-muted); }
 .a-ev { display: flex; align-items: center; gap: 12px; min-height: 56px; }
 .a-ev-ic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--a-inset); color: var(--a-primary); }
@@ -885,6 +886,7 @@ footer .wrap { display: grid; gap: 14px; }
         <dl class="paths">
           <div><dt>Muscle</dt><dd>Electrodes, MyoWare 2.0, ESP32-S3 ADC</dd></div>
           <div><dt>Motion</dt><dd>BMI270 on I²C, with an interrupt line</dd></div>
+          <div><dt>Heart rate</dt><dd>Planned: MAX30102 pulse sensor on I²C, through a window in the base; not on the prototype</dd></div>
           <div><dt>Power</dt><dd>USB-C, BQ24074 charger, 500 mAh LiPo, TPS63031 3.3 V rail</dd></div>
           <div><dt>Battery level</dt><dd>MAX17048 fuel gauge on I²C</dd></div>
           <div><dt>Out</dt><dd>BLE to the phone; cancel switch and status LED on the pod</dd></div>
@@ -934,6 +936,7 @@ footer .wrap { display: grid; gap: 14px; }
         <li>Ethics approval</li>
         <li>Recordings from a real pod and envelope calibration</li>
         <li>Everyday false-alarm testing</li>
+        <li>A pulse sensor on the pod (heart rate)</li>
       </ul></div>
     </div>
 <div class="ev-grid">
@@ -973,6 +976,16 @@ footer .wrap { display: grid; gap: 14px; }
         <svg id="farChart" viewBox="0 0 520 330" role="img" aria-label="False alarm rate falls from about 48 to 57 per day at threshold 0.65 to under 0.4 at 0.97"></svg>
         <p class="small" style="margin-top:10px">Lower entry thresholds accept weaker windows, so ordinary movement completes three-window runs more often. Multimodal only: about 48 per 24 h at 0.65 and 0.49 at 0.95.</p>
       </div>
+    </div>
+    <div class="card pad" style="margin-top:20px">
+      <h3>Heart rate: an early check for the planned pulse sensor</h3>
+      <p class="small muted" style="margin:4px 0 12px">Hospital chest ECG in SeizeIT2, at each cross-validation alert: the change from a baseline (6 to 1 minutes before the alert) to the 30 s before it.</p>
+      <div class="facts">
+        <div><b>+67 bpm</b><span>median rise before alerts on detected seizures</span></div>
+        <div><b>+3 bpm</b><span>median rise before false alarms</span></div>
+        <div><b>22 of 22</b><span>detected seizures with a readable ECG rose by 20 bpm or more</span></div>
+      </div>
+      <p class="small" style="margin-top:12px">Early analysis, not validated: the cut-off was judged on the same data. The ECG was unreadable at 5 of 27 detections and 46 of 133 false alarms, so a missing heart rate must never cancel an alert. The pod has no pulse sensor yet; the demo above shows the hospital ECG.</p>
     </div>
     <details class="card inspect deep">
       <summary>Hard questions, straight answers</summary>
@@ -1077,14 +1090,16 @@ footer .wrap { display: grid; gap: 14px; }
             <button type="button" data-range="3600" aria-pressed="false">1 h</button>
           </div>
         </div>
-        <div class="scope-wrap"><canvas id="scope" role="img" aria-label="Simulated oscilloscope: envelope, accelerometer, gyroscope, clonic band and window score"></canvas></div>
+        <div class="scope-wrap"><canvas id="scope" role="img" aria-label="Simulated oscilloscope: envelope, accelerometer, gyroscope, clonic band, window score and hospital-ECG heart rate"></canvas></div>
         <div class="scope-foot">
           <span><i class="legend-dot" style="background:var(--lane-env)"></i>ENV</span>
           <span><i class="legend-dot" style="background:var(--lane-x)"></i>x axis</span>
           <span><i class="legend-dot" style="background:var(--lane-y)"></i>y axis</span>
           <span><i class="legend-dot" style="background:var(--lane-z)"></i>z axis</span>
+          <span><i class="legend-dot" style="background:var(--lane-hr)"></i>Heart rate</span>
           <span class="scope-key">Shaded band: newest 4 s window. Hatched: data gap.</span>
           <span class="scope-key">Score: the trained model, computed offline on recordings it did not train on.</span>
+          <span class="scope-key">Heart rate: the hospital chest ECG of the same recording, not the pod (a pulse sensor is planned). Gaps: the ECG was unreadable, often during shaking. The model never sees it.</span>
         </div>
         <div class="interp">
           <div class="ip">
@@ -1119,6 +1134,7 @@ footer .wrap { display: grid; gap: 14px; }
           <div><dt>IMU samples / window</dt><dd id="tImuN">– / 100</dd></div>
           <div><dt>Window / step</dt><dd>4 s / 2 s</dd></div>
           <div><dt>Model score</dt><dd id="tScore">–</dd></div>
+          <div><dt>Heart rate (ECG)</dt><dd id="tHr">–</dd></div>
           <div><dt>Threshold pair</dt><dd id="tPair">0.97 / 0.45</dd></div>
           <div><dt>Windows in a row</dt><dd id="tRun">0 / 3</dd></div>
           <div><dt>Window quality</dt><dd id="tQual">–</dd></div>
@@ -1162,8 +1178,8 @@ footer .wrap { display: grid; gap: 14px; }
                   <h5 class="a-h2">Live preview</h5>
                   <div class="a-card">
                     <div class="a-meta"><span id="aSigLabel">Resting</span><span class="a-pill" id="aSigRun" data-on="true">Live</span></div>
-                    <canvas id="aSig" width="957" height="684" aria-label="Simulated ENV and motion traces, last 10 seconds"></canvas>
-                    <p class="a-note">Simulated pod signals. Not a diagnosis.</p>
+                    <canvas id="aSig" width="957" height="1014" aria-label="Recorded ENV, motion and hospital-ECG heart-rate traces, last 10 seconds"></canvas>
+                    <p class="a-note">Recorded SeizeIT2 data, replayed. Heart rate from the hospital ECG, not the pod. Not a diagnosis.</p>
                   </div>
                 </div>
                 <div class="a-sec">
@@ -1289,7 +1305,8 @@ const S = Object.freeze({ IDLE: 'IDLE', ACC: 'ACCUMULATING', EVENT: 'POSSIBLE_EV
 
 /* Scenarios replay real SeizeIT2 hospital recordings (assets/seizeit2-demo.js, written by
    mlm/scripts/export_web_demo.py; Train/CV participants only): the simulated MyoWare ENV in uV at 50 Hz,
-   the calibrated 6-axis IMU at 25 Hz, and the trained model's real out-of-fold window scores. Nothing
+   the calibrated 6-axis IMU at 25 Hz, the trained model's real out-of-fold window scores, and heart rate
+   at 1 Hz from the same recording's hospital ECG (display only; the detector never reads it). Nothing
    is generated here; a segment loops when it ends. tau = time since the scenario started. */
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const smoothstep = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
@@ -1303,13 +1320,15 @@ function realScenario(id) {
     imu: (t, tau) => { const i = wrap(Math.floor(tau * REAL.imuHz), nI); return g.imu.map(ch => ch[i]); },
     /** The model's score for the recording window ending `tauEnd` s into the segment; null = the real window was unusable. */
     score: tauEnd => g.scores[wrap(Math.max(0, Math.round((tauEnd - g.scoreFirstEndS) / REAL.scoreStepS)), nS)] ?? null,
+    /** Heart rate in bpm at `tau` s into the segment; null = the ECG was unreadable there. */
+    hr: tau => g.hr[wrap(Math.floor(tau * REAL.hrHz), g.hr.length)] ?? null,
   };
 }
 const SCENARIOS = Object.fromEntries(['RESTING', 'ARM_MOTION', 'FOCAL', 'FBTCS'].map(id => [id, realScenario(id)]));
 
 class SignalSimulator {
   constructor() { this.reset(); }
-  reset() { this.scenario = 'RESTING'; this.scenarioStart = 0; this.gaps = []; this.env = []; this.imu = []; this.nextEnv = 0; this.nextImu = 0; }
+  reset() { this.scenario = 'RESTING'; this.scenarioStart = 0; this.gaps = []; this.env = []; this.imu = []; this.hr = []; this.nextEnv = 0; this.nextImu = 0; this.nextHr = 0; }
   setScenario(id, t) { this.scenario = id; this.scenarioStart = t; }
   injectGap(t) { this.gaps.push([t, t + CFG.GAP_INJECT_S]); }
   inGap(t) { for (const [a, b] of this.gaps) if (t >= a && t < b) return true; return false; }
@@ -1329,9 +1348,15 @@ class SignalSimulator {
         this.imu.push({ n, t: ts, v });
       }
     }
+    // Heart rate from the recording's hospital ECG, 1 Hz. Not a pod signal; the detector never reads it.
+    while (this.nextHr / REAL.hrHz < t) {
+      const n = this.nextHr++, ts = n / REAL.hrHz;
+      if (!this.inGap(ts)) this.hr.push({ n, t: ts, v: sc.hr(ts - this.scenarioStart) });
+    }
     const old = t - CFG.BUFFER_S;
     let i = 0; while (i < this.env.length && this.env[i].t < old) i++; if (i) this.env.splice(0, i);
     i = 0; while (i < this.imu.length && this.imu[i].t < old) i++; if (i) this.imu.splice(0, i);
+    i = 0; while (i < this.hr.length && this.hr[i].t < old) i++; if (i) this.hr.splice(0, i);
     this.gaps = this.gaps.filter(([, b]) => b > old);
   }
 }
@@ -1529,7 +1554,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const COLORS = { env: '#5E44D6', x: '#1F8A86', y: '#C0702A', z: '#64748B', hair: '#E2E0DB', ink: '#1D1D1F', muted: '#6E6E73', alert: '#B83A2A', warn: '#A86A12', info: '#2D6A9F' };
+const COLORS = { env: '#5E44D6', x: '#1F8A86', y: '#C0702A', z: '#64748B', hr: '#C2415C', hair: '#E2E0DB', ink: '#1D1D1F', muted: '#6E6E73', alert: '#B83A2A', warn: '#A86A12', info: '#2D6A9F' };
 const fmtT = t => `${t.toFixed(1)} s`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -1550,7 +1575,7 @@ let scopeRange = SCOPE_SPAN, lastSlowDraw = 0;
 /* History for the longer ranges: min and max per 0.1 s of what the simulator actually produced, up to 1 h.
    The engine keeps only 14 s of samples; time it never simulated stays empty, nothing is filled in. */
 const TREND_DT = 0.1, TREND_MAX = 36000;
-const trend = { e: [], i: [], w: [], envN: -1, imuN: -1 };
+const trend = { e: [], i: [], w: [], h: [], envN: -1, imuN: -1, hrN: -1 };
 function pushTrend(arr, k, vals) {
   const b = arr[arr.length - 1];
   if (!b || b.k !== k) { arr.push({ k, lo: vals.slice(), hi: vals.slice() }); if (arr.length > TREND_MAX + 1000) arr.splice(0, arr.length - TREND_MAX); return; }
@@ -1559,9 +1584,11 @@ function pushTrend(arr, k, vals) {
 function ingestTrend() {
   for (const s of sim.sig.env) if (s.n > trend.envN) { pushTrend(trend.e, Math.floor(s.t / TREND_DT), [s.v]); trend.envN = s.n; }
   for (const s of sim.sig.imu) if (s.n > trend.imuN) { pushTrend(trend.i, Math.floor(s.t / TREND_DT), s.v); trend.imuN = s.n; }
+  for (const s of sim.sig.hr) if (s.n > trend.hrN) { trend.h.push(s); trend.hrN = s.n; } // 1 Hz: kept as samples, up to 1 h
+  if (trend.h.length > TREND_MAX / 10 + 100) trend.h.splice(0, trend.h.length - TREND_MAX / 10);
 }
 sim.on((type, data) => {
-  if (type === 'reset') { trend.e = []; trend.i = []; trend.w = []; trend.envN = trend.imuN = -1; }
+  if (type === 'reset') { trend.e = []; trend.i = []; trend.w = []; trend.h = []; trend.envN = trend.imuN = trend.hrN = -1; }
   if (type === 'window') { trend.w.push(data.w); if (trend.w.length > 1900) trend.w.splice(0, 100); }
 });
 function drawLane(ctx, x0, y0, w, h, t0, t1, samples, pick, lo, hi, color) {
@@ -1569,7 +1596,9 @@ function drawLane(ctx, x0, y0, w, h, t0, t1, samples, pick, lo, hi, color) {
   let pen = false, lastN = null;
   for (const s of samples) {
     if (s.t < t0) continue;
-    const x = x0 + (s.t - t0) / (t1 - t0) * w, v = pick(s), y = y0 + h - (clamp(v, lo, hi) - lo) / (hi - lo) * h;
+    const v = pick(s);
+    if (v === null) { pen = false; continue; } // unreadable: leave a gap, never draw it as a value
+    const x = x0 + (s.t - t0) / (t1 - t0) * w, y = y0 + h - (clamp(v, lo, hi) - lo) / (hi - lo) * h;
     if (!pen || (lastN !== null && s.n !== lastN + 1)) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     pen = true; lastN = s.n;
   }
@@ -1605,11 +1634,12 @@ function drawScope() {
   ctx.clearRect(0, 0, w, h);
   const L = 62, R = 12, plotW = w - L - R, t1 = long ? sim.t : Math.max(sim.t, span), t0 = t1 - span;
   const lanes = [
-    { key: 'env', name: 'ENV', unit: 'µV', h: 0.22, lo: 0, hi: REAL.envDisplayMax },
-    { key: 'acc', name: 'ACC', unit: 'g', h: 0.2, lo: -1.6, hi: 1.8 },
-    { key: 'gyr', name: 'GYR', unit: 'deg/s', h: 0.2, lo: -350, hi: 350 },
-    { key: 'band', name: 'Clonic', unit: '1.5–5 Hz', h: 0.14, lo: 0, hi: 1 },
-    { key: 'score', name: 'Score', unit: 'model', h: 0.16, lo: 0, hi: 1 },
+    { key: 'env', name: 'ENV', unit: 'µV', h: 0.2, lo: 0, hi: REAL.envDisplayMax },
+    { key: 'acc', name: 'ACC', unit: 'g', h: 0.18, lo: -1.6, hi: 1.8 },
+    { key: 'gyr', name: 'GYR', unit: 'deg/s', h: 0.18, lo: -350, hi: 350 },
+    { key: 'band', name: 'Clonic', unit: '1.5–5 Hz', h: 0.12, lo: 0, hi: 1 },
+    { key: 'score', name: 'Score', unit: 'model', h: 0.15, lo: 0, hi: 1 },
+    { key: 'hr', name: 'HR', unit: 'bpm, ECG', h: 0.13, lo: 40, hi: 200 },
   ];
   const axisH = 20, gap = 10, usable = h - axisH - gap * (lanes.length - 1) - 6;
   let y = 4;
@@ -1667,6 +1697,11 @@ function drawScope() {
         ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.beginPath(); ctx.roundRect(px, ty - 10, tw + 10, 14, 7); ctx.fill(); // white pill: readable over score bars
         ctx.fillStyle = col; ctx.fillText(`${lab} ${v}`, tx, ty);
       }
+    }
+    if (ln.key === 'hr') {
+      drawLane(ctx, L, y, plotW, lh, t0, t1, trend.h, s => s.v, ln.lo, ln.hi, COLORS.hr);
+      const s = trend.h[trend.h.length - 1];
+      if (s) { ctx.fillStyle = s.v === null ? COLORS.muted : COLORS.hr; ctx.textAlign = 'right'; ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.fillText(s.v === null ? 'ECG unreadable' : `${s.v} bpm`, L + plotW - 4, y + 13); }
     }
     ctx.restore();
     y += lh + gap;
@@ -1749,6 +1784,8 @@ function renderTelemetry() {
   $('#tEnvN').textContent = w ? `${w.envN} / ${CFG.ENV_N}` : `– / ${CFG.ENV_N}`;
   $('#tImuN').textContent = w ? `${w.imuN} / ${CFG.IMU_N}` : `– / ${CFG.IMU_N}`;
   $('#tScore').textContent = w ? (w.score === null ? 'none (missing)' : w.score.toFixed(3)) : '–';
+  const hrS = sim.sig.hr[sim.sig.hr.length - 1];
+  $('#tHr').textContent = !hrS ? '–' : hrS.v === null ? 'unreadable' : `${hrS.v} bpm`;
   $('#tPair').textContent = sim.fsm.th.label;
   $('#tRun').textContent = `${sim.fsm.count} / ${CFG.CONSEC}`;
   $('#tQual').textContent = w ? (w.status === 'VALID' ? 'Valid' : 'Missing, held') : '–';
@@ -1819,17 +1856,18 @@ function smoothPath(ctx, pts) {
   ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
 }
 function drawPhoneSig() {
-  const W = 319, H = 228, PL = 34, PR = 10, TR = 96, GAP = 14, N = 100, SPAN = 10, ctx = sigCtx;
+  const W = 319, PL = 34, PR = 10, TR = 96, GAP = 14, H = TR * 3 + GAP * 2 + 22, N = 100, SPAN = 10, ctx = sigCtx;
+  const HR_MIN = 40, HR_MAX = 200, topHr = 2 * (TR + GAP); // the app's third track
   ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.clearRect(0, 0, W, H);
   const t0 = sim.t - SPAN, x = i => PL + (i / (N - 1)) * (W - PL - PR), y = (v, top) => top + TR - 6 - Math.min(1, Math.max(0, v)) * (TR - 12);
   const env = new Array(N).fill(null), mot = new Array(N).fill(null), bin = t => Math.floor(((t - t0) / SPAN) * N);
-  for (const s of sim.sig.env) { const i = bin(s.t); if (i >= 0 && i < N) env[i] = Math.max(env[i] ?? 0, s.v / 2); }
+  for (const s of sim.sig.env) { const i = bin(s.t); if (i >= 0 && i < N) env[i] = Math.max(env[i] ?? 0, s.v / REAL.envDisplayMax); } // uV, same scale as the scope
   for (const s of sim.sig.imu) { const i = bin(s.t); if (i >= 0 && i < N) mot[i] = Math.max(mot[i] ?? 0, Math.abs(Math.hypot(s.v[0], s.v[1], s.v[2]) - 1) / 1.2); }
   ctx.font = '10px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'right'; ctx.lineWidth = 1;
-  for (const top of [0, TR + GAP]) for (const v of [1, 0.5, 0]) {
+  for (const top of [0, TR + GAP, topHr]) for (const v of [1, 0.5, 0]) {
     const yy = y(v, top); ctx.strokeStyle = '#E4E4E7'; ctx.setLineDash([3, 4]);
     ctx.beginPath(); ctx.moveTo(PL, yy); ctx.lineTo(W - PR, yy); ctx.stroke();
-    ctx.fillStyle = '#63636D'; ctx.fillText(v.toFixed(1), PL - 6, yy + 3);
+    ctx.fillStyle = '#63636D'; ctx.fillText(top === topHr ? String(HR_MIN + v * (HR_MAX - HR_MIN)) : v.toFixed(1), PL - 6, yy + 3);
   }
   ctx.setLineDash([]);
   for (const [vals, top, col, rgb, w, a] of [[env, 0, '#0B7C75', '11,124,117', 2.2, 0.22], [mot, TR + GAP, '#C2415C', '194,65,92', 2, 0.18]]) {
@@ -1842,13 +1880,26 @@ function drawPhoneSig() {
       ctx.beginPath(); smoothPath(ctx, pts); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
     }
   }
-  ctx.fillStyle = '#6E56CF'; ctx.fillRect(W - PR - 1, 0, 1, TR * 2 + GAP);
-  ctx.fillStyle = '#E4E4E7'; ctx.fillRect(PL, TR * 2 + GAP + 2, W - PL - PR, 1);
+  // Heart rate (hospital ECG, 1 Hz): one path per run of readable, consecutive samples, as in the app
+  const hrRuns = []; let hrRun = [], lastN = null;
+  for (const s of sim.sig.hr) {
+    if (s.t < t0) continue;
+    if (s.v === null || (lastN !== null && s.n !== lastN + 1)) { if (hrRun.length) hrRuns.push(hrRun); hrRun = []; }
+    if (s.v !== null) hrRun.push([PL + ((s.t - t0) / SPAN) * (W - PL - PR), y((s.v - HR_MIN) / (HR_MAX - HR_MIN), topHr)]);
+    lastN = s.n;
+  }
+  if (hrRun.length) hrRuns.push(hrRun);
+  ctx.strokeStyle = ctx.fillStyle = '#6E56CF'; ctx.lineWidth = 2;
+  for (const pts of hrRuns) { ctx.beginPath(); if (pts.length > 1) { smoothPath(ctx, pts); ctx.stroke(); } else { ctx.arc(pts[0][0], pts[0][1], 1.5, 0, 7); ctx.fill(); } }
+  ctx.fillStyle = '#6E56CF'; ctx.fillRect(W - PR - 1, 0, 1, TR * 3 + GAP * 2);
+  ctx.fillStyle = '#E4E4E7'; ctx.fillRect(PL, TR * 3 + GAP * 2 + 2, W - PL - PR, 1);
   ctx.fillStyle = '#63636D'; ctx.textAlign = 'center';
   for (const s of [8, 6, 4, 2]) ctx.fillText(`−${s}s`, PL + ((SPAN - s) / SPAN) * (W - PL - PR), H - 6);
   ctx.textAlign = 'left'; ctx.font = '700 11px ' + getComputedStyle(document.body).fontFamily; if ('letterSpacing' in ctx) ctx.letterSpacing = '0.4px';
   ctx.fillStyle = '#0B7C75'; ctx.fillText('ENV · sEMG envelope', PL + 6, 13);
   ctx.fillStyle = '#C2415C'; ctx.fillText('MOTION · accelerometer', PL + 6, TR + GAP + 13);
+  const bpm = sim.sig.hr[sim.sig.hr.length - 1]?.v ?? null;
+  ctx.fillStyle = '#6E56CF'; ctx.fillText(`HR · hospital ECG · ${bpm !== null ? `${bpm} bpm` : 'unreadable'}`, PL + 6, topHr + 13);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   const label = SCENARIOS[sim.sig.scenario].label, run = $('#aSigRun');
   if ($('#aSigLabel').textContent !== label) $('#aSigLabel').textContent = label;
@@ -1978,6 +2029,10 @@ document.addEventListener('keydown', e => {
 /* One simulation, one set of IDs: its controls, scope and phone sit on the dashboard and move into the lab view while that is open. */
 const labBlock = $('.lab'), labSlot = $('#simulator .notice'), dashTest = $('#dashTest');
 dashTest.append(labBlock);
+/* The phone opens on its Live preview, so all three tracks (ENV, motion, heart rate) sit above the tab bar. */
+const appScroll = $('#appScroll'), previewSec = $('#aSig').closest('.a-sec');
+const showPreview = () => requestAnimationFrame(() => { appScroll.scrollTop = previewSec.offsetTop - appScroll.offsetTop - 12; });
+showPreview();
 /* The phone is laid out at its real 417 × 876 size (393 × 852 pt screen) and zoomed to fit, so the app keeps true iPhone proportions on any screen. */
 const phoneEl = $('.phone'), labSide = $('.lab-side'), podRow = $('.podbtn-wrap');
 function fitPhone() {
@@ -1995,7 +2050,7 @@ function simWake() { lastFrame = performance.now(); if (sim.t === 0) for (let i 
 document.addEventListener('lyra:view', e => {
   if (e.detail.name !== 'lab') return;
   labOpen = e.detail.open; if (labOpen) labSlot.after(labBlock); else dashTest.append(labBlock);
-  fitPhone();
+  fitPhone(); showPreview();
   simWake();
 });
 new IntersectionObserver(([en]) => { dashOn = en.isIntersecting; if (dashOn) simWake(); }).observe(dashTest);

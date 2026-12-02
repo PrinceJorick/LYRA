@@ -9,6 +9,9 @@ synthetic scenario generators. Train/CV participants only: the held-out test set
 - Window scores come from the cross-validation fold model that did not train on that participant,
   with the deployed configuration (multimodal model, unimodal fallback; same calls as the Stage 4 CV
   re-run that reproduced 27/30 detected). Unusable windows export as null, never as a guessed score.
+- Heart rate (bpm, 1 Hz) comes from the hospital chest ECG of the same recording, with the R-peak rules
+  of export_signal_excerpt.heart_rate; null where the ECG is unreadable. It is not a pod signal, and the
+  model never sees it. Needs the run's *_ecg.edf in mlm/data/seizeit2/<sub>/ses-01/ecg/.
 
 Segments (rules, so they are not hand-picked by eye):
   FBTCS     sub-017 run-01 seizure, from 20 s before the CV alert to 40 s after the annotated end.
@@ -34,6 +37,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 import train_stage4 as t4  # noqa: E402
+from export_signal_excerpt import heart_rate  # noqa: E402
 from lyra_mlm.confirmation import ConfirmationConfig  # noqa: E402
 from lyra_mlm.preprocess import raw_to_simulated_env  # noqa: E402
 from lyra_mlm.seizeit2 import SeizeIT2Adapter  # noqa: E402
@@ -43,7 +47,7 @@ from lyra_mlm.training import (SUPPRESSED, TRACKS, confirm, fallback_status, sei
 FBTCS_RID = "sub-017_ses-01_task-szMonitoring_run-01"
 FOCAL_RID, FOCAL_ONSET = "sub-038_ses-01_task-szMonitoring_run-07", 86416.0
 ENTRY, REST_MAX, SEG_S, CLEAR_S = 0.97, 0.45, 120.0, 600.0
-ENV_HZ, IMU_HZ, STEP_S = 50, 25, 2.0
+ENV_HZ, IMU_HZ, HR_HZ, STEP_S = 50, 25, 1, 2.0
 OUT = t4.ROOT.parent / "web-app" / "assets" / "seizeit2-demo.js"
 
 
@@ -147,6 +151,8 @@ def main() -> None:
         n_env, n_imu = int(p["dur"] * ENV_HZ), int(p["dur"] * IMU_HZ)
         e = on_grid(env.timestamps, np.asarray(env.values, float).reshape(-1, 1), p["t0"], n_env, ENV_HZ)[:, 0]
         m = on_grid(r.imu.timestamps, np.asarray(r.imu.values, float), p["t0"], n_imu, IMU_HZ)
+        ecg = t4.DATA / "seizeit2" / p["rid"].split("_")[0] / "ses-01" / "ecg" / f"{p['rid']}_ecg.edf"
+        hr = heart_rate(ecg, p["t0"] + np.arange(int(p["dur"] * HR_HZ)) / HR_HZ)
         s = sc[p["rid"]]
         w = (s["end_s"] > p["t0"]) & (s["end_s"] <= p["t0"] + p["dur"])
         alerted = bool(((s["alerts"] > p["t0"]) & (s["alerts"] <= p["t0"] + p["dur"])).any())
@@ -156,17 +162,21 @@ def main() -> None:
             "durS": p["dur"], "alertedInCv": alerted,
             "env": np.round(e, 1).tolist(),
             "imu": [np.round(m[:, c], 3 if c < 3 else 1).tolist() for c in range(6)],
+            "hr": hr,
             "scoreFirstEndS": round(float(s["end_s"][w][0] - p["t0"]), 2),
             "scores": [None if np.isnan(v) else round(float(v), 3) for v in s["score"][w]],
         }
         print(f"{key}: {p['rid']} t0={p['t0']:.0f} dur={p['dur']:.0f}s windows={int(w.sum())} "
-              f"top={np.nanmax(s['score'][w]):.3f} alerted={alerted}")
+              f"top={np.nanmax(s['score'][w]):.3f} alerted={alerted} hr={sum(v is not None for v in hr)}/{len(hr)}")
 
     all_env = np.concatenate([g["env"] for g in segments.values()])
     payload = {
         "source": "SeizeIT2 (OpenNeuro ds005873), Train/CV participants only",
         "generated": date.today().isoformat(),
         "envUnit": "uV", "accUnit": "g", "gyrUnit": "deg/s", "envHz": ENV_HZ, "imuHz": IMU_HZ, "scoreStepS": STEP_S,
+        "hrHz": HR_HZ,
+        "hrNote": "Heart rate from the hospital chest ECG of the same recording, not from the pod (a pulse sensor "
+                  "is planned). Gaps: the ECG was unreadable, often during shaking.",
         "envDisplayMax": float(np.ceil(np.percentile(all_env, 99.5) / 100) * 100),  # top of the ENV plot lane
         "scoreNote": "Out-of-fold scores of the deployed configuration (multimodal RF with unimodal fallback), "
                      "computed offline by the cross-validation model that never trained on this participant.",
