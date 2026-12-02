@@ -9,6 +9,9 @@ export interface Excerpt {
   eventSeconds: number;
   env: number[]; // 0..1 a.u.
   motion: number[]; // 0..1 a.u.
+  /** Heart rate in bpm from the same run's chest ECG; null where the ECG is unreadable. Not from the pod. */
+  hr?: (number | null)[];
+  hrNote?: string;
 }
 
 export const EXCERPT = data as Excerpt;

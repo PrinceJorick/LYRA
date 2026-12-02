@@ -132,6 +132,7 @@ function ReplaySignal() {
         eventInWindow={eventInWindow}
         eventStartIdx={onsetRel}
         eventEndIdx={offsetRel}
+        hr={frame.hr}
       />
 
       <Controls run={run} onStart={manual(sim.start)} onPause={sim.pause} onResume={sim.resume} onReset={manual(sim.reset)} />
@@ -140,6 +141,7 @@ function ReplaySignal() {
         {podDriven
           ? 'Simulation started by the pod: recorded SeizeIT2 data, rescaled. Not a reading from the pod. Not a diagnosis.'
           : 'Recorded SeizeIT2 data, rescaled. Not a diagnosis.'}
+        {' Heart rate comes from the hospital chest ECG, not the pod (a pulse sensor is planned). Gaps: the ECG was unreadable, often during shaking.'}
       </Text>
     </Card>
   );

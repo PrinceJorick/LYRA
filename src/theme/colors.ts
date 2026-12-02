@@ -21,6 +21,8 @@ export interface Palette {
   emg: string;
   /** Motion (IMU) trace. Complements emg. */
   motion: string;
+  /** Heart-rate trace (hospital ECG in the replay). Text-safe on the surface. */
+  heart: string;
   /** Seizure-pattern colour coding. Text-safe on the surface and on the needs-review tint. */
   patternTonicClonic: string;
   patternTonic: string;
@@ -57,6 +59,7 @@ export const LIGHT: Palette = {
   onPrimary: '#FFFFFF',
   emg: '#0B7C75',
   motion: '#C2415C',
+  heart: '#6E56CF',
   patternTonicClonic: '#B42318',
   patternTonic: '#8C5F00',
   patternClonic: '#1D5FBF',
@@ -92,6 +95,7 @@ export const DARK: Palette = {
   onPrimary: '#FFFFFF',
   emg: '#5EEAD4',
   motion: '#FF8FB1',
+  heart: '#BAA7FF',
   patternTonicClonic: '#FF8A80',
   patternTonic: '#F5C866',
   patternClonic: '#8AB8FF',

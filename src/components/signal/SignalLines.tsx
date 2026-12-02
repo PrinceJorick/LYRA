@@ -16,6 +16,8 @@ interface Props {
   eventEndIdx: number;
   /** Live pod mode: track names, tick labels (top, middle, bottom) and sample spacing. Default: the replay. */
   live?: { labels: [string, string]; ticks: [string[], string[]]; stepSeconds: number };
+  /** Replay only: heart rate in bpm from the hospital ECG, null where unreadable. Adds a third track. */
+  hr?: (number | null)[];
 }
 
 const PAD_L = 34;
@@ -23,6 +25,8 @@ const PAD_R = 10;
 const TRACK_H = 96;
 const GAP = 14;
 const AXIS_H = 22;
+const HR_MIN = 40; // bpm at the bottom of the heart-rate track
+const HR_MAX = 200;
 
 /** Smooth spline through points (quadratic segments between midpoints). */
 function smooth(pts: [number, number][]): string {
@@ -41,15 +45,18 @@ function smooth(pts: [number, number][]): string {
  * Stacked line tracks in the style of a multi-channel trace monitor: ENV and MOTION share a time
  * axis, a shaded band marks the annotated event, and 0.0 / 0.5 / 1.0 ticks are exact.
  */
-export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartIdx, eventEndIdx, live }: Props) {
+export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartIdx, eventEndIdx, live, hr }: Props) {
   const STEP = live?.stepSeconds ?? EXCERPT.stepSeconds;
   const every = WINDOW * STEP > 10 ? 5 : 1; // time label spacing in seconds
   const c = useTheme();
-  const t = { env: c.emg, motion: c.motion, grid: c.divider, tick: c.textMuted, band: c.tint, playhead: c.primary, muted: c.textMuted };
+  const t = { env: c.emg, motion: c.motion, heart: c.heart, grid: c.divider, tick: c.textMuted, band: c.tint, playhead: c.primary, muted: c.textMuted };
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
-  const H = TRACK_H * 2 + GAP + AXIS_H;
+  const tracks = hr ? 3 : 2;
+  const PLOT_H = TRACK_H * tracks + GAP * (tracks - 1);
+  const H = PLOT_H + AXIS_H;
   const plotW = Math.max(0, width - PAD_L - PAD_R);
+  const bpmNow = hr?.[hr.length - 1] ?? null;
 
   const geo = useMemo(() => {
     if (!width) return null;
@@ -62,14 +69,27 @@ export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartId
       const area = `${line} L${x(vals.length - 1)},${base} L${x(0)},${base} Z`;
       return { line, area, head: pts[pts.length - 1] };
     };
+    // Heart rate: one path per run of readable samples, so unreadable stretches stay visible gaps.
+    const topHr = 2 * (TRACK_H + GAP);
+    const hrRuns: string[] = [];
+    let run: [number, number][] = [];
+    (hr ?? []).forEach((v, i) => {
+      if (v != null) run.push([x(i), y((v - HR_MIN) / (HR_MAX - HR_MIN), topHr)]);
+      if ((v == null || i === hr!.length - 1) && run.length) {
+        hrRuns.push(run.length > 1 ? smooth(run) : `M${run[0][0].toFixed(1)},${run[0][1].toFixed(1)} h0.1`);
+        run = [];
+      }
+    });
     return {
       env: build(env, 0),
       motion: build(motion, TRACK_H + GAP),
+      hrRuns,
       x,
       topEnv: 0,
       topMotion: TRACK_H + GAP,
+      topHr,
     };
-  }, [width, plotW, env, motion]);
+  }, [width, plotW, env, motion, hr]);
 
   // time labels every 5 s of recording, relative to the window's right edge
   const labels = useMemo(() => {
@@ -87,7 +107,12 @@ export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartId
   const bandX1 = geo ? geo.x(Math.min(WINDOW - 1, eventEndIdx)) : 0;
 
   return (
-    <View onLayout={onLayout} style={{ height: H }} accessibilityLabel={live ? 'Live pod sensor traces' : 'Recorded signal traces, replayed'}>
+    <View
+      onLayout={onLayout}
+      style={{ height: H }}
+      accessibilityLabel={live ? 'Live pod sensor traces'
+        : `Recorded signal traces, replayed${hr ? `. Heart rate from hospital ECG: ${bpmNow != null ? `${bpmNow} beats per minute` : 'unreadable'}` : ''}`}
+    >
       {geo && (
         <Svg width={width} height={H}>
           <Defs>
@@ -102,12 +127,13 @@ export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartId
           </Defs>
 
           {eventInWindow && (
-            <Rect x={bandX0} y={0} width={Math.max(0, bandX1 - bandX0)} height={TRACK_H * 2 + GAP} fill={t.band} />
+            <Rect x={bandX0} y={0} width={Math.max(0, bandX1 - bandX0)} height={PLOT_H} fill={t.band} />
           )}
 
           {[
             { top: geo.topEnv, label: 'ENV', vals: [1, 0.5, 0], ticks: live?.ticks[0] },
             { top: geo.topMotion, label: 'MOTION', vals: [1, 0.5, 0], ticks: live?.ticks[1] },
+            ...(hr ? [{ top: geo.topHr, label: 'HR', vals: [1, 0.5, 0], ticks: [`${HR_MAX}`, `${(HR_MAX + HR_MIN) / 2}`, `${HR_MIN}`] }] : []),
           ].map((tr) =>
             tr.vals.map((v, k) => {
               const yy = tr.top + TRACK_H - 6 - v * (TRACK_H - 12);
@@ -124,9 +150,12 @@ export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartId
           <Path d={geo.env.line} stroke={t.env} strokeWidth={2.2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
           <Path d={geo.motion.area} fill="url(#motFill)" />
           <Path d={geo.motion.line} stroke={t.motion} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+          {geo.hrRuns.map((d, k) => (
+            <Path key={`hr${k}`} d={d} stroke={t.heart} strokeWidth={2.2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+          ))}
 
-          <Rect x={width - PAD_R - 1} y={0} width={1} height={TRACK_H * 2 + GAP} fill={t.playhead} />
-          <Line x1={PAD_L} x2={width - PAD_R} y1={TRACK_H * 2 + GAP + 2} y2={TRACK_H * 2 + GAP + 2} stroke={t.grid} strokeWidth={1} />
+          <Rect x={width - PAD_R - 1} y={0} width={1} height={PLOT_H} fill={t.playhead} />
+          <Line x1={PAD_L} x2={width - PAD_R} y1={PLOT_H + 2} y2={PLOT_H + 2} stroke={t.grid} strokeWidth={1} />
           {labels.map((l) => (
             <SvgText key={l.text} x={l.x} y={H - 6} fill={t.tick} fontSize={10} textAnchor="middle">{l.text}</SvgText>
           ))}
@@ -135,6 +164,11 @@ export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartId
       {/* track names inside the plot, top-left, as in multi-channel monitors */}
       <Text style={[styles.track, { top: 2, left: PAD_L + 6, color: t.env }]}>{live?.labels[0] ?? 'ENV · sEMG envelope'}</Text>
       <Text style={[styles.track, { top: TRACK_H + GAP + 2, left: PAD_L + 6, color: t.motion }]}>{live?.labels[1] ?? 'MOTION · accelerometer'}</Text>
+      {hr ? (
+        <Text style={[styles.track, { top: 2 * (TRACK_H + GAP) + 2, left: PAD_L + 6, color: t.heart }]}>
+          {`HR · hospital ECG · ${bpmNow != null ? `${bpmNow} bpm` : 'unreadable'}`}
+        </Text>
+      ) : null}
     </View>
   );
 }

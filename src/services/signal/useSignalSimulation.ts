@@ -14,6 +14,7 @@ export type RunState = 'idle' | 'running' | 'paused' | 'done';
 export interface SimFrame {
   env: number[]; // oldest -> newest, 0..1
   motion: number[];
+  hr: (number | null)[]; // bpm from the hospital ECG; null = unreadable or before the recording
   tSeconds: number; // position relative to annotated onset
   index: number;
   pipeline: PipelineState;
@@ -111,10 +112,12 @@ function frameAt(index: number): SimFrame {
   const from = Math.max(0, i - WINDOW + 1);
   const env = EXCERPT.env.slice(from, i + 1);
   const motion = EXCERPT.motion.slice(from, i + 1);
+  const hr = EXCERPT.hr?.slice(from, i + 1) ?? new Array<null>(env.length).fill(null);
   const pad = WINDOW - env.length;
   return {
     env: pad ? [...new Array<number>(pad).fill(0), ...env] : env,
     motion: pad ? [...new Array<number>(pad).fill(0), ...motion] : motion,
+    hr: pad ? [...new Array<null>(pad).fill(null), ...hr] : hr,
     tSeconds: i * EXCERPT.stepSeconds - EXCERPT.onsetSeconds,
     index: i,
     pipeline: pipelineFor(i),
