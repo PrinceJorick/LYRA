@@ -30,6 +30,14 @@ const tone = (c: Palette, s: TableStatus) =>
   })[s];
 
 export const startOfDay = (ts: number) => addDays(ts, 0);
+
+/** "2:18a" for the narrow week columns. */
+const shortTime = (ts: number) => {
+  const d = new Date(ts);
+  const h = d.getHours();
+  return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}${h < 12 ? 'a' : 'p'}`;
+};
+const SHORT_STATUS: Record<TableStatus, string> = { needs_review: 'Review', reviewed: 'Reviewed', canceled: 'Cancelled' };
 /** Sunday that starts the week holding `ts`. */
 const weekStart = (ts: number) => addDays(ts, -new Date(ts).getDay());
 const minuteOfDay = (ts: number) => {
@@ -254,7 +262,7 @@ function WeekGrid({
   start, events, now, onDay, selected, onOpen,
 }: { start: number; events: PossibleEvent[]; now: number; onDay: (ts: number) => void; selected: number | null; onOpen: (id: string) => void }) {
   const c = useTheme();
-  const [WEEK_HOUR, setHour] = useState(16);
+  const [WEEK_HOUR, setHour] = useState(20);
   const pinch = usePinch(setHour);
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   const today = dayKey(now);
@@ -288,7 +296,7 @@ function WeekGrid({
       </View>
       <View style={styles.zoomRow}>
         <Text style={[styles.keyText, { color: c.textMuted, flex: 1 }]} accessibilityLabel={said ? `Records this week: ${said}` : 'No records this week'}>
-          Tap a mark to open it. Pinch to zoom.
+          Tap an event to open it. Pinch to zoom.
         </Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" disabled={WEEK_HOUR <= ZOOM.min} onPress={() => setHour(Math.max(ZOOM.min, WEEK_HOUR - ZOOM.step))} style={[styles.zoomBtn, { backgroundColor: c.inset, opacity: WEEK_HOUR <= ZOOM.min ? 0.4 : 1 }]}>
           <Minus size={16} color={c.text} />
@@ -312,17 +320,22 @@ function WeekGrid({
               {events
                 .filter((e) => e.timestamp >= ts && e.timestamp < addDays(ts, 1))
                 .map((e) => {
-                  const top = Math.min(Math.max((minuteOfDay(e.timestamp) / DAY_MIN) * 24 * WEEK_HOUR - 5, 0), 24 * WEEK_HOUR - 10);
+                  // A block like the day view's: time and status on the event's colour, the whole block opens it.
+                  const blockH = WEEK_HOUR >= 28 ? 40 : 30;
+                  const top = Math.min(Math.max((minuteOfDay(e.timestamp) / DAY_MIN) * 24 * WEEK_HOUR, 0), 24 * WEEK_HOUR - blockH);
+                  const st = tableStatus(e);
+                  const t = tone(c, st);
                   return (
-                    // The visible mark is small; the touch area is a full 44 pt row centred on it.
                     <Pressable
                       key={e.id}
                       accessibilityRole="button"
-                      accessibilityLabel={`${EVENT_LABEL}, ${WEEKDAYS[new Date(e.timestamp).getDay()]} ${formatTime(e.timestamp)}, ${tableStatusLabel[tableStatus(e)]}`}
+                      accessibilityLabel={`${EVENT_LABEL}, ${WEEKDAYS[new Date(e.timestamp).getDay()]} ${formatTime(e.timestamp)}, ${tableStatusLabel[st]}`}
                       onPress={() => onOpen(e.id)}
-                      hitSlop={{ top: 17, bottom: 17 }}
-                      style={({ pressed }) => [styles.mark, { top, backgroundColor: tone(c, tableStatus(e)).mark, opacity: pressed ? 0.6 : 1, transform: [{ scaleY: pressed ? 1.3 : 1 }] }]}
-                    />
+                      style={({ pressed }) => [styles.weekBlock, { top, height: blockH, backgroundColor: t.bg, borderLeftColor: t.mark, opacity: pressed ? 0.7 : 1 }]}
+                    >
+                      <Text style={[styles.weekBlockTime, { color: c.text }]} numberOfLines={1}>{shortTime(e.timestamp)}</Text>
+                      {WEEK_HOUR >= 28 ? <Text style={[styles.weekBlockStatus, { color: t.fg }]} numberOfLines={1}>{SHORT_STATUS[st]}</Text> : null}
+                    </Pressable>
                   );
                 })}
               {dayKey(ts) === today ? <NowLine top={(minuteOfDay(now) / DAY_MIN) * 24 * WEEK_HOUR} /> : null}
@@ -428,6 +441,9 @@ const styles = StyleSheet.create({
   line: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
   column: { flex: 1 },
   mark: { position: 'absolute', left: 3, right: 3, height: 10, borderRadius: 5 },
+  weekBlock: { position: 'absolute', left: 2, right: 2, borderRadius: 6, borderLeftWidth: 3, paddingHorizontal: 3, justifyContent: 'center' },
+  weekBlockTime: { fontSize: 10, fontWeight: '700' },
+  weekBlockStatus: { fontSize: 9, fontWeight: '600' },
   block: {
     position: 'absolute', height: BLOCK_H, borderRadius: radius.sm, paddingHorizontal: space.sm,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm,

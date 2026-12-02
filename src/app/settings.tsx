@@ -46,7 +46,7 @@ export default function Settings() {
 
       <Section title="About">
         <Card>
-          <KeyValue label="Version" value="0.4.2" />
+          <KeyValue label="Version" value="0.4.3" />
           <Divider />
           <NavRow left={icon(ShieldCheck)} title="Scope and safety" onPress={() => router.push('/about')} />
           <Divider />

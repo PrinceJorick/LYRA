@@ -1,6 +1,6 @@
 # LYRA: handoff for the next AI agent (or developer)
 
-Last updated 2026-12-02 (app 0.4.2, dashboard live). Read this first, then `AGENTS.md` (Expo rules), then the doc for
+Last updated 2026-12-02 (app 0.4.3, dashboard live). Read this first, then `AGENTS.md` (Expo rules), then the doc for
 the area you touch. `PROGRESS.md` is the session log; `context.md` is the long research and decision record
 (decisions D1–D24, changelog at the end).
 
@@ -90,7 +90,7 @@ Gotchas:
 | LYRA Cloud: auth, RLS, Realtime, audit, account deletion, delete_my_account | Done | 26 PGlite + 18 hosted tests; phone↔web round trip, offline queue verified on the phone |
 | Care Dashboard | Live | browser checks at 390/1280 px, light/dark |
 | Caregiver alerts: dashboard online, SIM SMS (Android) / composer (iOS) offline | Implemented | SIM SMS never actually sent (needs consent + a real recipient) |
-| Gemma 4 E2B/E4B on-device assistant | Implemented (0.4.0) | **download/answer not yet verified on a phone** |
+| Gemma 4 E2B/E4B on-device assistant | Done | user confirmed it works on the Xiaomi 14T (E2B) |
 | Onboarding (Bluetooth/background, battery, notifications) | Done | walked through on the Xiaomi 14T: permissions granted, LYRA in the doze whitelist |
 | Sign-in redesign (phone + web), eye button, password reset | Done | phone eye toggle + sign-in verified; web reset email flow not exercised end to end |
 | iOS | Not built (user said don't build yet) | — |
@@ -98,9 +98,11 @@ Gotchas:
 
 ## 6. Alert vibration
 
-`src/services/alertHaptics.ts`: on a possible event, three strong 500 ms pulses (250 ms gaps); then a heavy tap each
-second, a double tap in the last 3 seconds; a 700 ms buzz when the countdown ends; vibration stops with one light
-haptic on cancel. The background notification channel (`lyra_alerts_v2`) uses the same 3-pulse pattern. Care → Alert
+`src/services/alertHaptics.ts`: on a possible event, three strong 500 ms pulses (250 ms gaps); then an 80 ms pulse each
+second, a double pulse in the last 3 seconds; a 700 ms buzz when the countdown ends; vibration stops with one short
+pulse on cancel. Android vibrates through `LyraNative.vibrateAlarm` with **alarm usage**: plain RN `Vibration` /
+expo-haptics did nothing on the HyperOS test phone (silent / Do Not Disturb / touch haptics off drop vibrations without
+a usage). The background notification channel (`lyra_alerts_v2`) uses the same 3-pulse pattern. Care → Alert
 settings → *Vibrate during alerts* (default on). iOS has fixed-length vibrations; it gets the same rhythm.
 
 ## 7. Demo data

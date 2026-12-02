@@ -27,6 +27,9 @@ interface LyraNativeModule {
   openAppSettings(): boolean;
   requestNotifications?(): Promise<boolean>; // iOS only; Android asks through PermissionsAndroid
   notify(id: number, title: string, body: string): boolean;
+  /** Android: vibration flagged as an alarm (still felt on silent / Do Not Disturb). [wait, on, wait, on, …] ms. */
+  vibrateAlarm(pattern: number[]): boolean;
+  cancelVibration(): void;
   smsStatus(): SmsStatus;
   sendSms(key: string, to: string, body: string, subscriptionId: number | null): Promise<SmsResult>;
   smsDelivery(key: string): 'delivered' | 'failed' | null;

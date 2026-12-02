@@ -20,8 +20,8 @@ Demo-pod alerts never send anything.
 
 ## On the wearer's phone
 
-The countdown vibrates so it is felt on silent or in a pocket: three strong 500 ms pulses, a heavy tap each second, a
-double tap in the last 3 seconds, a 700 ms buzz when it ends; cancelling stops it. In the background the alert
+The countdown vibrates so it is felt on silent or in a pocket: three strong 500 ms pulses, a short pulse each second, a
+double pulse in the last 3 seconds, a 700 ms buzz when it ends; cancelling stops it. In the background the alert
 notification vibrates with the same 3-pulse pattern. Off: Care → Alert settings → *Vibrate during alerts*.
 
 ## What each state means
