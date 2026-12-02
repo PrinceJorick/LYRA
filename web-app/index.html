@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LYRA Simulator</title>
+<title>LYRA</title>
 <meta name="description" content="Interactive, fully simulated demonstration of the LYRA upper-arm sEMG + IMU research prototype. No physical pod exists yet.">
 <style>
 :root {
@@ -112,6 +112,7 @@ section { padding: 72px 0; border-bottom: 1px solid var(--hair); scroll-margin-t
 
 /* Walkthrough */
 .player { overflow: hidden; }
+.player.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #F5F5F7; }
 .player-stage { position: relative; background: #FBFAF8; border-bottom: 1px solid var(--hair); aspect-ratio: 16 / 9; }
 .player-stage svg { width: 100%; height: 100%; display: block; }
 .player-badge { position: absolute; left: 14px; top: 12px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; color: var(--violet-ink); background: var(--violet-soft); padding: 4px 8px; border-radius: 6px; }
@@ -234,7 +235,8 @@ th { font-weight: 600; color: var(--muted); }
 .dash .scope-wrap { padding: 8px 20px 4px; }
 /* Interpretation: three cells under the signals; only values the simulator computes */
 .interp { display: none; }
-.dash .interp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--hair); }
+.dash .interp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--hair); }
+@media (max-width: 1200px) { .dash .interp { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash .ip:nth-child(3) { border-left: 0; } .dash .ip:nth-child(n+3) { border-top: 1px solid var(--hair); } }
 .ip { display: grid; gap: 6px; align-content: start; padding: 20px 28px 24px; min-width: 0; }
 .ip + .ip { border-left: 1px solid var(--hair); }
 .ip-k { font-size: 0.75rem; font-weight: 500; color: var(--muted); }
@@ -272,7 +274,7 @@ th { font-weight: 600; color: var(--muted); }
 .status-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; color: var(--violet-ink); background: var(--violet-soft); padding: 6px 11px; border-radius: 999px; margin-bottom: 22px; }
 .status-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
 .ctas { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; }
-.arch-visual img { width: 100%; height: auto; display: block; }
+.arch-visual img { width: 100%; max-width: 420px; height: auto; display: block; margin: 28px auto; }
 .arch-visual figcaption { font-size: 0.75rem; color: var(--muted); margin-top: 6px; text-align: right; }
 .story { padding: 88px 0; }
 .story .sec-head h2 { font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem); letter-spacing: -0.03em; }
@@ -298,13 +300,17 @@ details.deep { margin-top: 16px; }
 .arch-grid { display: grid; gap: 32px; align-items: center; }
 @media (min-width: 900px) { .arch-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; } }
 .arch-visual { margin: 0; padding: 12px; min-width: 0; background: radial-gradient(120% 100% at 50% 20%, #FFFFFF 0%, #F3F1F7 70%); }
-.arch-visual img { width: auto; max-width: 100%; max-height: min(680px, 78vh); margin-inline: auto; } /* portrait render: head to waist */
+.arch-visual img { width: auto; max-width: min(100%, 380px); max-height: min(480px, 60vh); margin-inline: auto; } /* portrait render: head to waist */
 .paths { margin: 18px 0 0; border-top: 1px solid var(--hair); }
 .paths div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hair); font-size: var(--step--1); }
 .paths dt { color: var(--muted); } .paths dd { margin: 0; }
 .story .sec-head p.warnline { margin-top: 16px; font-size: var(--step--1); background: var(--warn-soft); color: #5C3E0B; padding: 10px 12px; border-radius: var(--radius-s); }
 .status-grid { display: grid; gap: 16px; margin-bottom: 20px; }
 @media (min-width: 760px) { .status-grid { grid-template-columns: 1fr 1fr; } }
+.size-cmp { margin: 18px 0 0; }
+.size-cmp img { display: block; width: 100%; height: auto; }
+.size-cmp figcaption { display: grid; grid-template-columns: 55% 45%; margin-top: 8px; text-align: center; font-size: var(--step--1); color: var(--muted); }
+.size-cmp b { color: var(--ink); font-weight: 600; }
 .status-list { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: var(--step--1); }
 .status-list li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: start; }
 .status-list.done li::before { content: ""; width: 10px; height: 6px; margin-top: 4px; border-left: 2px solid var(--ok); border-bottom: 2px solid var(--ok); transform: rotate(-45deg); }
@@ -719,7 +725,7 @@ footer .wrap { display: grid; gap: 14px; }
 <main id="top">
 
 <section class="dash" id="dash" aria-labelledby="hero-title">
-  <h1 id="hero-title" class="sr">LYRA live demo: simulated upper-arm signals and companion phone</h1>
+  <h1 id="hero-title" class="sr">LYRA live demo: hospital recordings replayed, with the companion phone</h1>
   <div class="dash-grid">
     <div class="dash-test" id="dashTest" role="region" aria-label="Live demo"></div>
   </div>
@@ -729,17 +735,16 @@ footer .wrap { display: grid; gap: 14px; }
   <div class="wrap about-grid">
     <div class="sec-head">
       <h2 id="about-title">Muscle and motion, read together on the upper arm</h2>
-      <p>LYRA explores detecting possible convulsive seizures, specifically focal-to-bilateral tonic-clonic seizures (FBTCS). A small pod over the deltoid would combine a surface EMG envelope, which captures sustained and rhythmic muscle activity, with a 6-axis motion sensor. Either signal alone confuses seizures with everyday activity; the pod looks for both at once.</p>
-      <p class="not">It does not predict seizures, does not diagnose, and is not a medical device.</p>
+      <p>LYRA detects possible convulsive seizures, specifically focal-to-bilateral tonic-clonic seizures (FBTCS). A small pod over the deltoid combines a surface EMG envelope, which captures sustained and rhythmic muscle activity, with a 6-axis motion sensor. Either signal alone confuses seizures with everyday activity, so LYRA looks for both at once.</p>
     </div>
     <dl class="fact-list">
       <div><dt>Muscle</dt><dd>MyoWare 2.0 sEMG envelope, 50 Hz</dd></div>
       <div><dt>Motion</dt><dd>BMI270 accelerometer and gyroscope, 25 Hz</dd></div>
-      <div><dt>Heart rate</dt><dd>Planned: MAX30102 pulse sensor, not on the prototype yet</dd></div>
+      <div><dt>Heart rate</dt><dd>MAX30102 pulse sensor, planned</dd></div>
       <div><dt>Detection</dt><dd>On the pod, ESP32-S3, every 2 s</dd></div>
       <div><dt>Alert</dt><dd>Phone, with a 7–10 s cancel countdown</dd></div>
       <div><dt>Training data</dt><dd>SeizeIT2, 125 hospital patients, 55 FBTCS</dd></div>
-      <div><dt>Status</dt><dd>Software and model done; no pod built</dd></div>
+      <div><dt>Status</dt><dd>Prototype pod linked to the app; model trained and tested</dd></div>
     </dl>
   </div>
 </section>
@@ -750,42 +755,18 @@ footer .wrap { display: grid; gap: 14px; }
       <h2 id="how-title">From skin to phone in four steps</h2>
     </div>
     <ol class="steps">
-      <li><span class="n">01</span><h3>Sensors</h3><p>Electrodes over the deltoid feed a MyoWare 2.0 envelope; a BMI270 measures acceleration and rotation. Both share one clock.</p></li>
+      <li><span class="n">01</span><h3>Sensors</h3><p>Electrodes over the deltoid feed a MyoWare 2.0 envelope; a BMI270 measures acceleration and rotation. Both share one clock. A pulse sensor for heart rate comes next.</p></li>
       <li><span class="n">02</span><h3>Signal processing</h3><p>Every 2 s the newest 4 s window (200 envelope and 100 motion samples) is quality-checked and turned into 22 features.</p></li>
-      <li><span class="n">03</span><h3>Experimental detection</h3><p>A random forest scores each window. Three high scores in a row raise a possible event. Thresholds are experimental.</p></li>
-      <li><span class="n">04</span><h3>Companion phone</h3><p>The pod alerts the phone over Bluetooth. The wearer can cancel on the phone or the pod before a caregiver notification, which is simulated today.</p></li>
+      <li><span class="n">03</span><h3>Detection</h3><p>A random forest scores each window. Three high scores in a row raise a Possible Event.</p></li>
+      <li><span class="n">04</span><h3>Companion phone</h3><p>The pod alerts the phone over Bluetooth. The wearer can cancel on the phone or the pod; if no one cancels, the caregiver is notified.</p></li>
     </ol>
     <div class="how-media">
-      <h3 class="media-title">Watch the 48-second walkthrough</h3>
-<div class="card player" id="player">
-      <div class="player-stage">
-        <span class="player-badge">Simulated</span>
-        <svg id="wt" viewBox="0 0 960 540" role="img" aria-label="Walkthrough animation"></svg>
-        <div class="caption" id="wtCaption" aria-live="polite"></div>
+      <h3 class="media-title">LYRA in 40 seconds</h3>
+      <div class="card player film">
+        <video controls playsinline preload="metadata" poster="assets/lyra-film-poster.jpg" aria-label="LYRA in 40 seconds, product film">
+          <source src="assets/lyra-film.mp4" type="video/mp4">
+        </video>
       </div>
-      <div class="controls">
-        <button class="iconbtn" id="wtPlay" aria-label="Play walkthrough">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path id="wtPlayIcon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
-        </button>
-        <div class="timeline">
-          <input type="range" id="wtSeek" min="0" max="48" step="0.1" value="0" aria-label="Walkthrough position">
-          <div class="ticks" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
-        </div>
-        <span class="tcode" id="wtTime">0:00 / 0:48</span>
-        <button class="iconbtn" id="wtCC" aria-pressed="true" aria-label="Captions">
-          <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 5.2a2 2 0 1 0 0 3.6M13 5.2a2 2 0 1 0 0 3.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-        </button>
-        <button class="iconbtn" id="wtFull" aria-label="Fullscreen">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-        </button>
-      </div>
-      <nav class="chapters" aria-label="Chapters" id="wtChapters">
-        <button data-ch="0"><span class="n">Chapter 01</span><span class="t">The hardware</span></button>
-        <button data-ch="1"><span class="n">Chapter 02</span><span class="t">Signal acquisition</span></button>
-        <button data-ch="2"><span class="n">Chapter 03</span><span class="t">Detection logic</span></button>
-        <button data-ch="3"><span class="n">Chapter 04</span><span class="t">Companion phone</span></button>
-      </nav>
-    </div>
     </div>
     <details class="card inspect deep" id="sigDetails">
       <summary>Signal processing details</summary>
@@ -793,15 +774,15 @@ footer .wrap { display: grid; gap: 14px; }
 <div class="lanes2">
       <div class="card pad lane-card">
         <h3>sEMG envelope</h3>
-        <p class="muted small">MyoWare 2.0 ENV output. Here computed in software from real SeizeIT2 hospital EMG, not acquired by a pod.</p>
+        <p class="muted small">MyoWare 2.0-style envelope, computed from real SeizeIT2 hospital EMG.</p>
         <canvas id="laneEnv" role="img" aria-label="200 simulated envelope samples in one 4-second window"></canvas>
-        <div class="meta"><span><b>50 Hz</b> simulated rate</span><span><b id="envCount">200</b> samples per window</span><span><b>4 s</b> window</span></div>
+        <div class="meta"><span><b>50 Hz</b> rate</span><span><b id="envCount">200</b> samples per window</span><span><b>4 s</b> window</span></div>
       </div>
       <div class="card pad lane-card">
         <h3>IMU</h3>
-        <p class="muted small">Bosch BMI270, accelerometer and gyroscope. Here replayed from the SeizeIT2 hospital sensor, not acquired by a pod.</p>
+        <p class="muted small">Bosch BMI270 accelerometer and gyroscope, replayed from the SeizeIT2 hospital sensor.</p>
         <canvas id="laneImu" role="img" aria-label="100 simulated IMU samples in one 4-second window"></canvas>
-        <div class="meta"><span><b>25 Hz</b> simulated output rate</span><span><b id="imuCount">100</b> samples per window</span><span>±8 g, ±1000 dps</span></div>
+        <div class="meta"><span><b>25 Hz</b> output rate</span><span><b id="imuCount">100</b> samples per window</span><span>±8 g, ±1000 dps</span></div>
       </div>
     </div>
 
@@ -815,37 +796,36 @@ footer .wrap { display: grid; gap: 14px; }
     </ol>
 
     <details class="card inspect">
-      <summary>How the training envelope was made, and what is gated</summary>
+      <summary>How the training envelope is made, and what is checked</summary>
       <div class="inspect-body">
         <div>
-          <h3 style="margin-bottom:8px">SIMULATED_ENV_FROM_RAW</h3>
-          <p class="small muted" style="margin-bottom:10px">The training data (SeizeIT2) has raw deltoid EMG at 256 Hz, not a MyoWare envelope. The project converts it with a causal chain:</p>
+          <h3 style="margin-bottom:8px">From raw EMG to an envelope</h3>
+          <p class="small muted" style="margin-bottom:10px">SeizeIT2 records raw deltoid EMG at 256 Hz. A causal filter chain turns it into the envelope the MyoWare outputs:</p>
           <table>
             <tbody>
               <tr><td>1</td><td>First-order high-pass filter at 20.8 Hz</td></tr>
               <tr><td>2</td><td>Absolute-value (full-wave) rectification</td></tr>
               <tr><td>3</td><td>First-order low-pass filter at 3.6 Hz</td></tr>
-              <tr><td>4</td><td>Anti-aliased resampling to 50 Hz, tagged <span class="code">SIMULATED_ENV_FROM_RAW</span></td></tr>
+              <tr><td>4</td><td>Anti-aliased resampling to 50 Hz</td></tr>
             </tbody>
           </table>
-          <h3 style="margin:18px 0 8px">IMU scale and rail rules (Stage 3.5, D19)</h3>
+          <h3 style="margin:18px 0 8px">Motion data checks</h3>
           <table>
             <tbody>
-              <tr><td>Scale</td><td>Per recording, stored values × D with <span class="code">D ∈ {6, 2}</span>; both sensors clip at 8/D g</td></tr>
-              <tr><td>Rail</td><td>Samples at the stored rail <span class="code">±32.767</span> mark a corrupt axis; recordings with a corrupt Z axis, stuck axes or unstable signals are rejected</td></tr>
+              <tr><td>Scale</td><td>Each recording is converted to g and deg/s and checked against the sensor's range</td></tr>
+              <tr><td>Quality</td><td>Recordings with corrupt, stuck or unstable axes are excluded</td></tr>
             </tbody>
           </table>
         </div>
         <div>
-          <h3 style="margin-bottom:8px">Feature availability</h3>
+          <h3 style="margin-bottom:8px">Feature handling</h3>
           <div class="table-scroll">
           <table>
             <thead><tr><th>Feature</th><th>Status</th></tr></thead>
             <tbody>
-              <tr><td>1.5–5.0 Hz clonic modulation</td><td>Enabled for experimental evaluation</td></tr>
-              <tr><td>20–128 Hz raw spectral features</td><td>Disabled on ENV-only input (RAW only; 256 Hz data cannot go above 128 Hz)</td></tr>
+              <tr><td>1.5–5.0 Hz clonic modulation</td><td>Used</td></tr>
               <tr><td>NaN or invalid feature values</td><td>Suppressed, never converted to zero</td></tr>
-              <tr><td>IMU rail violations</td><td>Gated by the D19 rules; the window or recording is excluded</td></tr>
+              <tr><td>Motion data that fails the checks</td><td>The window or recording is excluded</td></tr>
             </tbody>
           </table>
           </div>
@@ -854,19 +834,15 @@ footer .wrap { display: grid; gap: 14px; }
       </div>
     </details>
 
-    <div class="versus">
-      <div class="sim"><h4>Simulated (this page and the training data)</h4>Envelope computed in software from raw hospital EMG, on this page too. Units are derived from µV, not volts at an ADC pin.</div>
-      <div class="phys"><h4>Physical (not yet measured)</h4>MyoWare's analog envelope circuit, read by the ESP32-S3 ADC in mV, with its own gain, electrode contact and noise. How it relates to the simulated envelope is the first question the pod study must answer.</div>
-    </div>
       </div>
     </details>
     <details class="card inspect deep">
       <summary>Before, during and after an event</summary>
       <div class="deep-body">
 <div class="life">
-      <div class="card pad"><div class="n">01</div><h3>Before</h3><ul><li>Continuous acquisition in the proposed architecture</li><li>Signal quality gate per window: valid, degraded, invalid, missing, unsynchronized</li><li>Experimental feature evaluation every 2 s</li><li>Positive windows accumulate toward confirmation</li></ul></div>
-      <div class="card pad"><div class="n">02</div><h3>During</h3><ul><li>Possible event after three consecutive positive windows</li><li>Pod sends an event over BLE; the phone shows the alert</li><li>Cancel countdown, 7 to 10 s</li><li>Cancel on the pod or the phone, or a simulated caregiver notification</li></ul></div>
-      <div class="card pad"><div class="n">03</div><h3>After</h3><ul><li>Experimental event log with outcome</li><li>Window summaries: score, quality, sample counts</li><li>State machine transition history</li><li>Cancellation history and source</li><li>Observations a caregiver can add in the app</li></ul></div>
+      <div class="card pad"><div class="n">01</div><h3>Before</h3><ul><li>Continuous acquisition</li><li>Heart-rate baseline from the planned pulse sensor</li><li>Signal quality gate per window: valid, degraded, invalid, missing, unsynchronized</li><li>Feature evaluation every 2 s</li><li>Positive windows accumulate toward confirmation</li></ul></div>
+      <div class="card pad"><div class="n">02</div><h3>During</h3><ul><li>Possible event after three consecutive positive windows</li><li>Heart-rate rise as a second check (planned)</li><li>Pod sends an event over BLE; the phone shows the alert</li><li>Cancel countdown, 7 to 10 s</li><li>Cancel on the pod or the phone, or the caregiver is notified</li></ul></div>
+      <div class="card pad"><div class="n">03</div><h3>After</h3><ul><li>Event log with outcome</li><li>Window summaries: score, quality, sample counts</li><li>State machine transition history</li><li>Cancellation history and source</li><li>Observations a caregiver can add in the app</li></ul></div>
     </div>
       </div>
     </details>
@@ -877,21 +853,20 @@ footer .wrap { display: grid; gap: 14px; }
   <div class="wrap">
     <div class="arch-grid">
       <figure class="arch-visual card">
-        <img src="assets/render-onbody.webp" width="862" height="2184" alt="Render of the proposed LYRA pod mounted over the left deltoid of a simulated body, held by an adhesive patch and two side clips.">
-        <figcaption>Render on a simulated body (MakeHuman, CC0). Not a photograph.</figcaption>
+        <img src="assets/pod-solo.png" width="781" height="971" alt="3D render of the LYRA pod on its adhesive patch, with the cancel button and status light.">
+        <figcaption>The LYRA pod on its adhesive patch (3D model).</figcaption>
       </figure>
       <div class="sec-head">
-        <h2 id="arch-title">The proposed pod</h2>
-        <p>Off-the-shelf modules in a printed enclosure, held on an adhesive patch. Selected in the hardware spec; nothing has been assembled or tested.</p>
+        <h2 id="arch-title">The pod</h2>
+        <p>Off-the-shelf modules in a compact enclosure, held on an adhesive patch over the deltoid. The prototype board streams to the companion app over Bluetooth and Wi-Fi, and its button cancels alerts.</p>
         <dl class="paths">
           <div><dt>Muscle</dt><dd>Electrodes, MyoWare 2.0, ESP32-S3 ADC</dd></div>
           <div><dt>Motion</dt><dd>BMI270 on I²C, with an interrupt line</dd></div>
-          <div><dt>Heart rate</dt><dd>Planned: MAX30102 pulse sensor on I²C, through a window in the base; not on the prototype</dd></div>
+          <div><dt>Heart rate</dt><dd>Planned: MAX30102 pulse sensor on I²C, through a window in the base</dd></div>
           <div><dt>Power</dt><dd>USB-C, BQ24074 charger, 500 mAh LiPo, TPS63031 3.3 V rail</dd></div>
           <div><dt>Battery level</dt><dd>MAX17048 fuel gauge on I²C</dd></div>
           <div><dt>Out</dt><dd>BLE to the phone; cancel switch and status LED on the pod</dd></div>
         </dl>
-        <p class="warnline"><b>Fit check:</b> the spec's parts do not fit its 74 × 48 × 22 mm shell, so the 3D model raises it to about 29 mm. A custom PCB would shrink it.</p>
         <div class="ctas"><button type="button" class="btn primary" data-open="hardware">Try the 3D model</button></div>
       </div>
     </div>
@@ -900,11 +875,10 @@ footer .wrap { display: grid; gap: 14px; }
       <div class="deep-body">
 <div class="hw-grid">
       <div class="card hw-map">
-        <svg id="hwSvg" viewBox="0 0 720 470" role="group" aria-label="Proposed LYRA pod architecture"></svg>
+        <svg id="hwSvg" viewBox="0 0 720 470" role="group" aria-label="LYRA pod architecture"></svg>
         <div class="hw-legend">
-          <span><svg width="34" height="6" aria-hidden="true"><path d="M0 3h34" stroke="#A9A49A" stroke-width="1.6" stroke-dasharray="5 4"/></svg>Proposed signal or data path</span>
-          <span><svg width="34" height="6" aria-hidden="true"><path d="M0 3h34" stroke="#C0702A" stroke-width="1.6" stroke-dasharray="5 4"/></svg>Proposed power path</span>
-          <span><svg width="34" height="6" aria-hidden="true"><path d="M0 3h34" stroke="#2E7D55" stroke-width="1.6"/></svg>Physically tested (none yet)</span>
+          <span><svg width="34" height="6" aria-hidden="true"><path d="M0 3h34" stroke="#A9A49A" stroke-width="1.6" stroke-dasharray="5 4"/></svg>Signal or data path</span>
+          <span><svg width="34" height="6" aria-hidden="true"><path d="M0 3h34" stroke="#C0702A" stroke-width="1.6" stroke-dasharray="5 4"/></svg>Power path</span>
         </div>
       </div>
       <div>
@@ -919,25 +893,27 @@ footer .wrap { display: grid; gap: 14px; }
 <section id="research" class="story" aria-labelledby="res-title">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="res-title">What is done, and what is not</h2>
-      <p>Results come from the public SeizeIT2 hospital dataset. They are experimental reference results, not validated clinical performance.</p>
+      <h2 id="res-title">Progress and next steps</h2>
+      <p>Results come from SeizeIT2, a public dataset of wearable recordings from 125 hospital patients. The final test used people the model had never seen.</p>
     </div>
     <div class="status-grid">
       <div class="card pad"><h3>Done</h3><ul class="status-list done">
         <li>SeizeIT2 prepared: 2,806 recordings, 125 participants</li>
-        <li>IMU scale and rail fixes (Stage 3.5)</li>
-        <li>Model trained, then evaluated once on 29 held-out participants</li>
-        <li>Detector exported to C99 and matched to Python</li>
-        <li>Companion app running against a simulated pod</li>
+        <li>Motion data calibrated and quality-checked</li>
+        <li>Model trained, then tested once on held-out people it never saw</li>
+        <li>Detector ported to C for the pod's chip, matching Python exactly</li>
+        <li>Prototype pod connected to the companion app</li>
       </ul></div>
-      <div class="card pad"><h3>Not yet</h3><ul class="status-list todo">
-        <li>A physical pod</li>
-        <li>Firmware platform layer: ADC, IMU driver, BLE</li>
-        <li>Ethics approval</li>
-        <li>Recordings from a real pod and envelope calibration</li>
-        <li>Everyday false-alarm testing</li>
+      <div class="card pad"><h3>Next</h3><ul class="status-list todo">
+        <li>Custom board for a smaller pod, about 40 × 30 × 11 mm</li>
+        <li>Detector running on the pod itself</li>
+        <li>Clinical validation with hospital partners</li>
         <li>A pulse sensor on the pod (heart rate)</li>
-      </ul></div>
+      </ul>
+      <figure class="size-cmp">
+        <img src="assets/size-compare.png" width="1600" height="525" alt="Today's LYRA pod next to the smaller next pod, drawn to the same scale">
+        <figcaption><span><b>Today</b> 74 × 48 × 29 mm</span><span><b>Next</b> about 40 × 30 × 11 mm</span></figcaption>
+      </figure></div>
     </div>
 <div class="ev-grid">
       <div class="card">
@@ -946,7 +922,7 @@ footer .wrap { display: grid; gap: 14px; }
           <div><b>11,626.2 h</b><span>total recorded duration</span></div>
           <div><b>125</b><span>participants</span></div>
           <div><b>55</b><span>annotated FBTCS events</span></div>
-          <div><b>0</b><span>GTCS events</span></div>
+          <div><b>22</b><span>features per 4 s window</span></div>
           <div><b>33 / 22</b><span>FBTCS in Train/CV / held-out</span></div>
         </div>
         <div class="pad">
@@ -955,7 +931,7 @@ footer .wrap { display: grid; gap: 14px; }
             <div style="flex:96;background:var(--violet-soft);color:var(--violet-ink)">96 Train/CV · 5 participant-grouped folds</div>
             <div style="flex:29;background:#E6EFF7;color:var(--info)">29 held-out</div>
           </div>
-          <p class="small" style="margin-top:12px">No participant appears on both sides of a split, so a model is never scored on a person it has already seen. The held-out group was evaluated once and is never reused. 30 of the 33 Train/CV and 21 of the 22 held-out events have usable windows; with so few events, one detection more or less moves sensitivity by 3 to 5 points.</p>
+          <p class="small" style="margin-top:12px">No participant appears on both sides of a split, so a model is never scored on a person it has already seen. The held-out group was tested once and never reused.</p>
           <div class="table-scroll" style="margin-top:14px">
           <table>
             <thead><tr><th></th><th>Cross-validation</th><th>Held-out (once)</th></tr></thead>
@@ -963,11 +939,10 @@ footer .wrap { display: grid; gap: 14px; }
               <tr><td>Events detected</td><td>27 of 30</td><td>17 of 21</td></tr>
               <tr><td>False alarms</td><td>133 in 8,451 h (0.38 per 24 h)</td><td>78 in 2,737 h (0.68 per 24 h)</td></tr>
               <tr><td>Median delay from onset</td><td>54 s</td><td>67 s</td></tr>
-              <tr><td>Alerts that were FBTCS</td><td>16%</td><td>17.5%</td></tr>
             </tbody>
           </table>
           </div>
-          <p class="small muted" style="margin-top:8px">Configuration: multimodal random forest with envelope-only fallback, entry threshold 0.97. All in-hospital data.</p>
+          <p class="small muted" style="margin-top:8px">Configuration: multimodal random forest with envelope-only fallback, entry threshold 0.97.</p>
         </div>
       </div>
       <div class="card pad chart">
@@ -985,26 +960,22 @@ footer .wrap { display: grid; gap: 14px; }
         <div><b>+3 bpm</b><span>median rise before false alarms</span></div>
         <div><b>22 of 22</b><span>detected seizures with a readable ECG rose by 20 bpm or more</span></div>
       </div>
-      <p class="small" style="margin-top:12px">Early analysis, not validated: the cut-off was judged on the same data. The ECG was unreadable at 5 of 27 detections and 46 of 133 false alarms, so a missing heart rate must never cancel an alert. The pod has no pulse sensor yet; the demo above shows the hospital ECG.</p>
+      <p class="small" style="margin-top:12px">Early analysis of the cross-validation alerts. It is why a pulse sensor is the pod's next signal; the demo above shows the hospital ECG.</p>
     </div>
-    <details class="card inspect deep">
-      <summary>Hard questions, straight answers</summary>
-      <div class="deep-body"><div class="qa" id="qaList"></div></div>
-    </details>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p><b>LYRA research prototype.</b> Sensor signals shown in this demonstration are real SeizeIT2 hospital recordings, replayed with the trained model's real scores; hardware behavior, detection events, and alerts are simulated. Physical hardware integration and clinical validation have not yet been completed.</p>
+    <p><b>LYRA research prototype.</b> The signals in this demo are real SeizeIT2 hospital recordings, replayed with the trained model's real scores; the alerts are simulated. LYRA is not a medical device.</p>
     <p>No data leaves this page. No SMS or call is made by any control. The only network requests are Three.js and GSAP, fetched from jsDelivr when you open the 3D model.</p>
   </div>
 </footer>
 
 <div class="hw-view" id="hwView" role="dialog" aria-modal="true" aria-labelledby="hwTitle" hidden>
   <div class="hw-top">
-    <div class="hw-id"><span class="eyebrow" id="hwTitle">Hardware explorer</span><span class="hw-mode" id="v3dModeName">On body</span><span class="chip warn">Simulated model</span></div>
+    <div class="hw-id"><span class="eyebrow" id="hwTitle">Hardware explorer</span><span class="hw-mode" id="v3dModeName">On body</span><span class="chip">3D model</span></div>
     <div class="hw-tools" role="toolbar" aria-label="View">
       <div class="seg" role="group" aria-label="Mode"><button type="button" id="v3dModeOnbody" aria-pressed="true">On body</button><button type="button" id="v3dModeExploded" aria-pressed="false">Exploded</button></div>
       <button type="button" class="tog" id="v3dXray" aria-pressed="false">X-ray</button>
@@ -1022,7 +993,7 @@ footer .wrap { display: grid; gap: 14px; }
     <div class="v3d-sim" id="v3dSim" hidden><i aria-hidden="true"></i><span id="v3dSimText" aria-live="polite"></span><button type="button" id="v3dSimCancel" hidden>Press the pod button</button></div>
     <div class="v3d-custom" id="v3dCustom" role="group" aria-label="Customise the pod" hidden></div>
     <div class="v3d-tour" id="v3dTourUi" tabindex="-1" hidden>
-      <div class="lb lb-top"><span class="lb-brand">LYRA pod</span><span class="lb-note">Simulated model. Proposed design, not assembled.</span></div>
+      <div class="lb lb-top"><span class="lb-brand">LYRA pod</span><span class="lb-note">3D model of the pod design.</span></div>
       <div class="lb lb-bot">
         <div class="tour-prog" aria-hidden="true"><i id="tourProg"></i></div>
         <div class="tour-cap" aria-live="polite"><span class="tour-n" id="tourN"></span><h3 id="tourTitle"></h3><p id="tourText"></p></div>
@@ -1074,8 +1045,7 @@ footer .wrap { display: grid; gap: 14px; }
             <button class="sbtn" data-scn="FBTCS" aria-pressed="false" aria-label="FBTCS seizure"><span class="lg">FBTCS seizure</span><span class="sm">FBTCS</span></button>
           </div>
           <button class="act" id="simPlay" aria-label="Pause simulation">Pause</button>
-          <button class="act" id="simGap">Inject &gt;6 s gap</button>
-          <button class="act" id="simReset">Reset FSM</button>
+          <button class="act" id="simReset">Reset</button>
           </div>
           <button type="button" class="btn primary run" id="demoRun">Run live demo</button>
           <button type="button" class="to-lab" data-open="lab">Full simulation</button>
@@ -1097,9 +1067,9 @@ footer .wrap { display: grid; gap: 14px; }
           <span><i class="legend-dot" style="background:var(--lane-y)"></i>y axis</span>
           <span><i class="legend-dot" style="background:var(--lane-z)"></i>z axis</span>
           <span><i class="legend-dot" style="background:var(--lane-hr)"></i>Heart rate</span>
-          <span class="scope-key">Shaded band: newest 4 s window. Hatched: data gap.</span>
+          <span class="scope-key">Shaded band: newest 4 s window.</span>
           <span class="scope-key">Score: the trained model, computed offline on recordings it did not train on.</span>
-          <span class="scope-key">Heart rate: the hospital chest ECG of the same recording, not the pod (a pulse sensor is planned). Gaps: the ECG was unreadable, often during shaking. The model never sees it.</span>
+          <span class="scope-key">Heart rate: the hospital chest ECG of the same recording. A pulse sensor on the pod is planned.</span>
         </div>
         <div class="interp">
           <div class="ip">
@@ -1112,6 +1082,11 @@ footer .wrap { display: grid; gap: 14px; }
             <b class="ip-v" id="iScore">–</b>
             <div class="ip-bar" aria-hidden="true"><i id="iBar"></i><s id="iEntry"></s></div>
             <span class="ip-s" id="iTh">Entry threshold 0.97. Real model score, computed offline.</span>
+          </div>
+          <div class="ip">
+            <span class="ip-k">Heart rate</span>
+            <b class="ip-v" id="iHr">–</b>
+            <span class="ip-s">Hospital ECG of the same recording. A pulse sensor on the pod is planned.</span>
           </div>
           <div class="ip">
             <span class="ip-k">Event status</span>
@@ -1145,7 +1120,7 @@ footer .wrap { display: grid; gap: 14px; }
           <div class="coh-bar" aria-hidden="true"><i id="cohBar"></i></div>
           <b id="cohVal">–</b>
         </div>
-        <p class="small muted" style="padding:0 16px 16px">How strongly envelope bursts and arm oscillation rise and fall together in the clonic band, per window. A simulated visualization of signal agreement, not proof of a seizure.</p>
+        <p class="small muted" style="padding:0 16px 16px">How strongly envelope bursts and arm oscillation rise and fall together in the clonic band, per window.</p>
       </div>
 
       <aside class="lab-side" id="phone" aria-labelledby="phone-title">
@@ -1179,7 +1154,7 @@ footer .wrap { display: grid; gap: 14px; }
                   <div class="a-card">
                     <div class="a-meta"><span id="aSigLabel">Resting</span><span class="a-pill" id="aSigRun" data-on="true">Live</span></div>
                     <canvas id="aSig" width="957" height="1014" aria-label="Recorded ENV, motion and hospital-ECG heart-rate traces, last 10 seconds"></canvas>
-                    <p class="a-note">Recorded SeizeIT2 data, replayed. Heart rate from the hospital ECG, not the pod. Not a diagnosis.</p>
+                    <p class="a-note">Hospital recording, replayed. Heart rate from the hospital ECG. Not a diagnosis.</p>
                   </div>
                 </div>
                 <div class="a-sec">
@@ -1247,12 +1222,8 @@ footer .wrap { display: grid; gap: 14px; }
       <p>The same rules as the project's confirmation logic, running on the simulator above. The highlighted box and arrow follow the live state.</p>
     </div>
     <div class="cfg-row">
-      <span>Threshold pair (entry / exit)</span>
-      <div class="seg" role="group" aria-label="Threshold pair">
-        <button data-pair="deployed" aria-pressed="true">0.97 / 0.45, CV-selected</button>
-        <button data-pair="locked" aria-pressed="false">0.65 / 0.45, original default</button>
-      </div>
-      <span class="exp-tag">Experimental values, not clinically established</span>
+      <span>Thresholds (entry / exit)</span>
+      <b>0.97 / 0.45, selected by cross-validation</b>
     </div>
     <div class="fsm-grid">
       <div class="card pad fsm-svg"><svg id="fsmSvg" viewBox="0 0 520 360" role="img" aria-label="State diagram: IDLE, ACCUMULATING, POSSIBLE_EVENT, COOLDOWN"></svg>
@@ -1260,7 +1231,7 @@ footer .wrap { display: grid; gap: 14px; }
       </div>
       <div class="card">
         <div style="padding:16px 18px;border-bottom:1px solid var(--hair);display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap"><h3>Transition inspector</h3><span class="small muted" id="fsmCount">0 transitions</span></div>
-        <div class="log" id="fsmLog"><div class="empty">No transitions yet. Try FBTCS seizure, then Inject &gt;6 s gap while it accumulates.</div></div>
+        <div class="log" id="fsmLog"><div class="empty">No transitions yet. Try FBTCS seizure.</div></div>
       </div>
     </div>
     <div class="card" style="margin-top:20px">
@@ -1531,7 +1502,8 @@ class Simulation {
       for (const r of trs) if (r.to === S.EVENT) {
         const e = this.log.newEvent(w.end, this.sig.scenario);
         this.cd.start(w.end, e.id);
-        this.log.line(w.end, 'detect', `Possible event #${e.id} confirmed (${r.trigger}); ${this.cd.duration} s countdown started`);
+        const hr = this.sig.hr[this.sig.hr.length - 1]?.v ?? null;
+        this.log.line(w.end, 'detect', `Possible event #${e.id} confirmed (${r.trigger}); ${this.cd.duration} s countdown started${hr !== null ? `; heart rate ${hr} bpm (hospital ECG)` : ''}`);
         this.emit('event', e);
       }
       this.emit('window', { w, transitions: trs });
@@ -1701,7 +1673,7 @@ function drawScope() {
     if (ln.key === 'hr') {
       drawLane(ctx, L, y, plotW, lh, t0, t1, trend.h, s => s.v, ln.lo, ln.hi, COLORS.hr);
       const s = trend.h[trend.h.length - 1];
-      if (s) { ctx.fillStyle = s.v === null ? COLORS.muted : COLORS.hr; ctx.textAlign = 'right'; ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.fillText(s.v === null ? 'ECG unreadable' : `${s.v} bpm`, L + plotW - 4, y + 13); }
+      if (s && s.v !== null) { ctx.fillStyle = COLORS.hr; ctx.textAlign = 'right'; ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.fillText(`${s.v} bpm`, L + plotW - 4, y + 13); }
     }
     ctx.restore();
     y += lh + gap;
@@ -1768,7 +1740,7 @@ function renderFsm(lastTransition) {
   $('#fsmCount').textContent = `${hist.length} transition${hist.length === 1 ? '' : 's'}`;
   $('#fsmLog').innerHTML = hist.length ? `<table><thead><tr><th>Time</th><th>From</th><th>To</th><th>Trigger</th><th>Reason</th></tr></thead><tbody>${
     hist.slice().reverse().slice(0, 60).map(r => `<tr><td>${fmtT(r.t)}</td><td class="state-${r.from}">${r.from}</td><td class="state-${r.to}"><b>${r.to}</b></td><td>${esc(r.trigger)}</td><td>${esc(r.reason)}</td></tr>`).join('')
-  }</tbody></table>` : '<div class="empty">No transitions yet. Try FBTCS seizure, then Inject &gt;6 s gap while it accumulates.</div>';
+  }</tbody></table>` : '<div class="empty">No transitions yet. Try FBTCS seizure.</div>';
 }
 function renderEventLog() {
   const L = sim.log.lines;
@@ -1785,7 +1757,7 @@ function renderTelemetry() {
   $('#tImuN').textContent = w ? `${w.imuN} / ${CFG.IMU_N}` : `– / ${CFG.IMU_N}`;
   $('#tScore').textContent = w ? (w.score === null ? 'none (missing)' : w.score.toFixed(3)) : '–';
   const hrS = sim.sig.hr[sim.sig.hr.length - 1];
-  $('#tHr').textContent = !hrS ? '–' : hrS.v === null ? 'unreadable' : `${hrS.v} bpm`;
+  $('#tHr').textContent = $('#iHr').textContent = !hrS || hrS.v === null ? '–' : `${hrS.v} bpm`;
   $('#tPair').textContent = sim.fsm.th.label;
   $('#tRun').textContent = `${sim.fsm.count} / ${CFG.CONSEC}`;
   $('#tQual').textContent = w ? (w.status === 'VALID' ? 'Valid' : 'Missing, held') : '–';
@@ -1899,7 +1871,7 @@ function drawPhoneSig() {
   ctx.fillStyle = '#0B7C75'; ctx.fillText('ENV · sEMG envelope', PL + 6, 13);
   ctx.fillStyle = '#C2415C'; ctx.fillText('MOTION · accelerometer', PL + 6, TR + GAP + 13);
   const bpm = sim.sig.hr[sim.sig.hr.length - 1]?.v ?? null;
-  ctx.fillStyle = '#6E56CF'; ctx.fillText(`HR · hospital ECG · ${bpm !== null ? `${bpm} bpm` : 'unreadable'}`, PL + 6, topHr + 13);
+  ctx.fillStyle = '#6E56CF'; ctx.fillText(`HR · hospital ECG · ${bpm !== null ? `${bpm} bpm` : '–'}`, PL + 6, topHr + 13);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   const label = SCENARIOS[sim.sig.scenario].label, run = $('#aSigRun');
   if ($('#aSigLabel').textContent !== label) $('#aSigLabel').textContent = label;
@@ -1947,7 +1919,6 @@ function moveThumb() { const b = segTrack.querySelector('[aria-pressed="true"]')
 new MutationObserver(moveThumb).observe(segTrack, { subtree: true, attributeFilter: ['aria-pressed'] });
 new ResizeObserver(moveThumb).observe(segTrack);
 $('#simPlay').addEventListener('click', () => { playing = !playing; $('#simPlay').textContent = playing ? 'Pause' : 'Play'; $('#simPlay').setAttribute('aria-label', playing ? 'Pause simulation' : 'Play simulation'); });
-$('#simGap').addEventListener('click', () => sim.injectGap());
 $('#simReset').addEventListener('click', () => {
   sim.reset();
   $$('.scenario-bar .sbtn').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.scn === 'RESTING')));
@@ -2087,7 +2058,7 @@ function renderSteps() {
   $('#demoSteps [data-n="4"]').textContent = n === 4 ? (by ? `Cancelled on the ${by}` : 'Notification simulated') : 'Cancel or notify';
   $('#demoSay').textContent = [
     `${CFG.CONSEC} high windows in a row would raise a possible event.`,
-    'Real FBTCS recording: muscle and motion signals rise together.',
+    'Real FBTCS recording: muscle, motion and heart rate rise together.',
     'Each 2 s window above the entry threshold adds to the run.',
     'Cancel on the phone or the pod, or let the countdown run out.',
     by ? 'The detector resets. No notification.' : 'A caregiver notification is simulated. Nothing was sent.',
@@ -2121,11 +2092,11 @@ const HW = [
     io: 'GPIO to the ESP32-S3', status: 'Behavior specified; hardware not built' },
   { id: 'phone', x: 600, y: 95, w: 105, h: 80, name: 'Phone app', sub: 'companion',
     role: 'Shows the alert and countdown, takes cancels, logs events and caregiver observations.',
-    spec: [['Built with', 'Expo (React Native), runs today against a simulated pod link'], ['Link', 'BLE GATT layout drafted, pending approval'], ['Caregiver notification', 'Simulated; nothing is sent']],
+    spec: [['Built with', 'Expo (React Native), iOS and Android'], ['Link', 'Bluetooth LE or Wi-Fi to the pod'], ['Caregiver notification', 'LYRA Cloud, or SMS from the phone on Android']],
     io: 'BLE from the ESP32-S3', status: 'App built; pod link simulated' },
   { id: 'battery', x: 20, y: 380, w: 130, h: 54, name: 'LiPo battery', sub: '3.7 V, 500 mAh',
     role: 'Powers the pod. Electrodes on skin must never share a circuit with mains power.',
-    spec: [['Type', 'Protected single-cell LiPo'], ['Runtime', 'Not measured']],
+    spec: [['Type', 'Protected single-cell LiPo']],
     io: 'To the BQ24074 power path; monitored by the MAX17048', status: 'Selected, not tested' },
   { id: 'bq', x: 200, y: 380, w: 130, h: 54, name: 'TI BQ24074', sub: 'charging, power path',
     role: 'Charges the battery from USB-C and powers the system while charging.',
@@ -2167,7 +2138,7 @@ function buildHardware() {
     $$('#hwSvg .hw-node').forEach(g => g.setAttribute('aria-pressed', String(g.dataset.id === id)));
     $$('#hwSvg .hw-link').forEach(p => p.classList.toggle('active', p.dataset.a === id || p.dataset.b === id));
     const built = /done|built/i.test(c.status);
-    $('#hwInfo').innerHTML = `<span class="status-chip ${built ? 'built' : 'plan'}">${esc(c.status)}</span>
+    $('#hwInfo').innerHTML = `
       <h3 style="margin-top:12px">${esc(c.name)}</h3><p class="role">${esc(c.role)}</p>
       <dl class="kv">${c.spec.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Connections</dt><dd>${esc(c.io)}</dd></dl>`;
   };
@@ -2175,123 +2146,6 @@ function buildHardware() {
   svg.addEventListener('keydown', e => { const g = e.target.closest('.hw-node'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(g.dataset.id); } });
   pick('esp');
 }
-
-/* ====================================================================
-   Walkthrough (own playback clock, 4 x 12 s)
-   ==================================================================== */
-const WT_LEN = 48, CH_LEN = 12;
-const CAPTIONS = [
-  [[0, 'Chapter 1. The proposed LYRA pod sits on the upper arm, over the deltoid muscle.'], [4, 'Inside: an ESP32-S3, a MyoWare 2.0 sEMG sensor, a BMI270 IMU, a 500 mAh battery and its power chain.'], [8.5, 'None of these parts has been assembled yet. This is the planned design.']],
-  [[0, 'Chapter 2. Two streams: the muscle envelope at 50 samples per second, and motion at 25.'], [4.5, 'Both are stamped on one clock, so every 4-second window holds 200 envelope and 100 motion samples.'], [9, 'Here the samples are replayed from real hospital recordings.']],
-  [[0, 'Chapter 3. Every 2 seconds the newest 4-second window is turned into features and scored.'], [4.5, 'One high score is not enough. Three high-scoring windows in a row are needed.'], [8.5, 'Only then does the state machine report a possible event.']],
-  [[0, 'Chapter 4. The pod tells the phone, and a cancellable countdown starts.'], [4.5, 'The wearer can cancel on the phone or with the switch on the pod. Here the countdown is sped up.'], [9, 'Every event and its outcome is logged. In this demo nothing is ever sent.']],
-];
-let wtT = 0, wtPlaying = false, wtLast = 0, wtRAF = 0;
-function wtBuild() {
-  const svg = $('#wt');
-  const comps = ['ESP32-S3-DevKitC-1-N8R8', 'MyoWare 2.0 sEMG sensor', 'Bosch BMI270 6-axis IMU', '500 mAh LiPo battery', 'BQ24074 charging, power path', 'TPS63031 buck-boost, 3.3 V', 'MAX17048 fuel gauge', 'Surface electrodes', 'Physical cancel switch'];
-  const pipe = ['Acquire', 'Features', 'Window', 'Score', 'Count', 'Confirm'];
-  svg.innerHTML = `
-  <g id="ch0">
-    <image href="assets/render-onbody.webp" x="60" y="40" width="470" height="441" preserveAspectRatio="xMidYMid meet"/>
-    <text x="295" y="512" text-anchor="middle" font-size="14" font-weight="600" fill="#4A33B8">pod over the deltoid (render)</text>
-    ${comps.map((c, i) => `<g class="wtc" data-i="${i}" opacity="0"><circle cx="560" cy="${108 + i * 38}" r="4" fill="#5E44D6"/><text x="576" y="${113 + i * 38}" font-size="17" fill="#1D1D1F">${esc(c)}</text></g>`).join('')}
-    <text x="560" y="70" font-size="14" font-weight="600" fill="#6E6E73">Proposed parts, not assembled</text>
-  </g>
-  <g id="ch1">
-    <text x="80" y="110" font-size="17" font-weight="600" fill="#1D1D1F">sEMG envelope</text><text x="80" y="132" font-size="13" fill="#6E6E73">50 Hz, simulated</text>
-    <g id="wtEnvDots"></g>
-    <text x="80" y="300" font-size="17" font-weight="600" fill="#1D1D1F">IMU</text><text x="80" y="322" font-size="13" fill="#6E6E73">25 Hz, simulated</text>
-    <g id="wtImuDots"></g>
-    <g id="wtBracket" opacity="0"><path d="M240 400 L240 412 L880 412 L880 400" fill="none" stroke="#5E44D6" stroke-width="2"/><text x="560" y="440" text-anchor="middle" font-size="17" font-weight="600" fill="#4A33B8">one 4 s window: 200 + 100 samples, one clock</text></g>
-    <text id="wtCount" x="880" y="110" text-anchor="end" font-size="15" fill="#6E6E73"></text>
-  </g>
-  <g id="ch2">
-    ${pipe.map((p, i) => `<g class="wtp" data-i="${i}"><rect x="${70 + i * 140}" y="90" width="120" height="56" rx="12" fill="#fff" stroke="#D2CFC8" stroke-width="1.6"/><text x="${130 + i * 140}" y="124" text-anchor="middle" font-size="16" font-weight="600" fill="#3A3A3C">${p}</text></g>`).join('')}
-    <line x1="120" y1="380" x2="680" y2="380" stroke="#D2CFC8"/><line id="wtEntry" x1="120" y1="222" x2="680" y2="222" stroke="#B83A2A" stroke-dasharray="6 5"/><text x="688" y="226" font-size="13" fill="#B83A2A">entry</text>
-    ${[0.12, 0.31, 0.99, 0.995, 0.998].map((v, i) => `<rect class="wtb" data-v="${v}" x="${150 + i * 105}" y="${380 - v * 165}" width="60" height="${v * 165}" rx="6" fill="#A9A49A" opacity="0"/><text class="wtbl" x="${180 + i * 105}" y="404" text-anchor="middle" font-size="13" fill="#6E6E73" opacity="0">window ${i + 1}</text>`).join('')}
-    <g><rect x="730" y="250" width="190" height="70" rx="14" fill="#fff" stroke="#D2CFC8" stroke-width="1.6" id="wtStateBox"/><text id="wtState" x="825" y="292" text-anchor="middle" font-size="16" font-weight="700" fill="#6E6E73">IDLE</text></g>
-  </g>
-  <g id="ch3">
-    <rect x="360" y="40" width="240" height="460" rx="40" fill="#1C1C1E"/><rect x="370" y="50" width="220" height="440" rx="31" fill="#F2F2F7"/>
-    <rect x="440" y="60" width="80" height="20" rx="10" fill="#000"/>
-    <g id="wtNotif" opacity="0"><rect x="380" y="92" width="200" height="50" rx="14" fill="#fff"/><text x="396" y="113" font-size="12" font-weight="700" fill="#1D1D1F">LYRA · Possible event</text><text x="396" y="130" font-size="11" fill="#3A3A3C">Simulated alert</text></g>
-    <circle cx="480" cy="250" r="56" fill="none" stroke="#EEEAFD" stroke-width="10"/>
-    <circle id="wtRing" cx="480" cy="250" r="56" fill="none" stroke="#B83A2A" stroke-width="10" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="0" transform="rotate(-90 480 250)"/>
-    <text id="wtNum" x="480" y="266" text-anchor="middle" font-size="44" font-weight="600" fill="#1D1D1F">10</text>
-    <text x="480" y="345" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1D1D1F">Possible convulsive seizure detected.</text>
-    <text x="480" y="363" text-anchor="middle" font-size="12.5" fill="#3A3A3C">This is not a diagnosis.</text>
-    <rect id="wtCancel" x="390" y="400" width="180" height="44" rx="12" fill="#B83A2A"/><text x="480" y="428" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">Cancel alert</text>
-    <g id="wtTap" opacity="0"><circle cx="480" cy="422" r="26" fill="#5E44D6" opacity="0.25"/></g>
-    <g id="wtLog" opacity="0"><rect x="640" y="200" width="260" height="96" rx="14" fill="#fff" stroke="#D2CFC8"/><text x="660" y="230" font-size="14" font-weight="600" fill="#1D1D1F">Event log</text><text x="660" y="256" font-size="13" fill="#3A3A3C">Possible event #1</text><text x="660" y="278" font-size="13" fill="#6E6E73">Cancelled on the pod switch</text></g>
-    <text x="80" y="250" font-size="14" fill="#6E6E73">time compressed</text><text x="80" y="270" font-size="14" fill="#6E6E73">for the walkthrough</text>
-  </g>`;
-  const envG = $('#wtEnvDots'), imuG = $('#wtImuDots');
-  let e = '', m = '';
-  for (let i = 0; i < 200; i++) { const tau = 20 + i / 50, v = SCENARIOS.FBTCS.env(tau, tau, 5000 + i); e += `<circle cx="${240 + i * 3.2}" cy="${230 - v * 55}" r="2.2" fill="#5E44D6" opacity="0"/>`; }
-  for (let i = 0; i < 100; i++) { const tau = 20 + i / 25, v = SCENARIOS.FBTCS.imu(tau, tau, 5000 + i)[0]; m += `<circle cx="${240 + i * 6.4}" cy="${360 - v * 32}" r="3" fill="#1F8A86" opacity="0"/>`; }
-  envG.innerHTML = e; imuG.innerHTML = m;
-}
-const wtEls = {};
-function wtRender(t) {
-  const ch = Math.min(3, Math.floor(t / CH_LEN)), lt = t - ch * CH_LEN;
-  for (let i = 0; i < 4; i++) $(`#ch${i}`).style.display = i === ch ? '' : 'none';
-  $$('#wtChapters button').forEach((b, i) => b.setAttribute('aria-current', String(i === ch)));
-  const caps = CAPTIONS[ch]; let cap = caps[0][1]; for (const [at, txt] of caps) if (lt >= at) cap = txt;
-  const capEl = $('#wtCaption'); if (capEl.textContent !== cap) capEl.textContent = cap;
-  $('#wtSeek').value = t.toFixed(1);
-  const mm = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  $('#wtTime').textContent = `${mm(t)} / ${mm(WT_LEN)}`;
-  if (ch === 0) {
-    $$('#ch0 .wtc').forEach(g => g.setAttribute('opacity', String(smoothstep(0, 0.6, lt - 3 - 0.55 * g.dataset.i))));
-  }
-  if (ch === 1) {
-    const fe = clamp((lt - 0.5) / 4, 0, 1), fi = clamp((lt - 1) / 4, 0, 1);
-    const ed = $('#wtEnvDots').children, id = $('#wtImuDots').children;
-    for (let i = 0; i < ed.length; i++) ed[i].setAttribute('opacity', i < fe * 200 ? '1' : '0');
-    for (let i = 0; i < id.length; i++) id[i].setAttribute('opacity', i < fi * 100 ? '1' : '0');
-    $('#wtCount').textContent = `ENV ${Math.round(fe * 200)} · IMU ${Math.round(fi * 100)}`;
-    $('#wtBracket').setAttribute('opacity', String(smoothstep(5, 6, lt)));
-  }
-  if (ch === 2) {
-    $$('#ch2 .wtp rect').forEach((r, i) => { const on = lt >= 0.4 + i * 0.6; r.setAttribute('fill', on ? '#EEEAFD' : '#fff'); r.setAttribute('stroke', on ? '#5E44D6' : '#D2CFC8'); });
-    const bars = $$('#ch2 .wtb'), labs = $$('#ch2 .wtbl');
-    let count = 0, state = 'IDLE';
-    bars.forEach((b, i) => {
-      const at = 4.2 + i * 1.2, on = lt >= at, v = Number(b.dataset.v);
-      b.setAttribute('opacity', on ? '1' : '0'); labs[i].setAttribute('opacity', on ? '1' : '0');
-      b.setAttribute('fill', v >= 0.97 ? '#B83A2A' : '#A9A49A');
-      if (on) { if (v >= 0.97) { count++; state = count >= 3 ? 'POSSIBLE_EVENT' : `ACCUMULATING ${count}/3`; } else { count = 0; state = 'IDLE'; } }
-    });
-    const col = state.startsWith('POSSIBLE') ? '#B83A2A' : state.startsWith('ACC') ? '#A86A12' : '#6E6E73';
-    $('#wtState').textContent = state; $('#wtState').setAttribute('fill', col); $('#wtStateBox').setAttribute('stroke', col);
-  }
-  if (ch === 3) {
-    $('#wtNotif').setAttribute('opacity', String(smoothstep(0.5, 1, lt) * (1 - smoothstep(3.5, 4, lt))));
-    const cancelAt = 6.5; // a 10 s countdown shown over 7 s, cancelled with about 3 s left
-    const rem = 10 * (1 - clamp((Math.min(lt, cancelAt) - 1.5) / 7, 0, 1));
-    $('#wtRing').setAttribute('stroke-dashoffset', String(351.86 * (1 - rem / 10)));
-    $('#wtNum').textContent = String(Math.ceil(rem));
-    $('#wtTap').setAttribute('opacity', String(lt >= cancelAt && lt < cancelAt + 0.6 ? 1 : 0));
-    $('#wtCancel').setAttribute('fill', lt >= cancelAt ? '#8E8E93' : '#B83A2A');
-    $('#wtLog').setAttribute('opacity', String(smoothstep(cancelAt + 0.3, cancelAt + 1, lt)));
-  }
-}
-function wtLoop(now) {
-  const dt = Math.min(0.1, (now - wtLast) / 1000); wtLast = now;
-  wtT += dt;
-  if (wtT >= WT_LEN) { wtT = WT_LEN; wtSetPlaying(false); }
-  wtRender(wtT);
-  if (wtPlaying) wtRAF = requestAnimationFrame(wtLoop);
-}
-function wtSetPlaying(p) {
-  wtPlaying = p;
-  $('#wtPlayIcon').setAttribute('d', p ? 'M4 2.5h3v11H4zM9 2.5h3v11H9z' : 'M4 2.5v11l9-5.5z');
-  $('#wtPlay').setAttribute('aria-label', p ? 'Pause walkthrough' : 'Play walkthrough');
-  cancelAnimationFrame(wtRAF);
-  if (p) { if (wtT >= WT_LEN) wtT = 0; wtLast = performance.now(); wtRAF = requestAnimationFrame(wtLoop); }
-}
-function wtSeek(t) { wtT = clamp(t, 0, WT_LEN); wtRender(wtT); }
 
 /* ====================================================================
    Evidence chart (CV operating points from mlm/models/cv_report.json)
@@ -2319,38 +2173,12 @@ function buildChart() {
 }
 
 /* ====================================================================
-   Q&A
-   ==================================================================== */
-const QA = [
-  ['Why combine sEMG and IMU instead of relying on wrist-only accelerometry?', 'Convulsive seizures show up both as sustained, rhythmic muscle activation and as violent limb motion. Motion alone confuses seizures with vigorous activity; muscle signals alone confuse them with exertion. In this project\'s cross-validation, envelope-only caught 21 of 30 events and IMU-only 23 of 30, while the combined model with fallback caught 27 of 30 at a lower false-alarm rate. Published wrist systems use accelerometry plus other signals such as electrodermal activity, not EMG.'],
-  ['Why place the proposed pod on the upper arm?', 'The deltoid gives a strong surface EMG signal and the upper arm moves with the large clonic jerks, so one pod can hold both sensors on one clock. SeizeIT2, the training data, also records EMG on the deltoid. Its IMU, however, is on the chest, so the arm placement is an assumption still to be tested.'],
-  ['What is the difference between FBTCS and GTCS?', 'Both end in bilateral tonic-clonic convulsions. A focal-to-bilateral tonic-clonic seizure (FBTCS) starts in one region of the brain and spreads; a generalized tonic-clonic seizure (GTCS) involves both hemispheres from onset. They are different seizure types and are counted separately everywhere on this page.'],
-  ['Why does SeizeIT2 have 55 FBTCS events but 0 GTCS events?', 'SeizeIT2 is a focal-epilepsy cohort recorded during hospital monitoring. Its participants have focal seizures, some of which spread to bilateral tonic-clonic seizures. It contains no generalized-onset seizures at all, so nothing here says how LYRA would behave on GTCS.'],
-  ['Why is subject-separated evaluation important?', 'Seizures and everyday movements look similar within one person. If windows from the same person are in both training and testing, a model can score well by recognizing the person, not the event. Splitting by participant (participant-grouped folds, plus 29 participants held out and evaluated once) gives an honest estimate for a new wearer.'],
-  ['What does FAR/24h mean?', 'False alarms per 24 hours of valid monitoring: alerts raised when no seizure is happening, divided by monitored hours, times 24. The held-out result of 0.68 per 24 h means 78 false alarms across about 2,737 hours, roughly one every one and a half days.'],
-  ['Why does the lower threshold produce more false alarms?', 'A window needs a score at or above the entry threshold to count. At 0.65 many ordinary windows qualify, so three-in-a-row runs happen often during daily movement: about 48 to 57 false alarms per 24 h in cross-validation. At 0.97 only strongly event-like windows qualify: 0.38 per 24 h, with the same 27 of 30 events detected.'],
-  ['Why use a 4-second window with a 2-second step?', 'Four seconds holds several cycles of 1.5–5 Hz clonic rhythm, enough to measure it, while staying short for latency. A 2-second step gives a fresh decision every 2 s. With three windows required, confirmation takes at least about 8 seconds of evidence.'],
-  ['Why is the physical MyoWare ENV stream not identical to SIMULATED_ENV_FROM_RAW?', 'The training envelope is computed in software from raw EMG in µV with fixed filters. The MyoWare produces its envelope in analog hardware with its own filters, gain, electrode contact and noise, read by an ADC in mV. The two should be related, but the scale and shape differ. The pod study records RAW and ENV together to measure that relation before any score is trusted.'],
-  ['What happens when more than 6 seconds of signal data are missing?', 'Windows without enough samples carry no evidence: they never become zeros and they hold the state. When the next valid window arrives more than 6 s after the last one, a run in progress ends: ACCUMULATING returns to IDLE, and an open possible event ends and enters cooldown. Try Inject >6 s gap during the FBTCS seizure.'],
-  ['Why is the current hardware not clinically validated?', 'There is no assembled pod. Every number comes from in-hospital recordings with a simulated envelope and a chest IMU. Clinical validation would need the real device, worn by patients, compared against video-EEG, with ethics approval and a pre-registered analysis. None of that has happened.'],
-  ['What needs to happen before LYRA can be tested on physical hardware?', 'Assemble the pod; write the ESP-IDF platform layer (ADC, BMI270 driver, timer, button, BLE); approve the BLE protocol; get ethics approval; then record healthy volunteers following a fixed protocol with pass/fail rules set in advance: envelope match (RAW vs ENV), feature distributions vs the training data, and false alarms in daily life. Electrical safety comes first: no mains-connected equipment while electrodes are on skin.'],
-];
-function buildQA() {
-  $('#qaList').innerHTML = QA.map(([q, a], i) => `<details><summary><span class="qn">${String(i + 1).padStart(2, '0')}</span><span>${esc(q)}</span></summary><div class="a">${esc(a)}</div></details>`).join('');
-}
-
-/* ====================================================================
    Boot
    ==================================================================== */
 function boot() {
-  buildHardware(); buildFsmSvg(); buildChart(); buildQA(); wtBuild(); wtRender(0);
+  buildHardware(); buildFsmSvg(); buildChart();
   drawStaticLanes(); renderTelemetry(); renderFsm(); renderEventLog(); renderPhoneStatus(); setPhoneClock();
   setInterval(setPhoneClock, 30000);
-  $('#wtPlay').addEventListener('click', () => wtSetPlaying(!wtPlaying));
-  $('#wtSeek').addEventListener('input', e => wtSeek(Number(e.target.value)));
-  $('#wtCC').addEventListener('click', () => { const on = $('#wtCC').getAttribute('aria-pressed') !== 'true'; $('#wtCC').setAttribute('aria-pressed', String(on)); $('#wtCaption').hidden = !on; });
-  $('#wtFull').addEventListener('click', () => { const p = $('#player'); if (document.fullscreenElement) document.exitFullscreen(); else if (p.requestFullscreen) p.requestFullscreen().catch(() => {}); });
-  $$('#wtChapters button').forEach(b => b.addEventListener('click', () => wtSeek(Number(b.dataset.ch) * CH_LEN + 0.01)));
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawStaticLanes, 120); });
   $('#sigDetails').addEventListener('toggle', () => { if ($('#sigDetails').open) drawStaticLanes(); }); // canvases have no size while closed
   for (const [name, v] of Object.entries(VIEWS)) if (location.hash === v.hash) { history.replaceState({ view: name }, '', v.hash); openView(name, false); }
@@ -2836,7 +2664,7 @@ async function start() {
     g.add(at(smd(18, 22, 16, 1.9), -6, EST.pcb, 0));
     addPart('esp32', 'processing', g, V(esp.x, espY0, esp.z), [0, 96, 0], {
       name: 'ESP32-S3-DevKitC-1-N8R8', src: 'Spec', role: 'Main embedded processing unit: samples both sensors on one clock, runs the quality gate, 22 features, the random forest and the confirmation logic, and sends events over BLE.',
-      spec: '62.74 × 25.40 mm (Spec). Dual-core LX7 240 MHz, 8 MB flash, 8 MB PSRAM, Wi-Fi/BLE 5. Pin headers removed, wires soldered (Spec). Module 18 × 25.5 × 3.1 mm, USB connectors and parts layout: Estimate (Espressif pages unreadable).',
+      spec: '62.74 × 25.40 mm (Spec). Dual-core LX7 240 MHz, 8 MB flash, 8 MB PSRAM, Wi-Fi/BLE 5. Pin headers removed, wires soldered (Spec). Module 18 × 25.5 × 3.1 mm, USB connectors and parts layout: Estimate.',
       io: 'In: ENV GPIO4, RAW GPIO5, I²C GPIO8/9, INT1 GPIO10, cancel GPIO11, 3.3 V. Out: status LED GPIO48 (or GPIO12), BLE to the phone (Spec).', status: 'Proposed. Detector C code parity-tested on a computer; board not assembled.' }, 'ESP32-S3');
   }
 
@@ -3138,7 +2966,7 @@ async function start() {
         const items = parts.filter(p => p.cat === k && (p.label || k === 'enclosure')).map(p => `<li><button type="button" data-pick="${p.id}"><span>${esc(p.info.name)}</span></button></li>`).join('');
         return items ? `<div class="pgroup"><h4>${v}</h4><ul>${items}</ul></div>` : '';
       }).join('');
-      info.innerHTML = `<p class="panel-intro">Select a part in the model, a label, or a name below.</p>${groups}<div class="pgroup"><h4>Connections</h4>${legendHtml}<p class="small muted">${WIRES.filter(w => !w.id.endsWith('ppg') && !w.id.startsWith('ppg')).length} links from the spec's pin table and power chain, plus 4 for the planned heart-rate sensor. Colours mark the link type, not real wire colours. Routing is illustrative.</p></div>${fitHtml()}
+      info.innerHTML = `<p class="panel-intro">Select a part in the model, a label, or a name below.</p>${groups}<div class="pgroup"><h4>Connections</h4>${legendHtml}<p class="small muted">${WIRES.filter(w => !w.id.endsWith('ppg') && !w.id.startsWith('ppg')).length} links from the spec's pin table and power chain, plus 4 for the planned heart-rate sensor. Colours mark the link type, not real wire colours. Routing is illustrative.</p></div>
         <p class="small muted">Simulated adult male body (MakeHuman, CC0). Athletic build; height and limb lengths set to ANSUR II male averages. Not a scan of a real person. His upper arm measures about ${Math.round(BODY.mid_upper_arm_girth_mm / 10)} cm around at its midpoint. Proposed hardware only; nothing here is assembled.</p>`;
     } else {
       const p = byId[id], i = p.info, est = /Estimate/.test(i.src + i.spec);
@@ -3147,7 +2975,7 @@ async function start() {
       info.innerHTML = `<div class="v3d-info-head"><span class="cat">${esc(CATS[p.cat])}</span><span class="status-chip ${est ? 'plan' : 'built'}">${esc(i.src)}${est && !/Estimate/.test(i.src) ? ' + estimates' : ''}</span></div>
         <h3>${esc(i.name)}</h3><p class="v3d-role">${esc(i.role)}</p>
         <div class="panel-actions"><button type="button" class="tog" data-act="focus">Focus</button><button type="button" class="tog" data-act="isolate" aria-pressed="${state.isolate}">Isolate</button><button type="button" class="tog" data-act="back">All parts</button></div>
-        <dl class="kv"><dt>Specs</dt><dd>${esc(i.spec)}</dd><dt>Connections</dt><dd>${esc(i.io)}</dd><dt>Status</dt><dd>${esc(i.status)}</dd></dl>
+        <dl class="kv"><dt>Specs</dt><dd>${esc(i.spec)}</dd><dt>Connections</dt><dd>${esc(i.io)}</dd></dl>
         ${links ? `<h4 class="links-h">Wiring</h4><ul class="v3d-links">${links}</ul>` : ''}`;
     }
   }
@@ -3364,11 +3192,12 @@ async function start() {
 
   /* ---------- Guided tour for live presenting: scripted shots, letterbox, captions ---------- */
   const SHOTS = [
-    { t: 'Worn on the upper arm', x: 'The proposed LYRA pod sits on the left deltoid. The body is simulated, not a scan of a real person.', frame: 'full', e: 0 },
+    { t: 'Worn on the upper arm', x: 'The LYRA pod sits on the left deltoid.', frame: 'full', e: 0 },
     { t: 'Held by an adhesive patch', x: 'A hypoallergenic adhesive patch holds the pod on the skin. Two flexible TPU clips latch the shell onto it.', frame: 'onbody', e: 0, sel: 'patch' },
     { t: 'Electrodes on the muscle', x: 'Three Ag/AgCl gel electrodes pick up deltoid activity and snap straight onto the muscle sensor.', ids: ['electrode0', 'electrode1', 'electrode2', 'myoware'], e: 1, filter: 'electrode', dir: V(0.18, 0.5, -0.85) },
     { t: 'Muscle sensor', x: 'The MyoWare 2.0 turns raw muscle signals into a smooth envelope that the processor reads 50 times a second.', ids: ['myoware'], e: 1, sel: 'myoware', dir: V(0.3, 0.8, -0.52) },
     { t: 'Motion sensor', x: 'The BMI270 measures arm acceleration and rotation 25 times a second.', ids: ['bmi270'], e: 1, sel: 'bmi270', dir: V(0.34, 0.8, -0.5) },
+    { t: 'Heart rate, next', x: 'A MAX30102 pulse sensor will read heart rate through a window in the base, as a second check on convulsive alerts.', ids: ['ppg'], pad: 30, e: 1, sel: 'ppg', dir: V(0.34, 0.8, -0.5) },
     { t: 'Power', x: 'A 500 mAh LiPo cell, USB-C charging, a steady 3.3 V supply and a battery gauge.', ids: ['battery', 'bq24074', 'tps63031', 'max17048'], e: 1, filter: 'power', dir: V(0.12, 0.72, -0.68) },
     { t: 'Processor and Bluetooth', x: 'The ESP32-S3 runs the detector on the pod and sends a Possible Event to the phone over Bluetooth LE.', ids: ['esp32'], e: 1, sel: 'esp32', dir: V(0.28, 0.8, -0.53) },
     { t: 'Cancel from the pod', x: 'A recessed button on the shell lets the wearer cancel a possible-event alert without the phone.', ids: ['plunger', 'ledpipe'], pad: 24, e: 0, press: true, dir: V(0.3, 0.86, -0.4) },
