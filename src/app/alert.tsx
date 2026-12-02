@@ -1,5 +1,4 @@
 import { uuid } from 'expo';
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { Bell, Check } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -7,6 +6,7 @@ import { BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
 import { PossibleEventAlertModal } from '../components/alert/PossibleEventAlertModal';
 import { NotificationStatus } from '../components/NotificationStatus';
 import { Button, Card, Screen, Txt } from '../components/ui';
+import { alertHaptics } from '../services/alertHaptics';
 import { reviewLabel } from '../services/events';
 import { cloud, useCloud } from '../services/cloud';
 import { alertText, formatPhone } from '../services/notifications';
@@ -31,6 +31,13 @@ export default function AlertScreen() {
   const cloudSnap = useCloud();
   // Fixed at mount so changing preferences mid-alert can't alter a running countdown.
   const [total] = useState(prefs.countdownSeconds);
+  // Fixed at mount too; the start pattern plays once, and any vibration stops when the screen closes.
+  const vibrate = useRef(prefs.vibrateOnAlert !== false);
+  useEffect(() => {
+    if (vibrate.current && podAlert) alertHaptics.start();
+    return () => alertHaptics.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [alert] = useState(podAlert); // the pod-reported possible event that opened this screen
   const timestamp = alert?.receivedAt ?? 0;
   const origin = alert?.origin ?? 'simulated';
@@ -48,6 +55,7 @@ export default function AlertScreen() {
   const finish = useCallback(async () => {
     if (settled.current) return;
     settled.current = true;
+    if (vibrate.current) alertHaptics.sent();
     const event = await api.current.completeAlert(timestamp, origin);
     setPhase({ name: 'notified', event, notification: event.notification });
   }, [timestamp, origin]);
@@ -90,6 +98,7 @@ export default function AlertScreen() {
   const cancel = () => {
     if (settled.current) return;
     settled.current = true;
+    if (vibrate.current) alertHaptics.cancelled();
     setPhase({ name: 'cancelled', onPod: false, event: api.current.recordAlert('cancelled', timestamp, origin) });
     if (alert && alert.source !== 'phone') // tell the pod, so its confirmation resets too (phone_command)
       (alert.link === 'ble' ? blePodLink : simulatedPodLink)
@@ -98,12 +107,14 @@ export default function AlertScreen() {
   };
 
   const seconds = Math.ceil(msLeft / 1000);
-  // Medium tick once per second while counting down; silent once the countdown has ended.
+  // Heavy tick each second (double in the last 3); silent once the countdown has ended (services/alertHaptics).
   const lastTick = useRef<number | null>(null);
   useEffect(() => {
     if (phase.name !== 'countdown' || seconds === lastTick.current) return;
+    const first = lastTick.current === null;
     lastTick.current = seconds;
-    if (seconds > 0) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
+    if (!vibrate.current || first) return; // the start pattern covers the first second
+    alertHaptics.tick(seconds);
   }, [seconds, phase.name]);
   if (!alert) return null;
 

@@ -149,6 +149,8 @@ export interface NotificationPrefs {
   /** Android: SMS from this phone's SIM when a live alert cannot reach LYRA Cloud. Off until consent in Care. */
   simSmsEnabled: boolean;
   simSmsConsentAt: number | null;
+  /** Vibrate during a possible-event alert (pattern in services/alertHaptics). Default on. */
+  vibrateOnAlert: boolean;
   /** Dual SIM: the subscription to send from; null = the phone's default SMS SIM. */
   simSubscriptionId: number | null;
 }

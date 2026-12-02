@@ -741,3 +741,11 @@ Owner brief: an end-to-end, patient-wise, cached SeizeIT2 pipeline with a C99 ex
 - Wi-Fi: app shows connection type and warns before downloading the model on mobile data; firmware has no Wi-Fi.
 
 - Web Settings: browser notifications reduced to one on/off switch (`dashboard/src/lib/notify.ts`).
+
+## Session 12 (2026-12-02): alert vibration, app 0.4.2
+
+- Possible-event vibration (`src/services/alertHaptics.ts`, Care toggle, default on): 3 × 500 ms pulses at the start,
+  heavy tap per second, double tap in the last 3 s, 700 ms buzz when sent, stop + light haptic on cancel; background
+  notification channel `lyra_alerts_v2` vibrates with the same pattern.
+- HANDOFF corrected for Kyle's pod Wi-Fi transport (`src/services/pod/wifi.ts`): app side only; no pod firmware for it
+  in the repo yet.

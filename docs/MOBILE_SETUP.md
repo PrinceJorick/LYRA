@@ -91,7 +91,7 @@ unsupported.
 Environment variables (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) are read at build time;
 see [`SUPABASE.md`](SUPABASE.md#setup). `.env` is not uploaded to EAS (`.easignore`); use EAS environment variables.
 
-Version: `app.json` `version` 0.4.1, Android `versionCode` 5, iOS `buildNumber` 5. Bump all for each release.
+Version: `app.json` `version` 0.4.2, Android `versionCode` 6, iOS `buildNumber` 6. Bump all for each release.
 
 The APK is built for arm64-v8a only (`expo-build-properties`), which keeps llama.rn's native libraries small. `llama.rn` is pinned to `0.13.0-rc.12` and its postinstall (native library download) is approved in `package.json` → `allowScripts`.
 
