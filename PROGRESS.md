@@ -596,3 +596,105 @@ Owner brief: an end-to-end, patient-wise, cached SeizeIT2 pipeline with a C99 ex
   behaves on web.
 - Docs: README (features, download, checks), context.md v1.5 (§13.1b, D22–D24, changelog), this log.
 - Not checked on the phone (in use); checked on web at 400 px.
+
+## Session 6 (2026-12-02): real BLE pod link, pod firmware 0.2, caregiver SMS, docs, APK 0.2.0
+
+### What changed
+- **Protocol v1** (`docs/BLE_PROTOCOL.md`, moved from `mlm/docs/`): kept every existing payload and UUID; added Device
+  information (`…0006`, 15 B: firmware, logical device id from NVS, IMU ranges, sensor flags), IMU telemetry (`…0007`,
+  notify, 1–8 samples of mg / 0.1 °/s with sample index, t0 and status bits) and stream commands 2/3 on Phone command.
+  Battery_mv 0 now means "no fuel-gauge reading". Codecs in `ble.py`, `lyra_ble.c`, `protocol.ts`; new parity tests in
+  `test_firmware_core.py` and `test_app_pod_protocol.py` (15 pass). `lyra_pod_on_phone_command` ignores stream commands.
+- **Firmware 0.2** (`firmware/lyra_pod_fw`): `espressif/bmi270` 1.1.0 over I2C (GPIO8/9 default, Kconfig), polled at
+  25 Hz, ±8 g / ±1000 °/s; NimBLE GATT server, advertising `LYRA-XXXX`; telemetry batches of ≤ 5 sized to the MTU;
+  read failures skipped and flagged, re-init after 10; MAX17048 optional; status every 5 s. No detector, so event status
+  stays IDLE. Builds on ESP-IDF v6.1.1 (installed in `~/esp/esp-idf`). **Not flashed.**
+- **App**: `react-native-ble-manager` 13.0.2 (New-Arch TurboModule; ble-plx's support stops at Expo 51) with its config
+  plugin (`neverForLocation`). `services/pod/blePodLink.ts`: lazy native module (no crash in Expo Go/web), permission and
+  adapter checks, scan by service UUID, connect/discover with timeouts, protocol check, notifications, telemetry ring
+  buffer with gap/duplicate handling, 5-step reconnect, manual disconnect stops retries. Device screen: Live pod section
+  with Scan/Connect/Start/Stop/Disconnect/Retry, LIVE DEVICE vs DEMO MODE badges. Home pod card and Signal Preview use
+  live data when streaming (redrawn at 10 Hz from the buffer; "Interrupted" after 1.5 s without data).
+- **SMS**: `server/` (Node, no deps): `POST /v1/sms` with fixed server-side templates, E.164 validation, idempotency
+  store, stale-alert refusal (15 min), rate limits, Twilio send/status refresh, signed delivery callbacks. App
+  `services/notifications`: statuses not_configured → pending → submitting → accepted → sent → delivered / failed /
+  delivery_unknown; offline retries with one key; demo alerts never call the server; live SMS needs consent in Care.
+  Contacts: E.164, Alert SMS toggle, primary, test SMS. Contacts, prefs, alert events and test results now persist.
+- Docs: README, `docs/{BLE_PROTOCOL,HARDWARE_SETUP,SMS_NOTIFICATIONS,MOBILE_SETUP,TROUBLESHOOTING}.md`,
+  `firmware/README.md`, `.env.example`, `server/.env.example`, context.md v1.6.
+
+### Checks run
+- `npx tsc --noEmit`, `npx expo lint`, `npx expo-doctor` (20/20): clean.
+- `bun src/services/pod/blePodLink.check.ts`, `bun src/services/notifications/sms.check.ts`: pass.
+- `npm run test:sms-server`: 12/12. Protocol parity pytest: 15/15. `idf.py build` (firmware): OK, no warnings in LYRA code.
+- `npx expo export -p android -p web`: bundles build.
+
+### Not verified
+- Anything on hardware: flashing, BMI270 wiring/pins, advertising, connection, live data, reconnects.
+- Real SMS (no Twilio credentials, no deployed server). The release APK is built without an SMS server URL, so it shows
+  "SMS server not configured".
+- New APK on a phone; iOS; web render of the new screens (local server for a browser check was not allowed).
+
+## Session 7 (2026-12-02): LYRA Cloud, Care Dashboard, offline-first sync, SIM SMS fallback, background BLE, APK 0.3.0
+
+### What changed
+- **Removed** the Twilio SMS server (`server/`) and its app client. No paid SMS service remains.
+- **LYRA Cloud (Supabase)**: `supabase/migrations/` (schema, RLS, RPCs `sync_event` / `set_event_status` /
+  `accept_care_invite` / `admin_set_role`, private Realtime broadcasts with id-only payloads, audit log, account
+  deletion). Hosted project `lyra` (ref `xxgninitbpuaumyijgie`, ap-southeast-1) created and migrated.
+- **App**: `services/cloud` (session, persisted outbox, ordered idempotent uploads with backoff, refused records kept,
+  Realtime catch-up), screens `cloud` (sign-in, sync status, care-team invites) and `background` (connection &
+  background, battery optimisation, maker tips). Event screen shows upload and acknowledgment state. Live alerts: wait
+  up to 20 s for LYRA Cloud, then Android SIM SMS (opt-in, consent, dual SIM) or local notification + composer.
+  `modules/lyra-native` (Kotlin foreground service `connectedDevice`, SmsManager, notifications, battery settings;
+  Swift counterpart). BLE: unlimited reconnect in background mode, restore last pod, Bluetooth on→reconnect, iOS
+  `restoreIdentifierKey`; app.json `UIBackgroundModes: bluetooth-central`. Assistant labelled simulated; "Try asking"
+  rows replace pill chips. Care: seizure first-aid card. Version 0.3.0 (versionCode 3, iOS build 3).
+- **Care Dashboard** (`dashboard/`, Vite + React): patients, needs-attention band, timeline + detail (observations,
+  notes, history), calendar, trends, append-only notes, alert history, simulated summary, access management,
+  invitations, administration. Shares tokens and clinical wording with the app.
+- Docs: `docs/{ARCHITECTURE,SUPABASE,SYNC,CAREGIVER_ALERTS,BACKGROUND_BLE,DASHBOARD,AI_ASSISTANT,CLINICAL_SAFETY}.md`
+  new; README, MOBILE_SETUP, TROUBLESHOOTING, context.md v1.7 updated; `SMS_NOTIFICATIONS.md` removed.
+
+### Checks run
+- `tsc`, `expo lint`, `expo-doctor` (20/20); `npm run test:db` 25/25 (PGlite); `cloud.check`, `blePodLink.check`,
+  `ai.check`, `insights.check`; protocol pytest 15/15; dashboard `npm run build`.
+- Hosted `supabase/tests/hosted.e2e.mjs`: 18/18, Realtime ~130 ms each way. Found and fixed: helpers returned NULL
+  (read as "allowed") for no access; account deletion blocked by foreign keys.
+- EAS build `4433db47-…` (0.3.0) installed on a Xiaomi 14T (Android 16): launches; sign-in, patient record, private
+  channel *Live*; invitation from the phone accepted on the dashboard; demo alert appeared on the dashboard without
+  reload; web acknowledgment shown on the phone; review change synced; alert raised with Wi-Fi and data off stayed
+  queued and uploaded once ~5 s after reconnecting, flagged "recorded while the phone was offline".
+- Dashboard rendered at 1280 px and 390 px; assistant suggestions at 320 px (web build).
+
+### Not verified
+- Anything with a pod (none available): BLE link, foreground service in use, background reconnect, live alerts.
+- SIM SMS sending (would send a real SMS; not done) and the offline live-alert fallback (needs a hardware event).
+- iOS (no build). Web Push / native push (not implemented). Companion Device Manager (not used).
+- The installed APK predates two wording fixes (Home demo text, notification caption).
+
+## Session 8 (2026-12-02): dashboard redesign to match the app, account deletion, demo accounts, deployment
+
+### What changed
+- **Dashboard** rebuilt on the app's components and tokens: LYRA logo (mark + wordmark, white in dark mode), the app's
+  launch loader, floating frosted tab bar on phones and an icon rail on tablet/desktop, centred column, segmented
+  controls, pill buttons, round icon buttons, toasts, skeletons, staggered entrances, theme switch with circular reveal
+  (System default, persisted choice). New pages: Alerts, Safety (first aid, emergency call, ILAE-informed wording,
+  verified references), Settings (appearance, name, notifications, privacy, delete account). Patient page shows every
+  synced record: overview counts, timeline with all event fields, calendar, check-ins table, all observations, trends,
+  notes, pod, alert history, summary, care team. Deployed: https://lyra-care.vercel.app (Vercel, static).
+- **Supabase:** user deletion in Studio confirmed working (migration `…000100`); new `delete_my_account()` RPC
+  (`…000200`) used by both apps. Auth site URL set to the dashboard. `supabase/seed/demo.ts` creates demo patient,
+  caregiver and verified clinician with the app's sample dataset (labelled demo); password from env, not in git.
+- **App:** phone numbers grouped by country code (`+63 000 000 0000` for the sample contact; existing installs
+  updated on launch), smoother assistant streaming (steady 28 words/s by elapsed time, opacity-only fade, no caret),
+  Delete account in Settings → LYRA Cloud, first-aid text shared with the dashboard (`src/services/safety`).
+
+### Checks run
+- `tsc`, `expo lint` clean; `npm run test:db` 26/26; cloud, BLE, AI, insights self-checks pass; dashboard build.
+- Hosted: user deletion in both orders with full data; self-deletion via RPC (user gone).
+- Dashboard reviewed in a browser at 390 px (phone tab bar), 1280 px (rail), light and dark; demo sign-in on the
+  production URL.
+
+### Not verified
+- The native changes are not in an APK yet (no build this session). iOS still unbuilt.

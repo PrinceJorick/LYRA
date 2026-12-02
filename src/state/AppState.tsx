@@ -1,17 +1,21 @@
+import { uuid } from 'expo';
 import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
+import { AppState } from 'react-native';
 import { defaultPrefs, mockCaregivers, mockContextLogs } from '../data/mockCaregivers';
 import { KEYS, loadJson, saveJson } from '../services/storage';
 import { initialDevice } from '../data/mockDevice';
 import { DEFAULT_ACTION_PLAN, sampleCheckIns, sampleEvents } from '../data/sampleData';
 import { nextEventId } from '../services/events';
-import { notificationService } from '../services/notifications';
-import { decodeDeviceStatus, decodeEventStatus, PayloadError, podLink, type PayloadOrigin } from '../services/pod';
+import { cloud } from '../services/cloud';
+import { isFinal, notificationService } from '../services/notifications';
+import { startBackgroundLink } from '../services/pod/background';
+import { blePodLink, decodeDeviceStatus, decodeEventStatus, PayloadError, simulatedPodLink, type PayloadOrigin } from '../services/pod';
 import type {
   Caregiver, ContextLog, DeviceStatus, EventOutcome, NotificationPrefs, NotificationResult,
   DailyCheckIn, Observation, PossibleEvent, ReportStatus, ReviewStatus, ThemeMode,
 } from '../types';
-import { newId } from '../utils/format';
+import { formatDateTime, newId } from '../utils/format';
 
 /** The possible event the pod last reported (POSSIBLE_EVENT entry), shown by the alert screen. */
 export interface PodAlert {
@@ -21,7 +25,9 @@ export interface PodAlert {
   cancelledOnPod: boolean;
 }
 
-// In-memory only: restarting the app resets everything to the demo data.
+// Caregivers, preferences, alert-flow events, SMS test results, theme, check-ins and the action plan are stored on the
+// phone; everything else resets to the demo data on restart. Alert-flow events, observations and check-ins are also
+// queued for LYRA Cloud (services/cloud) when the person signed in; the phone copy is always kept.
 interface State {
   podAlert: PodAlert | null;
   device: DeviceStatus;
@@ -32,6 +38,7 @@ interface State {
   themeMode: ThemeMode;
   checkIns: DailyCheckIn[];
   actionPlan: string;
+  smsTests: NotificationResult[]; // newest first, last 10
 }
 
 type Action =
@@ -40,6 +47,9 @@ type Action =
   | { type: 'podAlert'; alert: PodAlert }
   | { type: 'podCancel'; eventId: number }
   | { type: 'addEvent'; event: PossibleEvent }
+  | { type: 'restore'; patch: Partial<State> }
+  | { type: 'notification'; eventId: string; notification: NotificationResult }
+  | { type: 'smsTest'; result: NotificationResult }
   | { type: 'patchEvent'; id: string; patch: Partial<PossibleEvent> }
   | { type: 'upsertCaregiver'; caregiver: Caregiver }
   | { type: 'removeCaregiver'; id: string }
@@ -59,6 +69,7 @@ const init = (): State => ({
   themeMode: 'system',
   checkIns: sampleCheckIns(),
   actionPlan: DEFAULT_ACTION_PLAN,
+  smsTests: [],
 });
 
 function reducer(s: State, a: Action): State {
@@ -75,19 +86,25 @@ function reducer(s: State, a: Action): State {
       return s.podAlert?.eventId === a.eventId ? { ...s, podAlert: { ...s.podAlert, cancelledOnPod: true } } : s;
     case 'addEvent':
       return { ...s, events: [a.event, ...s.events] };
+    case 'restore':
+      return { ...s, ...a.patch };
+    case 'notification':
+      return { ...s, events: s.events.map((e) => (e.id === a.eventId ? { ...e, notification: a.notification } : e)) };
+    case 'smsTest': {
+      const rest = s.smsTests.filter((t) => t.recipients[0]?.idempotencyKey !== a.result.recipients[0]?.idempotencyKey);
+      return { ...s, smsTests: [a.result, ...rest].slice(0, 10) };
+    }
     case 'patchEvent':
       return { ...s, events: s.events.map((e) => (e.id === a.id ? { ...e, ...a.patch } : e)) };
     case 'upsertCaregiver': {
       const exists = s.caregivers.some((c) => c.id === a.caregiver.id);
-      return {
-        ...s,
-        caregivers: exists
-          ? s.caregivers.map((c) => (c.id === a.caregiver.id ? a.caregiver : c))
-          : [...s.caregivers, a.caregiver],
-      };
+      const list = exists
+        ? s.caregivers.map((c) => (c.id === a.caregiver.id ? a.caregiver : c))
+        : [...s.caregivers, a.caregiver];
+      return { ...s, caregivers: withOnePrimary(list, a.caregiver.primary ? a.caregiver.id : undefined) };
     }
     case 'removeCaregiver':
-      return { ...s, caregivers: s.caregivers.filter((c) => c.id !== a.id) };
+      return { ...s, caregivers: withOnePrimary(s.caregivers.filter((c) => c.id !== a.id)) };
     case 'prefs': {
       const next = { ...s.prefs, ...a.patch };
       next.countdownSeconds = Math.min(10, Math.max(7, next.countdownSeconds));
@@ -103,6 +120,27 @@ function reducer(s: State, a: Action): State {
       return { ...s, actionPlan: a.text };
   }
 }
+
+/** Exactly one primary contact while any exist: the chosen one, else the current one, else the first. */
+function withOnePrimary(list: Caregiver[], chosen?: string): Caregiver[] {
+  const id = chosen ?? list.find((c) => c.primary)?.id ?? list[0]?.id;
+  return list.map((c) => (c.primary === (c.id === id) ? c : { ...c, primary: c.id === id }));
+}
+
+/** A message the app was still working on when it closed: its outcome is unknown, never assumed sent. */
+const settleInterrupted = (n: NotificationResult): NotificationResult => ({
+  ...n,
+  ...(n.route === 'waiting' ? { route: 'manual' as const, skipped: 'The app closed before LYRA Cloud confirmed the alert.' } : {}),
+  recipients: n.recipients.map((r) => (isFinal(r.status) ? r : {
+    ...r, status: 'unknown', error: 'The app closed before the phone reported whether the SMS left.',
+  })),
+});
+
+/** Stable id for one delivery record, so a retried upload of the same fact is stored once. */
+const uuidFor = (name: string) => uuid.v5(name, uuid.namespace.url);
+
+/** How long a live alert waits for LYRA Cloud before the offline fallback (SIM SMS / manual) starts. */
+const CLOUD_WAIT_MS = 20_000;
 
 /** Later entries replace earlier ones for the same day; sorted oldest first. */
 const mergeCheckIns = (base: DailyCheckIn[], over: DailyCheckIn[]) => {
@@ -125,12 +163,31 @@ function useValue() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [theme, checkIns, plan] = await Promise.all([
+      const [theme, checkIns, plan, caregivers, prefs, events, smsTests] = await Promise.all([
         loadJson<ThemeMode>(KEYS.theme),
         loadJson<DailyCheckIn[]>(KEYS.checkIns),
         loadJson<string>(KEYS.actionPlan),
+        loadJson<Caregiver[]>(KEYS.caregivers),
+        loadJson<Partial<NotificationPrefs>>(KEYS.prefs),
+        loadJson<PossibleEvent[]>(KEYS.events),
+        loadJson<NotificationResult[]>(KEYS.smsTests),
       ]);
       if (!alive) return;
+      const patch: Partial<State> = {};
+      // Stored contacts are never replaced by the sample contact; an empty stored list stays empty.
+      // The bundled sample contact always shows the current placeholder number.
+      if (Array.isArray(caregivers)) patch.caregivers = caregivers.filter((c) => c && typeof c.phone === 'string')
+        .map((c) => (c.sample ? { ...c, phone: mockCaregivers()[0].phone } : c));
+      if (prefs && typeof prefs === 'object') patch.prefs = { ...stateRef.current.prefs, ...prefs };
+      if (Array.isArray(events)) {
+        const own = events.filter((e) => e && e.origin !== 'demo_sample')
+          .map((e) => (e.notification ? { ...e, notification: settleInterrupted(e.notification) } : e));
+        patch.events = [...own, ...stateRef.current.events.filter((e) => !own.some((o) => o.id === e.id))];
+      }
+      if (Array.isArray(smsTests)) patch.smsTests = smsTests.map(settleInterrupted);
+      dispatch({ type: 'restore', patch });
+      restored.current = true;
+      void cloud.load();
       if (theme === 'light' || theme === 'dark' || theme === 'system') dispatch({ type: 'theme', mode: theme });
       // Only the person's own check-ins are stored; they sit over the bundled samples for the same day.
       if (Array.isArray(checkIns)) dispatch({ type: 'checkIns', checkIns: mergeCheckIns(sampleCheckIns(), checkIns) });
@@ -141,48 +198,82 @@ function useValue() {
     };
   }, []);
 
+  // Persist what the person entered and what really happened (alert-flow events, SMS statuses).
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current) void saveJson(KEYS.caregivers, state.caregivers);
+  }, [state.caregivers]);
+  useEffect(() => {
+    if (restored.current) void saveJson(KEYS.prefs, state.prefs);
+  }, [state.prefs]);
+  useEffect(() => {
+    if (restored.current) void saveJson(KEYS.events, state.events.filter((e) => e.origin !== 'demo_sample'));
+  }, [state.events]);
+  useEffect(() => {
+    if (restored.current) void saveJson(KEYS.smsTests, state.smsTests);
+  }, [state.smsTests]);
+
   // Pod notifications: decoded and validated here; malformed payloads are dropped, never guessed.
-  useEffect(
-    () =>
-      podLink.subscribe(
-        (bytes) => {
-          try {
-            dispatch({ type: 'podStatus', batteryPercent: decodeDeviceStatus(bytes).batteryPercent, at: Date.now() });
-          } catch (e) {
-            if (!(e instanceof PayloadError)) throw e;
-            console.warn('Dropped pod status payload:', e.message);
-          }
-        },
-        (bytes) => {
-          try {
-            const ev = decodeEventStatus(bytes);
-            if (ev.state === 'possible_event' && ev.cancellation === 'none') {
-              dispatch({ type: 'podAlert', alert: { eventId: ev.eventId, origin: ev.origin, receivedAt: Date.now(), cancelledOnPod: false } });
-              router.push('/alert');
-            } else if (ev.cancellation === 'cancelled_on_pod') {
-              dispatch({ type: 'podCancel', eventId: ev.eventId });
-            }
-          } catch (e) {
-            if (!(e instanceof PayloadError)) throw e;
-            console.warn('Dropped pod event payload:', e.message);
-          }
-        },
-      ),
-    [],
-  );
+  // The demo pod (simulated) and the real pod (BLE) both raise alerts; the payload origin keeps them apart.
+  useEffect(() => {
+    const onEvent = (bytes: Uint8Array) => {
+      try {
+        const ev = decodeEventStatus(bytes);
+        if (ev.state === 'possible_event' && ev.cancellation === 'none') {
+          dispatch({ type: 'podAlert', alert: { eventId: ev.eventId, origin: ev.origin, receivedAt: Date.now(), cancelledOnPod: false } });
+          router.push('/alert');
+          // App in the background (pod link kept by the foreground service): tell the wearer they can still cancel.
+          if (AppState.currentState !== 'active')
+            notificationService.local(ev.eventId, 'Possible event', 'Open LYRA now to cancel the alert before the countdown ends.');
+        } else if (ev.cancellation === 'cancelled_on_pod') {
+          dispatch({ type: 'podCancel', eventId: ev.eventId });
+        }
+      } catch (e) {
+        if (!(e instanceof PayloadError)) throw e;
+        console.warn('Dropped pod event payload:', e.message);
+      }
+    };
+    const offDemo = simulatedPodLink.subscribe((bytes) => {
+      try {
+        dispatch({ type: 'podStatus', batteryPercent: decodeDeviceStatus(bytes).batteryPercent, at: Date.now() });
+      } catch (e) {
+        if (!(e instanceof PayloadError)) throw e;
+        console.warn('Dropped pod status payload:', e.message);
+      }
+    }, onEvent);
+    const offLive = blePodLink.subscribe(() => undefined, onEvent); // live status lives in the BLE link snapshot
+    const offBackground = startBackgroundLink();
+    return () => {
+      offDemo();
+      offLive();
+      offBackground();
+    };
+  }, []);
 
   const actions = useMemo(
     () => ({
       setDevice: (device: DeviceStatus) => dispatch({ type: 'device', device }),
-      setReview: (id: string, review: ReviewStatus) => dispatch({ type: 'patchEvent', id, patch: { review } }),
+      setReview: (id: string, review: ReviewStatus) => {
+        dispatch({ type: 'patchEvent', id, patch: { review } });
+        const e = stateRef.current.events.find((x) => x.id === id);
+        if (e) cloud.queueEvent({ ...e, review });
+      },
       setReportStatus: (id: string, reportStatus: ReportStatus) =>
         dispatch({ type: 'patchEvent', id, patch: { reportStatus } }),
       /** A draft is kept on the event but does not make the summary ready. */
-      saveObservation: (id: string, observation: Observation) =>
-        dispatch({ type: 'patchEvent', id, patch: observation.complete ? { observation, reportStatus: 'ready' } : { observation } }),
+      saveObservation: (id: string, observation: Observation) => {
+        dispatch({ type: 'patchEvent', id, patch: observation.complete ? { observation, reportStatus: 'ready' } : { observation } });
+        const e = stateRef.current.events.find((x) => x.id === id);
+        if (e) cloud.queueObservation(e, observation);
+      },
       upsertCaregiver: (caregiver: Caregiver) => dispatch({ type: 'upsertCaregiver', caregiver }),
       removeCaregiver: (id: string) => dispatch({ type: 'removeCaregiver', id }),
       setPrefs: (patch: Partial<NotificationPrefs>) => dispatch({ type: 'prefs', patch }),
+      /** Sends a labelled test SMS from this phone's SIM to one contact (only on the person's request). */
+      sendTestSms: (c: Caregiver) => {
+        const first = notificationService.test(c, stateRef.current.prefs, (result) => dispatch({ type: 'smsTest', result }));
+        dispatch({ type: 'smsTest', result: first });
+      },
       addContextLog: (log: Omit<ContextLog, 'id' | 'at'>) =>
         dispatch({ type: 'addContext', log: { ...log, id: newId('ctx'), at: Date.now() } }),
       setThemeMode: (mode: ThemeMode) => {
@@ -194,6 +285,7 @@ function useValue() {
         const next = mergeCheckIns(stateRef.current.checkIns, [entry]);
         dispatch({ type: 'checkIns', checkIns: next });
         void saveJson(KEYS.checkIns, next.filter((x) => !x.sample));
+        cloud.queueCheckIn(entry);
       },
       setActionPlan: (text: string) => {
         dispatch({ type: 'actionPlan', text });
@@ -209,6 +301,7 @@ function useValue() {
       notification?: NotificationResult) => {
       const event: PossibleEvent = {
         id: nextEventId(state.events, timestamp),
+        uuid: uuid.v4(),
         timestamp,
         origin: origin === 'hardware' ? 'pod_hardware' : 'simulated_alert',
         outcome,
@@ -219,20 +312,49 @@ function useValue() {
         signalSeed: timestamp % 97,
       };
       dispatch({ type: 'addEvent', event });
+      cloud.queueEvent(event);
       return event;
     },
     [state.events],
   );
 
-  /** Runs the (mock) caregiver notification and logs the event. */
+  /**
+   * The countdown ended. Demo pod: a simulated message at most. Real pod: the event is recorded here first, then
+   * uploaded to LYRA Cloud, where caregivers' dashboards show it (no SMS). If it has not reached LYRA Cloud within
+   * CLOUD_WAIT_MS, the offline fallback runs: SIM SMS on Android when turned on, else a local notification and the
+   * manual SMS composer. Recorded locally is never shown as "caregiver notified".
+   */
   const completeAlert = useCallback(
     async (timestamp: number, origin: PayloadOrigin) => {
-      const notification = state.prefs.notifyOnTimeout
-        ? await notificationService.notifyCaregivers(state.caregivers)
-        : undefined;
-      return recordAlert('notification_simulated', timestamp, origin, notification);
+      const id = nextEventId(state.events, timestamp);
+      if (origin === 'simulated')
+        return recordAlert('notification_simulated', timestamp, origin,
+          state.prefs.notifyOnTimeout ? notificationService.demo(state.caregivers, id) : undefined);
+      const waiting: NotificationResult = { mode: 'live', at: Date.now(), eventId: id, route: 'waiting', recipients: [] };
+      const event = recordAlert('caregiver_alert', timestamp, origin, waiting);
+      const { caregivers, prefs } = state;
+      void (async () => {
+        if (event.uuid && (await cloud.waitForSync(event.uuid, CLOUD_WAIT_MS))) {
+          dispatch({ type: 'notification', eventId: id, notification: { ...waiting, at: Date.now(), route: 'cloud' } });
+          return;
+        }
+        const onChange = (n: NotificationResult) => {
+          dispatch({ type: 'notification', eventId: id, notification: n });
+          for (const r of n.recipients)
+            if (r.status === 'sent' || r.status === 'failed' || r.status === 'delivered')
+              cloud.logActivity(event.uuid, uuidFor(`${r.idempotencyKey}:${r.status}`), `sim_sms_${r.status}`, { contact: r.caregiverName });
+        };
+        const first = notificationService.offlineAlert(id, timestamp, formatDateTime(timestamp, true), caregivers, prefs, onChange);
+        onChange(first);
+        if (first.route === 'manual') {
+          const shown = notificationService.local(Number(String(timestamp).slice(-6)), 'Caregivers not notified',
+            'LYRA could not reach LYRA Cloud. Open LYRA to text your contact, or call them.');
+          if (shown) cloud.logActivity(event.uuid, uuidFor(`${id}:local`), 'local_notification_shown');
+        }
+      })();
+      return event;
     },
-    [recordAlert, state.caregivers, state.prefs.notifyOnTimeout],
+    [recordAlert, state],
   );
 
   return { ...state, ...actions, recordAlert, completeAlert };

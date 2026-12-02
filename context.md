@@ -409,7 +409,7 @@ Before any firmware work, the owner must answer:
 | Electrodes | Disposable Ag/AgCl |
 | User control | Physical tactile cancellation button |
 | Placement | Proximal upper arm, preferably the **deltoid** (sEMG and IMU on the pod) |
-| Phone link | BLE: pod = GATT peripheral/server, phone = central/client (draft payloads in `mlm/docs/BLE_PROTOCOL.md`) |
+| Phone link | BLE: pod = GATT peripheral/server, phone = central/client (protocol v1 in `docs/BLE_PROTOCOL.md`) |
 | Inference location | **On the ESP32-S3.** The phone handles pairing, battery, alerts, the cancellation countdown, caregiver workflow, history, observations and reports |
 
 Wi-Fi CSI is a separate research track and not an input to the primary detector.
@@ -1587,6 +1587,8 @@ Still open: U6, U7, U9, U12–U17.
 | 2026-11-22 | 1.4 | Stage 4: RF/LR/XGBoost CV on Train/CV; RF frozen per track; operating points D21; single held-out run: primary multimodal + SIMULATED_ENV fallback at entry 0.97 detected 17/21 FBTCS (macro 83%; 7/11 without sub-115/116) at 0.68 interictal FA/24h (locked 0.65: 19/21, 49.9 FA/24h). C99 export exact on the host; ESP32-S3 sizes not measured. Research estimates only. |
 
 | 2026-12-02 | 1.5 | Companion app: Android quit root cause and fix, calendar history, ILAE-informed observation, descriptive Insights, records-based assistant with thinking and streaming, Nov 26 – Dec 3 sample data (§13.1b, D22–D24). |
+| 2026-12-02 | 1.6 | BLE protocol v1 finalised and extended (device info, BMI270 telemetry, stream commands; `docs/BLE_PROTOCOL.md`). Pod firmware 0.2 (`firmware/lyra_pod_fw`: BMI270 + NimBLE, compiles, not yet on a board; no detector). App live BLE link (`react-native-ble-manager`), live Signal Preview, caregiver SMS via the LYRA SMS server (Twilio; not verified without credentials). App 0.2.0. |
+| 2026-12-02 | 1.7 | LYRA Cloud (Supabase: auth, roles, RLS, private Realtime broadcasts, audit; `supabase/`), offline-first sync from the app, LYRA Care Dashboard (web, `dashboard/`), caregiver alerts without paid SMS (dashboard online; Android SIM SMS / iOS composer offline; Twilio server removed), Android foreground service + iOS bluetooth-central for the pod link (`modules/lyra-native`), assistant labelled simulated, first-aid card. App 0.3.0. See docs/ARCHITECTURE.md. |
 ---
 
 *End of document. If a statement here conflicts with reality, reality wins — update this file and record why.*

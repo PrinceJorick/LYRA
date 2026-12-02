@@ -14,6 +14,7 @@ import {
   CARD_PAD, CONTENT_MAX, GROUP_GAP, GUTTER, HEADER_ROW, HEADER_TOP, SECTION_GAP, TAB_BAR_GAP, TAB_BAR_H,
 } from '../theme/metrics';
 import { useStyles, useTheme } from '../theme/useTheme';
+import { SAFETY_LONG } from '../services/safety';
 
 /* ---------- Text ---------- */
 type Variant = 'title' | 'h2' | 'h3' | 'body' | 'small' | 'caption';
@@ -385,8 +386,7 @@ export function Notice({ children, tone = 'purple' }: { children: React.ReactNod
 }
 
 export const SAFETY_SHORT = 'Experimental research prototype. Not a medical diagnosis.';
-export const SAFETY_LONG =
-  'Experimental research prototype. Not a diagnostic or treatment device. Not clinically validated; does not replace medical care or emergency services.';
+export { SAFETY_LONG };
 
 export const SafetyNotice = ({ long }: { long?: boolean }) => <Notice>{long ? SAFETY_LONG : SAFETY_SHORT}</Notice>;
 

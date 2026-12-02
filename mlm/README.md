@@ -81,5 +81,5 @@ Never commit anything under `data/`.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): pipeline, contracts, quality semantics, configuration, limitations
 - [docs/DATASETS.md](docs/DATASETS.md): source registry, LYRA vs dataset differences, integration procedure
 - [docs/TRAINING_PLAN.md](docs/TRAINING_PLAN.md): how the separate training session should begin
-- [docs/BLE_PROTOCOL.md](docs/BLE_PROTOCOL.md): draft pod ↔ phone payloads
+- [../docs/BLE_PROTOCOL.md](../docs/BLE_PROTOCOL.md): pod ↔ phone BLE protocol v1 (moved from `mlm/docs/`)
 - [docs/POD_DATA_PROTOCOL.md](docs/POD_DATA_PROTOCOL.md): pod data-collection protocol, session format, decision gates

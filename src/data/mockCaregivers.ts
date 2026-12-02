@@ -1,10 +1,12 @@
 import type { Caregiver, ContextLog, NotificationPrefs } from '../types';
 
 export const mockCaregivers = (): Caregiver[] => [
-  { id: 'cg-sample-1', name: 'Sample Caregiver', relationship: 'Family (sample)', phone: '+63 900 000 0000' },
+  { id: 'cg-sample-1', name: 'Sample Caregiver', relationship: 'Family (sample)', phone: '+630000000000', notify: false, primary: true, sample: true },
 ];
 
-export const defaultPrefs = (): NotificationPrefs => ({ notifyOnTimeout: true, countdownSeconds: 7 });
+export const defaultPrefs = (): NotificationPrefs => ({
+  notifyOnTimeout: true, countdownSeconds: 7, simSmsEnabled: false, simSmsConsentAt: null, simSubscriptionId: null,
+});
 
 export const mockContextLogs = (): ContextLog[] => [
   {

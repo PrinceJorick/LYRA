@@ -14,6 +14,8 @@ interface Props {
   eventInWindow: boolean;
   eventStartIdx: number; // index of onset relative to window start, may be negative
   eventEndIdx: number;
+  /** Live pod mode: track names, tick labels (top, middle, bottom) and sample spacing. Default: the replay. */
+  live?: { labels: [string, string]; ticks: [string[], string[]]; stepSeconds: number };
 }
 
 const PAD_L = 34;
@@ -21,7 +23,6 @@ const PAD_R = 10;
 const TRACK_H = 96;
 const GAP = 14;
 const AXIS_H = 22;
-const STEP = EXCERPT.stepSeconds;
 
 /** Smooth spline through points (quadratic segments between midpoints). */
 function smooth(pts: [number, number][]): string {
@@ -40,7 +41,9 @@ function smooth(pts: [number, number][]): string {
  * Stacked line tracks in the style of a multi-channel trace monitor: ENV and MOTION share a time
  * axis, a shaded band marks the annotated event, and 0.0 / 0.5 / 1.0 ticks are exact.
  */
-export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartIdx, eventEndIdx }: Props) {
+export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartIdx, eventEndIdx, live }: Props) {
+  const STEP = live?.stepSeconds ?? EXCERPT.stepSeconds;
+  const every = WINDOW * STEP > 10 ? 5 : 1; // time label spacing in seconds
   const c = useTheme();
   const t = { env: c.emg, motion: c.motion, grid: c.divider, tick: c.textMuted, band: c.tint, playhead: c.primary, muted: c.textMuted };
   const [width, setWidth] = useState(0);
@@ -73,18 +76,18 @@ export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartId
     const out: { x: number; text: string }[] = [];
     if (!width) return out;
     const tStart = tSeconds - (WINDOW - 1) * STEP;
-    for (let s = Math.ceil(tStart / 5) * 5; s <= tSeconds + 1e-6; s += 5) {
+    for (let s = Math.ceil(tStart / every) * every; s <= tSeconds + 1e-6; s += every) {
       const i = (s - tStart) / STEP;
-      out.push({ x: PAD_L + (i / (WINDOW - 1)) * plotW, text: `${s >= 0 ? '+' : '−'}${Math.abs(s)}s` });
+      out.push({ x: PAD_L + (i / (WINDOW - 1)) * plotW, text: s === 0 && live ? 'now' : `${s >= 0 ? '+' : '−'}${Math.abs(s)}s` });
     }
     return out;
-  }, [width, plotW, tSeconds]);
+  }, [width, plotW, tSeconds, STEP, every, live]);
 
   const bandX0 = geo ? geo.x(Math.max(0, eventStartIdx)) : 0;
   const bandX1 = geo ? geo.x(Math.min(WINDOW - 1, eventEndIdx)) : 0;
 
   return (
-    <View onLayout={onLayout} style={{ height: H }} accessibilityLabel="Recorded signal traces, replayed">
+    <View onLayout={onLayout} style={{ height: H }} accessibilityLabel={live ? 'Live pod sensor traces' : 'Recorded signal traces, replayed'}>
       {geo && (
         <Svg width={width} height={H}>
           <Defs>
@@ -103,15 +106,15 @@ export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartId
           )}
 
           {[
-            { top: geo.topEnv, label: 'ENV', vals: [1, 0.5, 0] },
-            { top: geo.topMotion, label: 'MOTION', vals: [1, 0.5, 0] },
+            { top: geo.topEnv, label: 'ENV', vals: [1, 0.5, 0], ticks: live?.ticks[0] },
+            { top: geo.topMotion, label: 'MOTION', vals: [1, 0.5, 0], ticks: live?.ticks[1] },
           ].map((tr) =>
-            tr.vals.map((v) => {
+            tr.vals.map((v, k) => {
               const yy = tr.top + TRACK_H - 6 - v * (TRACK_H - 12);
               return (
                 <React.Fragment key={`${tr.label}-${v}`}>
                   <Line x1={PAD_L} x2={width - PAD_R} y1={yy} y2={yy} stroke={t.grid} strokeWidth={1} strokeDasharray="3 4" />
-                  <SvgText x={PAD_L - 6} y={yy + 3} fill={t.tick} fontSize={10} textAnchor="end">{v.toFixed(1)}</SvgText>
+                  <SvgText x={PAD_L - 6} y={yy + 3} fill={t.tick} fontSize={10} textAnchor="end">{tr.ticks?.[k] ?? v.toFixed(1)}</SvgText>
                 </React.Fragment>
               );
             }),
@@ -130,8 +133,8 @@ export function SignalLines({ env, motion, tSeconds, eventInWindow, eventStartId
         </Svg>
       )}
       {/* track names inside the plot, top-left, as in multi-channel monitors */}
-      <Text style={[styles.track, { top: 2, left: PAD_L + 6, color: t.env }]}>ENV · sEMG envelope</Text>
-      <Text style={[styles.track, { top: TRACK_H + GAP + 2, left: PAD_L + 6, color: t.motion }]}>MOTION · accelerometer</Text>
+      <Text style={[styles.track, { top: 2, left: PAD_L + 6, color: t.env }]}>{live?.labels[0] ?? 'ENV · sEMG envelope'}</Text>
+      <Text style={[styles.track, { top: TRACK_H + GAP + 2, left: PAD_L + 6, color: t.motion }]}>{live?.labels[1] ?? 'MOTION · accelerometer'}</Text>
     </View>
   );
 }

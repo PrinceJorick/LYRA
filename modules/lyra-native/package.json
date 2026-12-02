@@ -1,0 +1,10 @@
+{
+  "name": "lyra-native",
+  "version": "0.1.0",
+  "description": "LYRA native helpers: Android BLE foreground service, SIM SMS fallback, local notifications",
+  "main": "index.ts",
+  "license": "UNLICENSED",
+  "author": "LYRA",
+  "homepage": "https://github.com/PrinceJorick/LYRA",
+  "private": true
+}

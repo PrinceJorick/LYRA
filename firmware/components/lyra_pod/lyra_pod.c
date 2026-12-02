@@ -169,6 +169,7 @@ int lyra_pod_cancel(lyra_pod *p, double now_s, uint8_t cancellation, uint8_t out
 int lyra_pod_on_phone_command(lyra_pod *p, double now_s, const uint8_t *in, int len, uint8_t out[LYRA_BLE_EVENT_STATUS_LEN]) {
     lyra_ble_command cmd;
     if (p == NULL || lyra_ble_unpack_phone_command(in, len, &cmd) != 0) return -1;
+    if (cmd.command != LYRA_COMMAND_CANCEL_EVENT) return 1; /* stream commands belong to the platform layer */
     if (p->event_id == 0 || cmd.event_id != p->event_id) return 1;
     return lyra_pod_cancel(p, now_s, LYRA_CANCEL_ON_PHONE, out);
 }

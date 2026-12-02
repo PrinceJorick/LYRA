@@ -1,9 +1,9 @@
-"""Draft BLE payload schemas: pod = GATT peripheral/server, phone = GATT central/client.
+"""BLE payload schemas (protocol v1): pod = GATT peripheral/server, phone = GATT central/client.
 
-Byte layouts are drafts for firmware/app alignment. No service UUIDs, firmware or app
-transport exist yet. Every payload carries an origin byte so a simulated payload can never pass
-as a hardware reading. Ordinary operation sends small status/event payloads, not raw waveforms.
-Research data transfer is documented in docs/BLE_PROTOCOL.md and deferred.
+The reference for firmware/components/lyra_pod/lyra_ble.c and src/services/pod/protocol.ts
+(docs/BLE_PROTOCOL.md). Every payload carries an origin byte so a simulated payload can never pass
+as a hardware reading. Status and event payloads are always on; BMI270 telemetry is streamed only
+after the phone sends START_IMU_STREAM.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from .quality import QualityState
 
 PROTOCOL_VERSION = 1
 
-# GATT layout: DRAFT, pending owner approval (docs/BLE_PROTOCOL.md). A random 128-bit base (uuid4),
+# GATT layout (docs/BLE_PROTOCOL.md). A random 128-bit base (uuid4),
 # never the Bluetooth SIG base; the low 16 bits of the first group number the service and its parts.
 # The firmware (lyra_ble.h) and the app (src/services/pod/protocol.ts) must use exactly these strings.
 GATT_BASE = "28b7{:04x}-8eb8-490a-aaa2-b981ca09340c"
@@ -28,6 +28,8 @@ GATT_UUIDS = {
     "event_status": GATT_BASE.format(0x0003),  # read + indicate (acknowledged: safety-relevant)
     "device_config": GATT_BASE.format(0x0004),  # read + write with response
     "phone_command": GATT_BASE.format(0x0005),  # write with response
+    "device_info": GATT_BASE.format(0x0006),  # read
+    "imu_telemetry": GATT_BASE.format(0x0007),  # notify, only while streaming
 }
 
 
@@ -67,6 +69,8 @@ class CancellationCode(IntEnum):
 
 class CommandCode(IntEnum):
     CANCEL_EVENT = 1  # the user cancelled the alert on the phone
+    START_IMU_STREAM = 2  # event_id 0
+    STOP_IMU_STREAM = 3  # event_id 0
 
 
 class _Payload:
@@ -158,3 +162,72 @@ class PhoneCommandPayload(_Payload):
     origin: PayloadOrigin
     command: CommandCode
     event_id: int
+
+
+@dataclass(frozen=True)
+class DeviceInfoPayload(_Payload):
+    """Firmware version, logical device id (kept in NVS, not the BLE address), IMU settings, sensor presence."""
+
+    FORMAT = "<BBBBBBIBBHB"
+    ENUMS = {"origin": PayloadOrigin}
+    RANGES = {"sensor_flags": (0, 7)}
+    origin: PayloadOrigin
+    fw_major: int
+    fw_minor: int
+    fw_patch: int
+    hw_rev: int
+    device_id: int
+    imu_odr_hz: int
+    accel_range_g: int
+    gyro_range_dps: int
+    sensor_flags: int  # bit 0 BMI270 ok, bit 1 MyoWare ENV sampled, bit 2 MAX17048 ok
+
+
+IMU_HEADER = "<BBHIIBBB"
+IMU_SAMPLE = "<hhhhhh"
+IMU_MAX_SAMPLES = 8
+ACCEL_LIMIT_MG = 16000  # BMI270 widest range, +-16 g
+GYRO_LIMIT_DDPS = 20000  # +-2000 deg/s in 0.1 deg/s
+
+
+@dataclass(frozen=True)
+class ImuTelemetryPayload:
+    """BMI270 samples, variable count (1..8). Acceleration in mg, rotation rate in 0.1 deg/s (int16).
+    first_index counts samples since streaming started, so a gap shows lost samples. status bit 0: a sensor
+    read failed (skipped), bit 1: samples dropped because the BLE queue was full."""
+
+    origin: PayloadOrigin
+    seq: int
+    first_index: int
+    t0_ms: int
+    odr_hz: int
+    status: int
+    samples: tuple[tuple[int, int, int, int, int, int], ...]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "origin", PayloadOrigin(self.origin))
+        if not 1 <= len(self.samples) <= IMU_MAX_SAMPLES:
+            raise ValueError(f"sample count {len(self.samples)} outside 1..{IMU_MAX_SAMPLES}")
+        if self.odr_hz < 1 or not 0 <= self.status <= 3:
+            raise ValueError("odr_hz must be >= 1 and status 0..3")
+        for s in self.samples:
+            if any(abs(a) > ACCEL_LIMIT_MG for a in s[:3]) or any(abs(g) > GYRO_LIMIT_DDPS for g in s[3:]):
+                raise ValueError(f"sample {s} outside the BMI270 range")
+
+    def pack(self) -> bytes:
+        head = struct.pack(IMU_HEADER, PROTOCOL_VERSION, self.origin, self.seq, self.first_index, self.t0_ms,
+                           self.odr_hz, len(self.samples), self.status)
+        return head + b"".join(struct.pack(IMU_SAMPLE, *s) for s in self.samples)
+
+    @classmethod
+    def unpack(cls, data: bytes) -> ImuTelemetryPayload:
+        hl, sl = struct.calcsize(IMU_HEADER), struct.calcsize(IMU_SAMPLE)
+        if len(data) < hl:
+            raise ValueError(f"ImuTelemetry: {len(data)} bytes, header needs {hl}")
+        version, origin, seq, first, t0, odr, count, status = struct.unpack_from(IMU_HEADER, data)
+        if version != PROTOCOL_VERSION:
+            raise ValueError(f"unsupported protocol version {version}")
+        if len(data) != hl + count * sl:
+            raise ValueError(f"ImuTelemetry: expected {hl + count * sl} bytes, got {len(data)}")
+        samples = tuple(struct.unpack_from(IMU_SAMPLE, data, hl + i * sl) for i in range(count))
+        return cls(origin, seq, first, t0, odr, status, samples)

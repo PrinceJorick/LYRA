@@ -71,3 +71,12 @@ firmware/model/lyra_model_test
 
 # Playwright MCP session logs and screenshots
 .playwright-mcp/
+
+# LYRA pod firmware build outputs (sdkconfig.defaults and dependencies.lock are committed)
+firmware/lyra_pod_fw/build/
+firmware/lyra_pod_fw/sdkconfig
+firmware/lyra_pod_fw/sdkconfig.old
+firmware/lyra_pod_fw/managed_components/
+
+# Local secrets
+.env
