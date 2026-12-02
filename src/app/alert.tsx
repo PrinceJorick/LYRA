@@ -1,12 +1,16 @@
+import { uuid } from 'expo';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { Bell, Check } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
 import { PossibleEventAlertModal } from '../components/alert/PossibleEventAlertModal';
+import { NotificationStatus } from '../components/NotificationStatus';
 import { Button, Card, Screen, Txt } from '../components/ui';
 import { reviewLabel } from '../services/events';
-import { encodePhoneCommand, podLink } from '../services/pod';
+import { cloud, useCloud } from '../services/cloud';
+import { alertText, formatPhone } from '../services/notifications';
+import { blePodLink, encodePhoneCommand, simulatedPodLink } from '../services/pod';
 import { useApp } from '../state/AppState';
 import { useTheme } from '../theme/useTheme';
 import { space } from '../theme/colors';
@@ -23,7 +27,8 @@ type Phase =
 
 export default function AlertScreen() {
   const c = useTheme();
-  const { prefs, podAlert, recordAlert, completeAlert, caregivers } = useApp();
+  const { prefs, podAlert, recordAlert, completeAlert, caregivers, events } = useApp();
+  const cloudSnap = useCloud();
   // Fixed at mount so changing preferences mid-alert can't alter a running countdown.
   const [total] = useState(prefs.countdownSeconds);
   const [alert] = useState(podAlert); // the pod-reported possible event that opened this screen
@@ -86,8 +91,9 @@ export default function AlertScreen() {
     if (settled.current) return;
     settled.current = true;
     setPhase({ name: 'cancelled', onPod: false, event: api.current.recordAlert('cancelled', timestamp, origin) });
-    if (alert) // tell the pod, so its confirmation resets too (DRAFT phone_command)
-      podLink.sendCommand(encodePhoneCommand({ origin, command: 'cancel_event', eventId: alert.eventId }))
+    if (alert) // tell the pod, so its confirmation resets too (phone_command)
+      (origin === 'hardware' ? blePodLink : simulatedPodLink)
+        .sendCommand(encodePhoneCommand({ origin, command: 'cancel_event', eventId: alert.eventId }))
         .catch((e: unknown) => console.warn('Pod did not accept the cancel command:', e));
   };
 
@@ -111,7 +117,11 @@ export default function AlertScreen() {
           secondsLeft={seconds}
           total={total}
           onCancel={cancel}
-          footnote={`${origin === 'simulated' ? 'Simulated pod event. ' : ''}${prefs.notifyOnTimeout ? 'Caregiver message is simulated if not cancelled.' : 'Caregiver messages are off.'}`}
+          footnote={origin === 'simulated'
+            ? `Simulated pod event. ${prefs.notifyOnTimeout ? 'Caregiver message is simulated if not cancelled.' : 'Caregiver messages are off.'}`
+            : cloudSnap.patientId ? 'Live pod event. If not cancelled, it goes to your care team on LYRA Cloud.'
+              : prefs.simSmsEnabled ? 'Live pod event. Not signed in to LYRA Cloud: your contacts get an SMS from this phone.'
+                : 'Live pod event. Not signed in to LYRA Cloud and offline SMS is off: nobody is notified automatically.'}
         />
       </Screen>
     );
@@ -145,15 +155,41 @@ export default function AlertScreen() {
     );
   }
 
-  const recipient = caregivers[0];
-  const smsTime = formatDateTime(phase.event.timestamp, true);
+  // The event record updates while LYRA Cloud and the SIM report back.
+  const event = events.find((e) => e.id === phase.event.id) ?? phase.event;
+  const n = event.notification;
+  const demo = n?.mode === 'demo';
+  const live = n?.mode === 'live';
+  const ack = event.uuid ? cloudSnap.events[event.uuid] : undefined;
+  const smsTime = formatDateTime(event.timestamp, true);
+  const primary = caregivers.find((cg) => cg.primary && !cg.sample);
+  const title = !n ? 'Countdown finished'
+    : demo ? 'Caregiver notified (simulated)'
+      : n.route === 'waiting' ? 'Sending to your care team…'
+        : n.route === 'cloud' ? (ack?.status === 'acknowledged' || ack?.status === 'resolved' ? 'Seen by your care team' : 'Sent to your care team')
+          : n.route === 'sim_sms' ? 'Caregiver SMS from this phone'
+            : 'Caregivers not notified';
+  const subtitle = !n ? 'Caregiver messages are off in Care.'
+    : demo ? 'Nothing was sent. This is a preview.'
+      : ack?.acknowledgedBy ? `${ack.acknowledgedBy} acknowledged it${ack.acknowledgedAt ? ` at ${formatDateTime(ack.acknowledgedAt)}` : ''}.`
+        : n.route === 'manual' ? 'Call or text your contact yourself.' : 'The event is saved on this phone.';
+  // Manual fallback: opens the messaging app with the text filled in. The person still has to press send.
+  const offline = live && (n.route === 'manual' || n.route === 'sim_sms');
+  const compose = () => {
+    if (!primary) return;
+    const sep = Platform.OS === 'ios' ? '&' : '?';
+    Linking.openURL(`sms:${primary.phone}${sep}body=${encodeURIComponent(alertText(smsTime))}`)
+      .then(() => cloud.logActivity(event.uuid, uuid.v4(), 'sms_composer_opened'))
+      .catch(() => undefined);
+  };
   return (
     <Screen
-      scroll={false}
-      contentStyle={styles.fill}
+      scroll={live}
+      contentStyle={live ? undefined : styles.fill}
       footer={
         <>
-          <Button label="View event" onPress={() => router.replace(`/event/${phase.event.id}`)} />
+          <Button label="View event" onPress={() => router.replace(`/event/${event.id}`)} />
+          {offline && primary ? <Button kind="secondary" label={`Text ${primary.name} yourself`} onPress={compose} /> : null}
           <Button kind="secondary" label="Back to Home" onPress={() => router.dismissAll()} />
         </>
       }
@@ -163,17 +199,13 @@ export default function AlertScreen() {
           <Bell size={26} color={c.warningText} />
         </View>
         <View style={styles.text}>
-          <Txt v="title" style={styles.center} accessibilityRole="header">
-            {phase.notification ? 'Caregiver notified (simulated)' : 'Countdown finished'}
-          </Txt>
-          <Txt muted style={styles.center}>
-            {phase.notification ? 'Nothing was sent. This is a preview.' : 'Caregiver messages are off in Care.'}
-          </Txt>
+          <Txt v="title" style={styles.center} accessibilityRole="header">{title}</Txt>
+          <Txt muted style={styles.center} accessibilityLiveRegion="polite">{subtitle}</Txt>
         </View>
-        {phase.notification && recipient ? (
+        {demo && n.recipients[0] ? (
           <Card style={styles.sms}>
             <Txt v="caption" muted style={{ fontWeight: '600' }}>Simulated SMS preview. Not sent.</Txt>
-            <Txt v="caption" muted>To {recipient.name} {recipient.phone}</Txt>
+            <Txt v="caption" muted>To {n.recipients[0].caregiverName} {formatPhone(n.recipients[0].phone)}</Txt>
             <View style={[styles.bubble, { backgroundColor: c.inset }]}>
               <Txt v="small">
                 LYRA (demo): possible event detected at {smsTime}. Please check on the wearer. Not a diagnosis.
@@ -182,7 +214,15 @@ export default function AlertScreen() {
             <Txt v="caption" muted>Delivery and reply: not simulated.</Txt>
           </Card>
         ) : null}
-        <Txt v="caption" muted>{phase.event.id} · {reviewLabel.needs_review}</Txt>
+        {live ? (
+          <Card style={styles.sms}>
+            <NotificationStatus result={n} />
+          </Card>
+        ) : null}
+        {offline && primary ? (
+          <Txt v="caption" muted style={styles.center}>Text yourself opens your messaging app with the alert filled in; you still press send.</Txt>
+        ) : null}
+        <Txt v="caption" muted>{event.id} · {reviewLabel.needs_review}</Txt>
       </View>
     </Screen>
   );

@@ -3,13 +3,19 @@
     "name": "LYRA Companion",
     "slug": "lyra",
     "scheme": "lyra",
-    "version": "0.1.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.lyra.companion"
+      "bundleIdentifier": "com.lyra.companion",
+      "buildNumber": "3",
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "bluetooth-central"
+        ]
+      }
     },
     "android": {
       "package": "com.lyra.companion",
@@ -19,7 +25,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 3
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -37,6 +44,14 @@
             "image": "./assets/splash-icon-dark.png",
             "backgroundColor": "#000000"
           }
+        }
+      ],
+      [
+        "react-native-ble-manager",
+        {
+          "isBleRequired": false,
+          "neverForLocation": true,
+          "bluetoothAlwaysPermission": "LYRA connects to your LYRA Pod over Bluetooth to show its sensor data and receive possible-event alerts."
         }
       ]
     ],

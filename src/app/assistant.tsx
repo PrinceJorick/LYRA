@@ -1,8 +1,8 @@
-import { Send, Square, Trash2 } from 'lucide-react-native';
+import { ArrowUpRight, Send, Square, Trash2 } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { StreamText, ThinkingPanel } from '../components/assistant/Reply';
-import { Card, Chip, IconButton, Notice, Screen, Txt } from '../components/ui';
+import { Card, IconButton, Notice, Screen, Txt } from '../components/ui';
 import { aiService, type Reply } from '../services/ai';
 import { useApp } from '../state/AppState';
 import { radius, space, TOUCH } from '../theme/colors';
@@ -155,18 +155,18 @@ export default function Assistant() {
     >
       <Notice>
         {model === 'ready'
-          ? 'Running on this phone. Answers come from your LYRA records and are not medical advice.'
+          ? 'AI model running on this phone. Answers come from your LYRA records and can be wrong. Not medical advice.'
           : model === 'checking'
             ? 'Checking for a local model…'
-            : 'Answers come from your LYRA records on this phone. Nothing is sent anywhere. Not medical advice.'}
+            : 'Simulated assistant: no AI model is installed. Answers are calculated from your LYRA records by fixed rules, on this phone. Not medical advice.'}
       </Notice>
 
       {messages.length === 0 ? (
         <Card>
-          <Txt v="small" muted>Try asking</Txt>
-          <View style={styles.chips}>
+          <Txt v="small" muted accessibilityRole="header">Try asking</Txt>
+          <View style={styles.suggestions}>
             {SUGGESTIONS.map((s) => (
-              <Chip key={s} label={s} selected={false} onPress={() => send(s)} />
+              <Suggestion key={s} text={s} onPress={() => send(s)} />
             ))}
           </View>
         </Card>
@@ -187,7 +187,7 @@ export default function Assistant() {
               {m.steps?.length ? <ThinkingPanel steps={m.steps} done={!!m.text} seconds={m.thoughtFor} /> : null}
               {m.text ? <StreamText text={m.text} streaming={!!m.streaming} /> : null}
               {m.source && !m.streaming ? (
-                <Txt v="caption" muted>{m.source === 'records' ? 'Calculated from your records' : 'AI-generated from your records. Check the details.'}</Txt>
+                <Txt v="caption" muted>{m.source === 'records' ? 'Simulated: calculated from your records by fixed rules, not an AI model' : 'AI-generated on this phone from your records. Check the details.'}</Txt>
               ) : null}
             </View>
           ),
@@ -197,8 +197,32 @@ export default function Assistant() {
   );
 }
 
+/**
+ * One suggested question. Full width, height follows the text (no fixed height), so short and long questions both
+ * read cleanly at any width and font scale.
+ */
+function Suggestion({ text, onPress }: { text: string; onPress: () => void }) {
+  const c = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Ask: ${text}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.suggestion, { backgroundColor: pressed ? c.highlight : c.inset }]}
+    >
+      <Txt v="small" style={styles.suggestionText}>{text}</Txt>
+      <ArrowUpRight size={16} color={c.textMuted} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  suggestions: { gap: space.sm },
+  suggestion: {
+    flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: TOUCH,
+    paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.md,
+  },
+  suggestionText: { flex: 1, flexShrink: 1 },
   list: { gap: space.sm },
   bubble: { maxWidth: '88%', borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: space.sm, gap: space.xs },
   you: { alignSelf: 'flex-end', borderBottomRightRadius: radius.sm },

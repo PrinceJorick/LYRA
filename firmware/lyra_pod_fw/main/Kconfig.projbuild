@@ -1,0 +1,23 @@
+menu "LYRA pod"
+
+    config LYRA_I2C_SDA_GPIO
+        int "I2C SDA GPIO (BMI270 + MAX17048)"
+        default 8
+        help
+            PENDING HARDWARE VERIFICATION. GPIO8/GPIO9 are free on the ESP32-S3-DevKitC-1; match your wiring.
+
+    config LYRA_I2C_SCL_GPIO
+        int "I2C SCL GPIO (BMI270 + MAX17048)"
+        default 9
+
+    config LYRA_BMI270_ADDR
+        hex "BMI270 I2C address"
+        default 0x68
+        help
+            0x68 with SDO tied to GND, 0x69 with SDO tied to VDDIO.
+
+    config LYRA_HW_REV
+        int "Hardware revision reported in Device Info"
+        default 1
+
+endmenu

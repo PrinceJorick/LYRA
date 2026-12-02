@@ -15,8 +15,8 @@ from test_c99_port import recording as bursty_recording
 from test_c99_quality import QCFG, defective_recording
 from test_c99_step import SCORER, Res, mm_scorer, reference, sim_scorer
 
-from lyra_mlm.ble import (GATT_UUIDS, CommandCode, DeviceConfigPayload, DeviceStatusPayload, EventStatusPayload,
-                          PayloadOrigin, PhoneCommandPayload)
+from lyra_mlm.ble import (GATT_UUIDS, CommandCode, DeviceConfigPayload, DeviceInfoPayload, DeviceStatusPayload,
+                          EventStatusPayload, ImuTelemetryPayload, PayloadOrigin, PhoneCommandPayload)
 from lyra_mlm.confirmation import ConfirmationConfig
 from lyra_mlm.pod import PodAdapter, check_session
 from lyra_mlm.prep import PrepConfig
@@ -265,3 +265,69 @@ def test_phone_command_parity_and_pod_handling(lib):
     assert results[0] == ("stale", 1) and results[1] == ("malformed", -1) and results[2][1] == 0
     p = EventStatusPayload.unpack(results[2][2])
     assert (int(p.state), int(p.cancellation), p.event_id) == (0, 2, 1)  # IDLE, CANCELLED_ON_PHONE, event 1
+
+
+def test_stream_commands_parse_and_never_cancel_an_event(lib):
+    class Cmd(ctypes.Structure):
+        _fields_ = [("origin", ctypes.c_uint8), ("command", ctypes.c_uint8), ("event_id", ctypes.c_uint16)]
+    lib.lyra_ble_unpack_phone_command.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.c_void_p]
+    c = Cmd()
+    for code in (CommandCode.START_IMU_STREAM, CommandCode.STOP_IMU_STREAM):
+        raw = PhoneCommandPayload(PayloadOrigin.HARDWARE, code, 0).pack()
+        assert lib.lyra_ble_unpack_phone_command(raw, 5, ctypes.byref(c)) == 0 and c.command == int(code)
+    raw = PhoneCommandPayload(PayloadOrigin.HARDWARE, CommandCode.CANCEL_EVENT, 0).pack()
+    assert lib.lyra_ble_unpack_phone_command(raw[:2] + b"\x04" + raw[3:], 5, ctypes.byref(c)) == -1
+    results = []
+
+    def on_first_event(pod, t):
+        buf = ctypes.create_string_buffer(11)
+        start = PhoneCommandPayload(PayloadOrigin.HARDWARE, CommandCode.START_IMU_STREAM, 1).pack()
+        results.append(lib.lyra_pod_on_phone_command(pod, t, start, 5, buf))
+    stream_through_pod(lib, bursty_recording(7, 240.0), on_first_event=on_first_event)
+    assert results == [1]  # a stream command naming the current event id is not a cancel
+
+
+def test_device_info_is_byte_exact_with_python(lib):
+    lib.lyra_ble_pack_device_info.argtypes = [ctypes.c_char_p] + [ctypes.c_uint8] * 5 + [ctypes.c_uint32] + \
+        [ctypes.c_uint8] * 2 + [ctypes.c_uint16, ctypes.c_uint8]
+    rng = np.random.default_rng(3)
+    for _ in range(100):
+        d = DeviceInfoPayload(origin=int(rng.integers(1, 3)), fw_major=int(rng.integers(0, 256)),
+                              fw_minor=int(rng.integers(0, 256)), fw_patch=int(rng.integers(0, 256)),
+                              hw_rev=int(rng.integers(0, 256)), device_id=int(rng.integers(0, 2**32)),
+                              imu_odr_hz=int(rng.integers(0, 256)), accel_range_g=int(rng.integers(0, 256)),
+                              gyro_range_dps=int(rng.integers(0, 65536)), sensor_flags=int(rng.integers(0, 8)))
+        buf = ctypes.create_string_buffer(15)
+        assert lib.lyra_ble_pack_device_info(buf, *(int(x) for x in vars(d).values())) == 0
+        assert buf.raw == d.pack() and DeviceInfoPayload.unpack(buf.raw) == d
+    assert lib.lyra_ble_pack_device_info(ctypes.create_string_buffer(15), 1, 0, 2, 0, 1, 5, 25, 8, 1000, 8) == -1
+
+
+class ImuSample(ctypes.Structure):
+    _fields_ = [("acc", ctypes.c_int16 * 3), ("gyr", ctypes.c_int16 * 3)]
+
+
+def test_imu_telemetry_is_byte_exact_with_python(lib):
+    lib.lyra_ble_pack_imu.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.c_uint8, ctypes.c_uint16, ctypes.c_uint32,
+                                      ctypes.c_uint32, ctypes.c_uint8, ctypes.c_uint8, ctypes.c_void_p, ctypes.c_int]
+    rng = np.random.default_rng(4)
+    for _ in range(100):
+        n = int(rng.integers(1, 9))
+        samples = tuple(tuple(int(v) for v in (*rng.integers(-16000, 16001, 3), *rng.integers(-20000, 20001, 3)))
+                        for _ in range(n))
+        t = ImuTelemetryPayload(origin=int(rng.integers(1, 3)), seq=int(rng.integers(0, 65536)),
+                                first_index=int(rng.integers(0, 2**32)), t0_ms=int(rng.integers(0, 2**32)),
+                                odr_hz=int(rng.integers(1, 256)), status=int(rng.integers(0, 4)), samples=samples)
+        arr = (ImuSample * n)(*[ImuSample((ctypes.c_int16 * 3)(*s[:3]), (ctypes.c_int16 * 3)(*s[3:])) for s in samples])
+        buf = ctypes.create_string_buffer(111)
+        length = lib.lyra_ble_pack_imu(buf, 111, int(t.origin), t.seq, t.first_index, t.t0_ms, t.odr_hz, t.status, arr, n)
+        assert length == 15 + 12 * n and buf.raw[:length] == t.pack() and ImuTelemetryPayload.unpack(t.pack()) == t
+    one = (ImuSample * 1)(ImuSample((ctypes.c_int16 * 3)(0, 0, 1000), (ctypes.c_int16 * 3)(0, 0, 0)))
+    big = (ImuSample * 1)(ImuSample((ctypes.c_int16 * 3)(16001, 0, 0), (ctypes.c_int16 * 3)(0, 0, 0)))
+    buf = ctypes.create_string_buffer(111)
+    assert lib.lyra_ble_pack_imu(buf, 111, 1, 0, 0, 0, 25, 0, big, 1) == -1  # outside +-16 g
+    assert lib.lyra_ble_pack_imu(buf, 111, 1, 0, 0, 0, 25, 0, one, 0) == -1  # no samples
+    assert lib.lyra_ble_pack_imu(buf, 20, 1, 0, 0, 0, 25, 0, one, 1) == -1  # buffer too small
+    assert lib.lyra_ble_pack_imu(buf, 111, 1, 0, 0, 0, 0, 0, one, 1) == -1  # odr 0
+    with pytest.raises(ValueError):
+        ImuTelemetryPayload(1, 0, 0, 0, 25, 0, ((16001, 0, 0, 0, 0, 0),))

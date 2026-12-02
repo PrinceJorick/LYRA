@@ -280,16 +280,24 @@ const wait = (ms: number, signal: AbortSignal) =>
   });
 
 /** Reveals text a word or two at a time, like a model streaming tokens. Stops when aborted. */
+const WORDS_PER_SECOND = 28; // close to on-device models
+
+/**
+ * Reveals the reply at a steady rate. The word count follows elapsed time rather than a fixed delay per word, so
+ * timer jitter never shows as bursts or pauses; each frame adds whatever words are due (usually one).
+ */
 async function stream(text: string, onText: (partial: string) => void, signal: AbortSignal) {
   const parts = text.match(/\S+\s*/g) ?? [];
-  let shown = '';
-  for (let i = 0; i < parts.length; ) {
+  const start = Date.now();
+  let shown = 0;
+  while (shown < parts.length) {
     if (signal.aborted) return;
-    const step = 1 + Math.floor(Math.random() * 2);
-    shown += parts.slice(i, i + step).join('');
-    i += step;
-    onText(shown);
-    await wait(30 + Math.random() * 45, signal); // ~25 words/s, close to on-device models
+    const due = Math.min(parts.length, 1 + Math.floor(((Date.now() - start) / 1000) * WORDS_PER_SECOND));
+    if (due > shown) {
+      shown = due;
+      onText(parts.slice(0, shown).join(''));
+    }
+    await wait(16, signal);
   }
 }
 

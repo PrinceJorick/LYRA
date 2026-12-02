@@ -9,8 +9,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from lyra_mlm.ble import (GATT_UUIDS, CommandCode, DeviceStatusPayload, EventStatusPayload, PayloadOrigin,
-                          PhoneCommandPayload)
+from lyra_mlm.ble import (GATT_UUIDS, CommandCode, DeviceInfoPayload, DeviceStatusPayload, EventStatusPayload,
+                          ImuTelemetryPayload, PayloadOrigin, PhoneCommandPayload)
 
 PROTOCOL_TS = Path(__file__).resolve().parents[2] / "src" / "services" / "pod" / "protocol.ts"
 RUNNER = """
@@ -128,3 +128,59 @@ def test_phone_command_and_gatt_uuids_match_python(tmp_path):
                               for o, i in ((PayloadOrigin.HARDWARE, 1), (PayloadOrigin.SIMULATED, 513),
                                            (PayloadOrigin.HARDWARE, 65535))]
     assert out["decoded"] == [{"origin": "simulated", "command": "cancel_event", "eventId": 513}] + ["PayloadError"] * 3
+
+
+INFO_IMU_RUNNER = """
+const p = await import(process.argv[2]);
+const run = (f) => { try { return f(); } catch (e) { return e instanceof p.PayloadError ? 'PayloadError' : String(e); } };
+const hex = (b) => Buffer.from(b).toString('hex');
+const bytes = (h) => Uint8Array.from(Buffer.from(h, 'hex'));
+const v = JSON.parse(process.argv[3]);
+console.log(JSON.stringify({
+  info: v.info.map((h) => run(() => { const d = p.decodeDeviceInfo(bytes(h)); return { d, again: hex(p.encodeDeviceInfo(d)) }; })),
+  imu: v.imu.map((h) => run(() => { const d = p.decodeImuTelemetry(bytes(h)); return { d, again: hex(p.encodeImuTelemetry(d)) }; })),
+  cmds: ['start_imu_stream', 'stop_imu_stream'].map((command) => hex(p.encodePhoneCommand({ origin: 'hardware', command, eventId: 0 }))),
+}));
+"""
+
+
+def test_typescript_device_info_and_imu_match_python(tmp_path):
+    rng = np.random.default_rng(5)
+    infos = [DeviceInfoPayload(1, 0, 2, 0, 1, int(rng.integers(0, 2**32)), 25, 8, 1000, int(rng.integers(0, 8)))
+             for _ in range(20)]
+    imus = []
+    for _ in range(50):
+        n = int(rng.integers(1, 9))
+        imus.append(ImuTelemetryPayload(1, int(rng.integers(0, 65536)), int(rng.integers(0, 2**31)), int(rng.integers(0, 2**31)),
+                                        25, int(rng.integers(0, 4)),
+                                        tuple(tuple(int(x) for x in (*rng.integers(-16000, 16001, 3), *rng.integers(-20000, 20001, 3)))
+                                              for _ in range(n))))
+    good = imus[0].pack()
+    bad_imu = [good[:14], good[:-1], good[:13] + b"\x00" + good[14:], good[:13] + b"\x09" + good[14:],
+               good[:14] + b"\x04" + good[15:], good[:12] + b"\x00" + good[13:], b"\x02" + good[1:],
+               good[:15] + (16001).to_bytes(2, "little") + good[17:]]
+    bad_info = [infos[0].pack()[:14], infos[0].pack()[:14] + b"\x08"]
+    (tmp_path / "r.mjs").write_text(INFO_IMU_RUNNER)
+    vectors = {"info": [i.pack().hex() for i in infos] + [b.hex() for b in bad_info],
+               "imu": [i.pack().hex() for i in imus] + [b.hex() for b in bad_imu]}
+    r = subprocess.run(["node", str(tmp_path / "r.mjs"), PROTOCOL_TS.as_uri(), json.dumps(vectors)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout)
+    for src, res in zip(infos, out["info"]):
+        assert res["again"] == src.pack().hex()
+        d = res["d"]
+        assert (d["deviceId"], d["firmware"], d["imuOdrHz"], d["accelRangeG"], d["gyroRangeDps"]) == \
+            (src.device_id, "0.2.0", 25, 8, 1000)
+        assert (d["imuPresent"], d["emgPresent"], d["fuelGaugePresent"]) == tuple(bool(src.sensor_flags & b) for b in (1, 2, 4))
+    assert out["info"][len(infos):] == ["PayloadError"] * len(bad_info)
+    for src, res in zip(imus, out["imu"]):
+        assert res["again"] == src.pack().hex()  # decode -> encode reproduces the exact bytes
+        d = res["d"]
+        assert (d["seq"], d["firstIndex"], d["t0Ms"], d["status"]) == (src.seq, src.first_index, src.t0_ms, src.status)
+        for i, (s, raw) in enumerate(zip(d["samples"], src.samples)):
+            assert s["index"] == src.first_index + i
+            assert [round(s[k] * 1000) for k in ("ax", "ay", "az")] == list(raw[:3])  # g <- mg
+            assert [round(s[k] * 10) for k in ("gx", "gy", "gz")] == list(raw[3:])  # deg/s <- 0.1 deg/s
+    assert out["imu"][len(imus):] == ["PayloadError"] * len(bad_imu)
+    assert out["cmds"] == [PhoneCommandPayload(PayloadOrigin.HARDWARE, c, 0).pack().hex()
+                           for c in (CommandCode.START_IMU_STREAM, CommandCode.STOP_IMU_STREAM)]
