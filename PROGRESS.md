@@ -749,3 +749,10 @@ Owner brief: an end-to-end, patient-wise, cached SeizeIT2 pipeline with a C99 ex
   notification channel `lyra_alerts_v2` vibrates with the same pattern.
 - HANDOFF corrected for Kyle's pod Wi-Fi transport (`src/services/pod/wifi.ts`): app side only; no pod firmware for it
   in the repo yet.
+
+## Session 13 (2026-12-02): vibration fix, week blocks, app 0.4.3
+
+- Vibration did nothing on the test phone: Android 13+ / HyperOS drop app vibrations without a usage on silent, Do Not
+  Disturb or with touch haptics off. Now `LyraNative.vibrateAlarm` (VibrationAttributes USAGE_ALARM, full amplitude).
+- Week calendar: events are blocks like the day view (time, status when zoomed in), tap to open.
+- Gemma confirmed working on the phone by the user.

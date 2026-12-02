@@ -38,6 +38,10 @@ public class LyraNativeModule: Module {
       return true
     }
 
+    // iOS: the system decides vibration length; the JS side uses Vibration/Haptics there.
+    Function("vibrateAlarm") { (_: [Int]) -> Bool in false }
+    Function("cancelVibration") {}
+
     Function("smsStatus") { () -> [String: Any] in
       ["telephony": false, "sendPermission": false, "phoneStatePermission": false, "simReady": false,
        "subscriptions": [], "defaultSubscriptionId": -1]

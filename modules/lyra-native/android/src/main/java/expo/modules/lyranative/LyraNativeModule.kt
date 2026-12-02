@@ -10,11 +10,16 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Settings
 import android.telephony.SmsManager
 import android.telephony.SubscriptionManager
@@ -83,6 +88,36 @@ class LyraNativeModule : Module() {
 
     Function("openAppSettings") {
       open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+    }
+
+    // ---------- Alert vibration ----------
+    // Flagged as an alarm vibration: Android 13+ and some makers (HyperOS) drop app vibrations without a usage when the
+    // phone is silent, in Do Not Disturb, or has touch haptics off. Pattern: [wait, on, wait, on, …] in ms.
+    Function("vibrateAlarm") { pattern: List<Double> ->
+      val v = vibrator() ?: return@Function false
+      if (!v.hasVibrator()) return@Function false
+      val timings = pattern.map { it.toLong() }.toLongArray()
+      try {
+        if (Build.VERSION.SDK_INT >= 33) {
+          val amps = IntArray(timings.size) { i -> if (i % 2 == 1) 255 else 0 }
+          v.vibrate(VibrationEffect.createWaveform(timings, amps, -1), VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
+        } else if (Build.VERSION.SDK_INT >= 26) {
+          val amps = IntArray(timings.size) { i -> if (i % 2 == 1) 255 else 0 }
+          @Suppress("DEPRECATION")
+          v.vibrate(VibrationEffect.createWaveform(timings, amps, -1),
+            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+        } else {
+          @Suppress("DEPRECATION")
+          v.vibrate(timings, -1)
+        }
+        true
+      } catch (e: Exception) {
+        false
+      }
+    }
+
+    Function("cancelVibration") {
+      vibrator()?.cancel()
     }
 
     // ---------- Local notifications ----------
@@ -205,6 +240,10 @@ class LyraNativeModule : Module() {
 
     Function("smsDelivery") { key: String -> deliveries[key] }
   }
+
+  private fun vibrator(): Vibrator? =
+    if (Build.VERSION.SDK_INT >= 31) (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager?)?.defaultVibrator
+    else @Suppress("DEPRECATION") (context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator?)
 
   private fun smsManager(subscriptionId: Int?): SmsManager {
     val id = subscriptionId ?: SubscriptionManager.getDefaultSmsSubscriptionId()
